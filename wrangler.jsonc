@@ -7,7 +7,8 @@
   "assets": {
     "directory": "./public",
     "not_found_handling": "404-page"
-  },
-  // The apex. Attach it only after the portfolio has moved and the apex's GitHub Pages A records are deleted.
-  "routes": [{ "pattern": "abhinesh.codes", "custom_domain": true }]
+  }
+  // No routes yet: the first deploys stay on the workers.dev URL for testing. The apex is added at switch-over
+  // (after the portfolio has moved and the apex's GitHub Pages A records are deleted) as
+  // "routes": [{ "pattern": "abhinesh.codes", "custom_domain": true }]
 }

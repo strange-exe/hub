@@ -138,10 +138,11 @@ test("fonts are self-hosted with their licences, and the 404 page and icons exis
   assert.match(notFound, /href="https:\/\/portfolio\.abhinesh\.codes\/"/);
 });
 
-test("wrangler serves the folder as static assets with the 404 page, on the apex", () => {
+test("wrangler serves the folder as static assets with the 404 page", () => {
   const cfg = JSON.parse(read("wrangler.jsonc").replace(/^\s*\/\/.*$/gm, ""));
   assert.equal(cfg.assets.directory, "./public");
   assert.equal(cfg.assets.not_found_handling, "404-page");
   assert.equal(cfg.main, undefined, "no Worker script: static asset requests are free and unlimited");
-  assert.deepEqual(cfg.routes, [{ pattern: "abhinesh.codes", custom_domain: true }]);
+  // the apex is attached only at switch-over; until then a deploy must not try to claim it
+  for (const r of cfg.routes ?? []) assert.deepEqual(r, { pattern: "abhinesh.codes", custom_domain: true });
 });
