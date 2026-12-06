@@ -19,9 +19,12 @@ Plain HTML, CSS and a little JavaScript, with no build step, served as
 
 - `public/`: everything that ships. `_headers` sets the CSP and security headers, `_redirects` holds the 301 map, and
   `404.html` is the not-found page.
-- `wrangler.jsonc`: no Worker script, so requests are free static asset requests. It attaches the apex as a Custom Domain.
+- `wrangler.jsonc`: no Worker script, so requests are free static asset requests. Until the domain switch-over it
+  deploys to workers.dev only; the apex Custom Domain route is noted in a comment there.
 - Fonts: Geist and JetBrains Mono (latin subsets), self-hosted under the SIL Open Font License; the licences sit
   beside the files in `public/fonts/`.
+- Icons: inline SVG from Lucide (ISC, two Feather-derived under MIT) and the Simple Icons GitHub mark (CC0); notices
+  in `public/assets/ICONS-LICENSE.txt`.
 - `public/assets/tab-icon.js`: the animated AG tab icon, the same file the portfolio and links site ship.
 
 ## Develop

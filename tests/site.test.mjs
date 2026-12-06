@@ -149,6 +149,37 @@ test("fonts are self-hosted with their licences, and the 404 page and icons exis
   assert.match(notFound, /href="https:\/\/portfolio\.abhinesh\.codes\/"/);
 });
 
+test("the Klein Cobalt palette: colours live only in :root tokens, and theme-color matches the ground", () => {
+  const rootBlock = css.match(/:root \{[\s\S]*?\n\}/)[0];
+  for (const [token, hex] of [["--bg", "#1b2a94"], ["--text", "#f6f5ff"], ["--accent", "#ffa3c8"], ["--cta", "#ffa3c8"],
+    ["--on-cta", "#1b2a94"], ["--apex", "#a3acea"], ["--muted", "#b3bbf0"]]) {
+    assert.match(rootBlock, new RegExp(`${token}: ${hex};`), token);
+  }
+  // no raw colour outside the token block (the old hard-coded #3a3f48 and #ffffff drifted from the palette)
+  assert.doesNotMatch(css.replace(rootBlock, ""), /#[0-9a-f]{3,8}\b/i);
+  for (const page of [html, notFound]) assert.match(page, /<meta name="theme-color" content="#1b2a94">/);
+});
+
+test("icons: GitHub is an icon link with a name, each site row has a hidden line icon, licences ship", () => {
+  assert.match(html, /<a class="gh" href="https:\/\/github\.com\/strange-exe" aria-label="GitHub: strange-exe">\s*<svg[^>]*aria-hidden="true"/);
+  assert.doesNotMatch(html, /gh-short|gh-long/);
+  const rows = [...html.matchAll(/<a class="site[^"]*"[^>]*>\s*(<svg[^>]*>)/g)];
+  assert.equal(rows.length, 4);
+  for (const [, svg] of rows) assert.match(svg, /class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"/);
+  assert.equal([...notFound.matchAll(/<a class="site"[^>]*>\s*<svg class="ico"/g)].length, 4);
+  const notice = read("public/assets/ICONS-LICENSE.txt");
+  assert.match(notice, /ISC License/);
+  assert.match(notice, /Simple Icons/);
+});
+
+test("the Open button: label, host in its own swap target, and an arrow chip that turns on hover", () => {
+  assert.match(html, /<a class="go" href="https:\/\/portfolio\.abhinesh\.codes\/" data-go>\s*<span class="go-label">Open <span class="go-host" data-go-host>portfolio\.abhinesh\.codes<\/span><\/span>\s*<span class="go-chip" aria-hidden="true">/);
+  assert.match(css, /\.go:hover \.go-chip svg \{ transform: rotate\(45deg\); \}/);
+  assert.match(css, /\.go:hover \{ background: var\(--cta-hover\); \}/);
+  // the host swap runs only with motion allowed
+  assert.match(js, /if \(!reduce\.matches && goHost\.animate\)/);
+});
+
 test("wrangler serves the folder as static assets with the 404 page", () => {
   const cfg = JSON.parse(read("wrangler.jsonc").replace(/^\s*\/\/.*$/gm, ""));
   assert.equal(cfg.assets.directory, "./public");

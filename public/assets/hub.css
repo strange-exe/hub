@@ -1,5 +1,6 @@
 /* abhinesh.codes hub. The address is the menu: one giant hostname whose subdomain slot is the selector.
-   Tokens follow the links site's dark theme (links.abhinesh.codes app/globals.css) so every subdomain reads as one person. */
+   Palette: Klein Cobalt + Pop Pink, after WGSN x Coloro's 2027 Luminous Blue and Pop Pink (WGSN publishes no hexes;
+   these are close matches). Every colour is a token below; contrast on --bg is noted per text token. */
 
 @font-face {
   font-family: "Geist";
@@ -16,15 +17,17 @@
 
 :root {
   color-scheme: dark;
-  --bg: #0c0d0f;
-  --rule: #25282e;
-  --text: #f2f3f5;
-  --body: #c9ccd2;
-  --muted: #9399a4;
-  --apex: #7a808b;        /* 4.9:1 on --bg, dimmer than the accent subdomain (8.0:1) so the slot leads */
-  --accent: #86a2ff;
-  --cta: #f2f3f5;
-  --on-cta: #0c0d0f;
+  --bg: #1b2a94;          /* Klein cobalt: the whole page */
+  --rule: #3242ad;        /* decorative hairline only */
+  --rule-strong: #7584e0; /* hovered button borders */
+  --text: #f6f5ff;        /* 10.8:1 */
+  --body: #dcdffb;        /* 8.9:1 */
+  --muted: #b3bbf0;       /* 6.3:1 */
+  --apex: #a3acea;        /* 5.3:1, dimmer than the pink subdomain (6.3:1) so the slot leads */
+  --accent: #ffa3c8;      /* Pop Pink, 6.3:1; --bg on it is the same pair */
+  --cta: #ffa3c8;
+  --cta-hover: #ffbdd8;
+  --on-cta: #1b2a94;      /* 6.3:1 on --cta */
   --sans: "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
@@ -38,7 +41,7 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { background: var(--bg); scrollbar-color: #3a3f48 var(--bg); }
+html { background: var(--bg); scrollbar-color: var(--rule-strong) var(--bg); }
 body {
   margin: 0;
   min-height: 100svh;
@@ -89,14 +92,15 @@ main:focus { outline: none; }
   /* Pause: the mark stops fully drawn, never frozen mid-erase */
   :root[data-motion="paused"] .mark.looping .strokes path { animation: none; stroke-dasharray: none; }
 }
+/* GitHub: an icon button, the same 44px round outline as Pause; the name comes from aria-label */
 .gh {
-  display: inline-flex; align-items: center; min-height: 44px;
-  font: 400 0.875rem var(--mono); color: var(--muted);
-  text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 5px;
-  transition: color 200ms var(--ease-out), text-decoration-color 200ms var(--ease-out);
+  display: inline-grid; place-items: center; width: 44px; height: 44px;
+  border: 1px solid var(--rule); border-radius: 999px; color: var(--muted);
+  transition: color 200ms var(--ease-out), border-color 200ms var(--ease-out), transform 260ms var(--ease-spring);
 }
-.gh:hover { color: var(--text); text-decoration-color: var(--accent); }
-.gh-short { display: none; }
+.gh svg { width: 20px; height: 20px; fill: currentColor; }
+.gh:hover { color: var(--text); border-color: var(--rule-strong); }
+.gh:active { transform: scale(0.94); }
 
 /* the address */
 main { flex: 1; display: flex; flex-direction: column; padding: clamp(56px, 14vh, 150px) var(--pad) 0; }
@@ -134,11 +138,11 @@ main { flex: 1; display: flex; flex-direction: column; padding: clamp(56px, 14vh
 
 .pause {
   display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px 0 12px; margin-bottom: 0.1em;
-  border: 1px solid var(--rule); border-radius: 8px; background: transparent; color: var(--muted);
+  border: 1px solid var(--rule); border-radius: 999px; background: transparent; color: var(--muted);
   font: 500 0.875rem var(--sans); cursor: pointer;
   transition: color 200ms var(--ease-out), border-color 200ms var(--ease-out);
 }
-.pause:hover { color: var(--text); border-color: #3a3f48; }
+.pause:hover { color: var(--text); border-color: var(--rule-strong); }
 .pause[hidden] { display: none; }
 .pause svg { width: 14px; height: 14px; }
 .pause path { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
@@ -159,20 +163,29 @@ main { flex: 1; display: flex; flex-direction: column; padding: clamp(56px, 14vh
 .desc p.is-swapping { animation: desc-in 360ms var(--ease-out); }
 @keyframes desc-in { from { opacity: 0; transform: translateY(6px); } }
 
+/* the Open button: a pink pill that names the site it opens (host in mono, matching the hostname) and ends in a
+   cobalt chip; the chip's arrow turns from up-right to right on hover, a small "go" */
 .go {
   align-self: flex-start;
-  display: inline-flex; align-items: center; gap: 12px;
-  min-height: 56px; margin-top: clamp(20px, 3.2vh, 32px); padding: 0 22px 0 24px;
-  border-radius: 10px; background: var(--cta); color: var(--on-cta);
+  display: inline-flex; align-items: center; gap: 16px;
+  min-height: 60px; margin-top: clamp(20px, 3.2vh, 32px); padding: 6px 6px 6px 26px;
+  border-radius: 999px; background: var(--cta); color: var(--on-cta);
   font-size: 1.0625rem; font-weight: 600; text-decoration: none;
   transition: transform 260ms var(--ease-spring), background-color 200ms var(--ease-out);
 }
-.go svg { width: 18px; height: 18px; transition: transform 260ms var(--ease-spring); }
-.go path { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
-.go:hover { background: #ffffff; }
-.go:hover svg { transform: translateX(3px); }
+.go-host { display: inline-block; font: 600 0.94em var(--mono); letter-spacing: -0.02em; }
+.go-chip {
+  display: grid; place-items: center; flex: none; width: 48px; height: 48px;
+  border-radius: 999px; background: var(--on-cta); color: var(--cta);
+}
+.go-chip svg { width: 22px; height: 22px; transition: transform 320ms var(--ease-spring); }
+.go:hover { background: var(--cta-hover); }
+.go:hover .go-chip svg { transform: rotate(45deg); }
 .go:active { transform: scale(0.98); }
-.go:focus-visible { outline-offset: 3px; }
+.go:focus-visible { outline-offset: 4px; }
+
+/* line icons (Lucide, ISC: assets/ICONS-LICENSE.txt), inline SVG styled here, so the CSP needs nothing new */
+.ico { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
 /* the selector row */
 .sites { position: relative; margin-top: auto; padding: clamp(40px, 8vh, 96px) 0 clamp(28px, 6vh, 64px); }
@@ -182,13 +195,17 @@ main { flex: 1; display: flex; flex-direction: column; padding: clamp(56px, 14vh
   border-top: 1px solid var(--rule);
 }
 .site {
-  display: block; min-height: 88px; padding: 22px 24px 8px 0;
+  display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 14px; align-content: start;
+  min-height: 88px; padding: 22px 24px 8px 0;
   text-decoration: none; color: var(--muted);
 }
-.site b { display: block; margin-bottom: 4px; font-size: clamp(1.125rem, 1.5vw, 1.375rem); font-weight: 500; color: var(--text);
+.site .ico { grid-row: 1 / span 2; width: 24px; height: 24px; margin-top: 2px;
+  transition: color 200ms var(--ease-out), transform 320ms var(--ease-spring); }
+.site b { grid-column: 2; margin-bottom: 4px; font-size: clamp(1.125rem, 1.5vw, 1.375rem); font-weight: 500; color: var(--text);
   transition: color 200ms var(--ease-out); }
-.site .host { font: 400 0.8125rem var(--mono); }
-.site:hover b, .site.is-on b { color: var(--accent); }
+.site .host { grid-column: 2; font: 400 0.8125rem var(--mono); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.site:hover b, .site.is-on b, .site:hover .ico, .site.is-on .ico { color: var(--accent); }
+.site:hover .ico { transform: translateY(-2px); }
 .site:focus-visible { outline-offset: -2px; }
 
 /* the active rule: without JS it sits on the selected item; with JS one bar springs between items */
@@ -207,9 +224,10 @@ main { flex: 1; display: flex; flex-direction: column; padding: clamp(56px, 14vh
   :root { --host-size: min(72px, calc((100vw - 2 * var(--pad)) / 5.6)); }
   .top { padding-top: 20px; }
   .me { white-space: nowrap; }
-  .gh-long { display: none; }
-  .gh-short { display: inline; font-family: var(--sans); }
   .tools { gap: 8px; }
+  /* the Open button spans the column so the longest host (24 characters) fits at 320px */
+  .go { align-self: stretch; justify-content: space-between; gap: 10px; min-height: 56px; padding-left: 20px; font-size: 0.9375rem; }
+  .go-chip { width: 44px; height: 44px; }
   /* icon only on phones; the text stays as the button's accessible name */
   .pause { width: 44px; padding: 0; justify-content: center; }
   .pause-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -227,5 +245,6 @@ main { flex: 1; display: flex; flex-direction: column; padding: clamp(56px, 14vh
 
 @media (prefers-reduced-motion: reduce) {
   .is-live .caret, .desc p.is-swapping { animation: none; }
-  .js .rule, .go, .go svg { transition: none; }
+  .js .rule, .go, .go-chip svg, .gh, .site .ico { transition: none; }
+  .go:hover .go-chip svg, .site:hover .ico { transform: none; }
 }

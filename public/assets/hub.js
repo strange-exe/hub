@@ -59,6 +59,10 @@
     });
     go.href = url.href = s.href;
     goHost.textContent = s.sub + ".abhinesh.codes";
+    if (!reduce.matches && goHost.animate) {
+      goHost.animate([{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }],
+        { duration: 360, easing: "cubic-bezier(0.16, 1, 0.3, 1)" });
+    }
     placeRule(true);
   }
 
