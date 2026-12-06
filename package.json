@@ -1,0 +1,12 @@
+{
+  "name": "hub",
+  "private": true,
+  "description": "The front door of abhinesh.codes: links to the four sites and 301s for every old portfolio URL",
+  "type": "module",
+  "scripts": {
+    "test": "node --test \"tests/**/*.test.mjs\""
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

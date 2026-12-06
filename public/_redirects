@@ -1,0 +1,54 @@
+# Every URL the portfolio served at the apex before it moved to portfolio.abhinesh.codes (2026-12) keeps working:
+# a 301 to the same path there. Explicit rules only: Cloudflare follows a redirect even when an asset matches, so a
+# catch-all /* would redirect this page too. The hub's own files live in /assets/ and /fonts/ and at the names
+# the tests list as its own.
+
+# Portfolio files (some are fetched by other sites and the profile README)
+/resume.pdf https://portfolio.abhinesh.codes/resume.pdf 301
+/resume.html https://portfolio.abhinesh.codes/resume.html 301
+/resume.css https://portfolio.abhinesh.codes/resume.css 301
+/projects.json https://portfolio.abhinesh.codes/projects.json 301
+/site.json https://portfolio.abhinesh.codes/site.json 301
+/profile.json https://portfolio.abhinesh.codes/profile.json 301
+/og.jpg https://portfolio.abhinesh.codes/og.jpg 301
+/og.html https://portfolio.abhinesh.codes/og.html 301
+/style.css https://portfolio.abhinesh.codes/style.css 301
+/script.js https://portfolio.abhinesh.codes/script.js 301
+/effects.js https://portfolio.abhinesh.codes/effects.js 301
+/icons.js https://portfolio.abhinesh.codes/icons.js 301
+/tab-icon.js https://portfolio.abhinesh.codes/tab-icon.js 301
+/strange.png https://portfolio.abhinesh.codes/strange.png 301
+/icon.png https://portfolio.abhinesh.codes/icon.png 301
+/icon-192.png https://portfolio.abhinesh.codes/icon-192.png 301
+
+# Portfolio folders
+/pick https://portfolio.abhinesh.codes/pick/ 301
+/pick/* https://portfolio.abhinesh.codes/pick/:splat 301
+/shots https://portfolio.abhinesh.codes/shots/ 301
+/shots/* https://portfolio.abhinesh.codes/shots/:splat 301
+
+# GitHub project Pages that GitHub served under the old domain (repo names are case-sensitive)
+/Blaze https://portfolio.abhinesh.codes/Blaze/ 301
+/Blaze/* https://portfolio.abhinesh.codes/Blaze/:splat 301
+/cipher https://portfolio.abhinesh.codes/cipher/ 301
+/cipher/* https://portfolio.abhinesh.codes/cipher/:splat 301
+/clock https://portfolio.abhinesh.codes/clock/ 301
+/clock/* https://portfolio.abhinesh.codes/clock/:splat 301
+/codesprint https://portfolio.abhinesh.codes/codesprint/ 301
+/codesprint/* https://portfolio.abhinesh.codes/codesprint/:splat 301
+/hourglass https://portfolio.abhinesh.codes/hourglass/ 301
+/hourglass/* https://portfolio.abhinesh.codes/hourglass/:splat 301
+/MiniGit https://portfolio.abhinesh.codes/MiniGit/ 301
+/MiniGit/* https://portfolio.abhinesh.codes/MiniGit/:splat 301
+/pass https://portfolio.abhinesh.codes/pass/ 301
+/pass/* https://portfolio.abhinesh.codes/pass/:splat 301
+/quotes https://portfolio.abhinesh.codes/quotes/ 301
+/quotes/* https://portfolio.abhinesh.codes/quotes/:splat 301
+/setu https://portfolio.abhinesh.codes/setu/ 301
+/setu/* https://portfolio.abhinesh.codes/setu/:splat 301
+/spacehub https://portfolio.abhinesh.codes/spacehub/ 301
+/spacehub/* https://portfolio.abhinesh.codes/spacehub/:splat 301
+/Welcome https://portfolio.abhinesh.codes/Welcome/ 301
+/Welcome/* https://portfolio.abhinesh.codes/Welcome/:splat 301
+/task-ai https://portfolio.abhinesh.codes/task-ai/ 301
+/task-ai/* https://portfolio.abhinesh.codes/task-ai/:splat 301
