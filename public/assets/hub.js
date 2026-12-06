@@ -156,6 +156,22 @@
   });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { placeRule(false); });
 
+  // The AG mark's 7 s loop (CSS). Start it only once the browser's animation clock is running: two frames fired and
+  // document.timeline has advanced. On a cold start the clock can stall for seconds, and a draw-in from hidden
+  // strokes would show an empty mark. data-draw records the decision for tests: skip-motion | skip-clock | looping.
+  var mark = document.querySelector("[data-mark]");
+  if (mark) {
+    if (reduce.matches) mark.dataset.draw = "skip-motion";
+    else requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        var t = document.timeline && document.timeline.currentTime;
+        if (typeof t !== "number" || t <= 0) { mark.dataset.draw = "skip-clock"; return; }
+        mark.classList.add("looping");
+        mark.dataset.draw = "looping";
+      });
+    });
+  }
+
   placeRule(false);
   motionChanged();
 })();

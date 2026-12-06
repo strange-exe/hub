@@ -115,6 +115,17 @@ test("the 404 page shows the requested path as text and links to it on a fixed h
   assert.doesNotMatch(js404, /innerHTML|new URL/);
 });
 
+test("the AG mark loops on the links site's timing, starts only on a running clock, and stops whole on Pause", () => {
+  assert.match(html, /<svg class="mark"[^>]*data-mark>\s*<g class="strokes">/);
+  assert.match(css, /\.mark\.looping \.strokes path \{ stroke-dasharray: var\(--len\); animation: ag-loop 7s 0\.15s infinite both; \}/);
+  assert.match(css, /:root\[data-motion="paused"\] \.mark\.looping \.strokes path \{ animation: none; stroke-dasharray: none; \}/);
+  // the loop sits inside the no-preference block, so reduced motion keeps the static mark
+  const block = css.slice(css.indexOf("@media (prefers-reduced-motion: no-preference)"));
+  assert.ok(block.indexOf("ag-loop") > 0 && block.indexOf("ag-loop") < block.indexOf("\n}\n"));
+  assert.match(js, /typeof t !== "number" \|\| t <= 0/);
+  assert.match(js, /mark\.classList\.add\("looping"\)/);
+});
+
 test("motion: a Pause control, reduced motion respected, the hidden tab stops the loop", () => {
   assert.match(html, /<button[^>]*class="pause"[^>]*aria-pressed="false"/);
   assert.match(js, /prefers-reduced-motion: reduce/);
