@@ -69,6 +69,12 @@ test("strict CSP and security headers on every path", () => {
     assert.ok(csp.includes(d), d);
   }
   assert.doesNotMatch(csp, /unsafe-inline|unsafe-eval/);
+  // Cloudflare Web Analytics injects /beacon.min.js/<version> at the edge (seen on the first live deploy). Allow that
+  // one path, as the links site does; never the whole host. It reports to /cdn-cgi/rum, covered by connect-src 'self'.
+  // https://developers.cloudflare.com/web-analytics/faq/
+  assert.match(csp, /script-src 'self' https:\/\/static\.cloudflareinsights\.com\/beacon\.min\.js https:\/\/static\.cloudflareinsights\.com\/beacon\.min\.js\/;/);
+  assert.doesNotMatch(csp, /static\.cloudflareinsights\.com(?!\/beacon\.min\.js)/);
+  assert.match(csp, /connect-src 'self';/);
   // the one allowed inline style: icon.svg's <style>, which tab-icon.js copies into the page
   const svgStyle = read("public/icon.svg").match(/<style>([\s\S]*?)<\/style>/)[1];
   const hash = createHash("sha256").update(svgStyle).digest("base64");
