@@ -1,6 +1,7 @@
-/* abhinesh.codes hub. The address is the menu: one giant hostname whose subdomain slot is the selector.
-   Palette: Klein Cobalt + Pop Pink, after WGSN x Coloro's 2027 Luminous Blue and Pop Pink (WGSN publishes no hexes;
-   these are close matches). Every colour is a token below; contrast on --bg is noted per text token. */
+/* abhinesh.codes, "Kinetic address": a two-ink print poster. Ink-black paper, one spot ink (signal orange).
+   The address is the poster's headline; the subdomain sits in an orange selection band that bleeds off the left edge,
+   and pointing at or focusing a site re-sets the subdomain letter by letter while the apex line never moves.
+   Every colour is a token in :root; the contrast table is in DESIGN.md. */
 
 @font-face {
   font-family: "Geist";
@@ -13,238 +14,289 @@
   src: url("/fonts/jetbrains-mono-latin.woff2") format("woff2");
   font-weight: 100 800;
   font-display: swap;
+  unicode-range: U+0020-007E;
 }
 
 :root {
   color-scheme: dark;
-  --bg: #1b2a94;          /* Klein cobalt: the whole page */
-  --rule: #3242ad;        /* decorative hairline only */
-  --rule-strong: #7584e0; /* hovered button borders */
-  --text: #f6f5ff;        /* 10.8:1 */
-  --body: #dcdffb;        /* 8.9:1 */
-  --muted: #b3bbf0;       /* 6.3:1 */
-  --apex: #a3acea;        /* 5.3:1, dimmer than the pink subdomain (6.3:1) so the slot leads */
-  --accent: #ffa3c8;      /* Pop Pink, 6.3:1; --bg on it is the same pair */
-  --cta: #ffa3c8;
-  --cta-hover: #ffbdd8;
-  --on-cta: #1b2a94;      /* 6.3:1 on --cta */
+  /* inks (WCAG ratios against --ink unless noted) */
+  --ink: #111112;         /* the paper: a black ink ground */
+  --surface: #1c1b1a;     /* selected index row, pressed and hovered buttons */
+  --paper: #f4f2ee;       /* primary text, 16.88:1 */
+  --paper-dim: #d9d5cf;   /* site names at rest, 12.91:1 */
+  --muted: #a7a39c;       /* secondary text, 7.51:1 (6.85:1 on --surface) */
+  --rule: #34322f;        /* decorative hairlines only */
+  --rule-strong: #6a665f; /* button borders, 3.31:1 (non-text) */
+  --spot: #ff5a1f;        /* the one spot ink: band, marker, the Open action, focus; 6.05:1 on --ink */
+  --spot-hover: #ff7b4a;  /* Open on hover; --on-spot on it is 7.35:1 */
+  --on-spot: #111112;     /* text on --spot, 6.05:1 */
   --sans: "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+
+  /* motion: entrances ease out, exits ease in, interface springs with a slight overshoot, no constant-speed curve */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-in: cubic-bezier(0.5, 0, 0.75, 0);
-  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-  --mark: var(--accent);
-  --pad: clamp(20px, 5.5vw, 80px);
-  /* the hostname: the longest is 24 characters (portfolio.abhinesh.codes) at 0.6em a glyph */
-  --host-size: min(104px, calc((100vw - 2 * var(--pad)) / 14.6));
+  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+  --ease-spring: cubic-bezier(0.34, 1.32, 0.64, 1);
+
+  --m: clamp(20px, 4.4vw, 64px);   /* page margin */
+  --g: clamp(16px, 2vw, 28px);     /* grid gutter */
+  /* display size: "abhinesh.codes" in Geist 800 at -0.04em measures 7.32em; the size fits it to one line.
+     Below 600px the apex breaks before ".codes" and the widest line is the "portfolio." band (4.45em). */
+  --d: min(184px, calc((100vw - 2 * var(--m)) / 7.4), 20svh);
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { background: var(--bg); scrollbar-color: var(--rule-strong) var(--bg); }
+html { background: var(--ink); scrollbar-color: var(--rule-strong) var(--ink); }
 body {
   margin: 0;
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
-  background: var(--bg);
-  color: var(--text);
+  background: var(--ink);
+  color: var(--paper);
   font: 400 1rem/1.5 var(--sans);
   -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
 }
-::selection { background: var(--accent); color: var(--bg); }
-a { color: inherit; }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 4px; }
-main:focus { outline: none; }
+::selection { background: var(--spot); color: var(--on-spot); }
+a { color: inherit; text-decoration: none; }
+:focus-visible { outline: 2px solid var(--spot); outline-offset: 3px; }
+main:focus, .index:focus { outline: none; }
+
+.sr {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
 
 .skip {
-  position: absolute; left: var(--pad); top: -100px; z-index: 2;
-  padding: 10px 16px; border-radius: 8px; background: var(--cta); color: var(--on-cta); font-weight: 600;
-  text-decoration: none;
+  position: absolute; left: var(--m); top: -100px; z-index: 3;
+  padding: 10px 16px; background: var(--spot); color: var(--on-spot); font-weight: 600;
 }
-.skip:focus { top: 16px; }
+.skip:focus { top: 12px; }
 
-.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.poster {
+  min-height: 100svh;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 0 var(--m);
+}
 
-/* header */
+/* header: the poster's credit line */
 .top {
   display: flex; align-items: center; justify-content: space-between; gap: 16px;
-  padding: 32px var(--pad) 0;
+  padding: clamp(14px, 3vh, 32px) 0 0;
 }
-.me { display: inline-flex; align-items: center; gap: 14px; min-height: 44px; font-size: 1rem; font-weight: 500; text-decoration: none; }
-.mark { width: 36px; height: auto; overflow: visible; }
-.mark path { fill: none; stroke: var(--mark); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+.me { display: flex; align-items: center; gap: 14px; margin: 0; min-width: 0; }
+a.me { min-height: 44px; }
+.mark { flex: none; width: 40px; height: auto; overflow: visible; }
+.mark path { fill: none; stroke: var(--paper); stroke-width: 7; stroke-linecap: square; stroke-linejoin: miter; }
+.me-text { display: flex; flex-direction: column; line-height: 1.25; min-width: 0; }
+.me-name { font-weight: 600; font-size: 1rem; }
+.me-role { color: var(--muted); font-size: 0.875rem; }
 
-/* The AG loop, the links site's monogram timing (links.abhinesh.codes app/globals.css): both letters draw together over
-   1.6 s at one pen speed, hold, erase over 1 s from the start of each stroke, a 0.4 s beat, redraw; 7 s, the same
-   period as the tab icon. hub.js adds .looping only once the animation clock runs, so a stalled cold start shows the
-   whole mark, never an empty one. Dash = gap = --len (no round-cap dots); --back is spelled out because
-   calc(var(--len) * -1) on a unitless number is invalid for stroke-dashoffset in Chromium and Firefox. */
-@media (prefers-reduced-motion: no-preference) {
-  .mark .strokes path:first-child { --len: 140; --back: -140; }
-  .mark .strokes path:last-child { --len: 160; --back: -160; }
-  .mark.looping .strokes path { stroke-dasharray: var(--len); animation: ag-loop 7s 0.15s infinite both; }
-  @keyframes ag-loop {
-    0% { stroke-dashoffset: var(--len); animation-timing-function: var(--ease-in-out); }
-    22.86%, 80% { stroke-dashoffset: 0; animation-timing-function: var(--ease-in-out); }
-    94.29%, 100% { stroke-dashoffset: var(--back); }
-  }
-  /* Pause: the mark stops fully drawn, never frozen mid-erase */
-  :root[data-motion="paused"] .mark.looping .strokes path { animation: none; stroke-dasharray: none; }
+.tools { display: flex; align-items: center; gap: 8px; }
+.pause, .gh {
+  display: inline-flex; align-items: center; gap: 8px;
+  min-height: 44px; min-width: 44px; padding: 0 14px;
+  border: 1px solid var(--rule-strong); background: transparent; color: var(--paper);
+  font: 500 0.875rem/1 var(--sans); cursor: pointer;
+  transition: border-color 200ms var(--ease-out), background-color 200ms var(--ease-out);
 }
-/* GitHub: an icon button, the same 44px round outline as Pause; the name comes from aria-label */
-.gh {
-  display: inline-grid; place-items: center; width: 44px; height: 44px;
-  border: 1px solid var(--rule); border-radius: 999px; color: var(--muted);
-  transition: color 200ms var(--ease-out), border-color 200ms var(--ease-out), transform 260ms var(--ease-spring);
+.pause[hidden] { display: none; }
+.pause:hover, .gh:hover, .pause[aria-pressed="true"] { border-color: var(--paper); background: var(--surface); }
+.pause svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; flex: none; }
+.pause .i-play { display: none; fill: currentColor; stroke: none; }
+.pause[aria-pressed="true"] .i-pause { display: none; }
+.pause[aria-pressed="true"] .i-play { display: inline; }
+.gh svg { width: 18px; height: 18px; fill: currentColor; flex: none; }
+.gh-host { font: 500 0.8125rem/1 var(--mono); }
+
+/* the stage: lockup, then the lower band */
+.stage {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  row-gap: clamp(24px, 4vh, 48px);
+  padding: clamp(28px, 6vh, 72px) 0 clamp(24px, 5vh, 56px);
 }
-.gh svg { width: 20px; height: 20px; fill: currentColor; }
-.gh:hover { color: var(--text); border-color: var(--rule-strong); }
-.gh:active { transform: scale(0.94); }
+.lockup { align-self: center; min-width: 0; }
 
-/* the address */
-main { flex: 1; display: flex; flex-direction: column; padding: clamp(56px, 14vh, 150px) var(--pad) 0; }
-.lead { margin: 0 0 clamp(20px, 3vh, 32px); font-size: clamp(1.0625rem, 1.6vw, 1.25rem); font-weight: 400; color: var(--muted); }
-
-.tools { display: inline-flex; align-items: center; gap: 20px; }
-
-/* the hostname is a pointer target too: pointing holds the cycle, clicking opens the site shown
-   (out of the tab order: the Open button gives keyboard users the same action) */
-.url {
-  align-self: flex-start;
+/* The address, set as one poster headline. Both lines share one size so they read as one hostname. */
+.slot, .apex {
   margin: 0;
-  font: 500 var(--host-size) / 1 var(--mono);
+  font: 800 var(--d)/1.02 var(--sans);
   letter-spacing: -0.04em;
   white-space: nowrap;
-  font-variant-ligatures: none;
-  text-decoration: none;
-  cursor: pointer;
 }
-.sub { color: var(--accent); border-radius: 0.06em; }
-/* the address-bar gesture: the old subdomain is selected in the accent, then typed over */
-.sub.is-selected { background: var(--accent); color: var(--bg); }
-.url:hover .apex { color: var(--muted); }
-/* the 404's requested path can be any length: smaller, and allowed to wrap anywhere */
-.url-missing { font-size: calc(var(--host-size) * 0.6); white-space: normal; overflow-wrap: anywhere; cursor: auto; }
-.url-missing .apex { display: block; }
-.apex { color: var(--apex); }
-.caret {
-  display: inline-block; width: 0.07em; height: 0.82em; margin: 0 0.06em 0 0.04em;
-  background: var(--accent); vertical-align: -0.06em; border-radius: 1px;
-}
-/* blinks only while typing is live, five times, then holds solid (WCAG 2.2.2: no blinking past 5 s) */
-.is-live .caret { animation: blink 1s steps(1, end) 5; }
-@keyframes blink { 50% { opacity: 0; } }
+.slot { position: relative; color: var(--on-spot); }
+.apex { color: var(--paper); }
 
-.pause {
-  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px 0 12px; margin-bottom: 0.1em;
-  border: 1px solid var(--rule); border-radius: 999px; background: transparent; color: var(--muted);
-  font: 500 0.875rem var(--sans); cursor: pointer;
-  transition: color 200ms var(--ease-out), border-color 200ms var(--ease-out);
+/* the selection band: bleeds off the left edge of the page like a print bleed */
+.slot-sel {
+  position: relative; display: inline-block;
+  padding: 0 0.07em 0.02em var(--m);
+  margin-left: calc(-1 * var(--m));
 }
-.pause:hover { color: var(--text); border-color: var(--rule-strong); }
-.pause[hidden] { display: none; }
-.pause svg { width: 14px; height: 14px; }
-.pause path { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
-.pause .i-play { display: none; fill: currentColor; }
-.pause[aria-pressed="true"] .i-pause { display: none; }
-.pause[aria-pressed="true"] .i-play { display: block; }
+.slot-bg {
+  position: absolute; inset: 0;
+  background: var(--spot);
+  transform-origin: 0 50%;
+}
+.slot-word { position: relative; display: inline-block; }
+.slot-ghost {
+  position: absolute; left: 0; top: 0;
+  color: var(--paper);
+  visibility: hidden;
+}
+/* letters built by hub.js: each sits in its own mask so it can roll in and out of the band */
+.m { display: inline-block; overflow: hidden; vertical-align: top; padding: 0.04em 0 0.06em; margin: -0.04em 0 -0.06em; }
+.l { display: inline-block; }
+.word-out { position: absolute; left: var(--m); top: 0; }
 
-/* all four descriptions share one grid cell, so the block is always as tall as the longest and the Open button
-   never moves while the slot cycles */
-.desc {
-  display: grid;
-  margin-top: clamp(20px, 3.2vh, 32px);
-  max-width: 46ch;
-  font-size: clamp(1.125rem, 1.7vw, 1.375rem); line-height: 1.45; color: var(--body);
+/* lower band: the brief on the left, the index on the right (12-column grid on wide screens) */
+.lower { display: grid; gap: clamp(28px, 4vh, 40px); align-items: end; }
+.brief { display: grid; gap: 18px; align-content: end; justify-items: start; max-width: 34rem; }
+.lead {
+  margin: 0;
+  font-size: clamp(1.25rem, 2vw, 1.625rem); font-weight: 300; line-height: 1.3; letter-spacing: -0.01em;
+  text-wrap: balance;
 }
-.desc p { grid-area: 1 / 1; margin: 0; visibility: hidden; text-wrap: pretty; }
+.lead-name { display: block; font-weight: 500; }
+/* the selected site's sentence: all four share one grid cell, so the Open button never moves when it changes */
+.desc { display: none; margin: 0; color: var(--muted); font-size: 1.0625rem; line-height: 1.5; }
+.desc p { grid-area: 1 / 1; margin: 0; visibility: hidden; }
 .desc p.is-on { visibility: visible; }
-.desc p.is-swapping { animation: desc-in 360ms var(--ease-out); }
-@keyframes desc-in { from { opacity: 0; transform: translateY(6px); } }
 
-/* the Open button: a pink pill that names the site it opens (host in mono, matching the hostname) and ends in a
-   cobalt chip; the chip's arrow turns from up-right to right on hover, a small "go" */
+/* hub.js gives the button the box of its widest host; the arrow stays pinned to the right edge inside it */
 .go {
-  align-self: flex-start;
-  display: inline-flex; align-items: center; gap: 16px;
-  min-height: 60px; margin-top: clamp(20px, 3.2vh, 32px); padding: 6px 6px 6px 26px;
-  border-radius: 999px; background: var(--cta); color: var(--on-cta);
-  font-size: 1.0625rem; font-weight: 600; text-decoration: none;
-  transition: transform 260ms var(--ease-spring), background-color 200ms var(--ease-out);
+  display: inline-flex; align-items: center; justify-content: space-between; gap: 14px; max-width: 100%;
+  min-height: 56px; padding: 0 18px 0 22px;
+  background: var(--spot); color: var(--on-spot);
+  font: 600 1.0625rem/1.2 var(--sans);
+  transition: background-color 200ms var(--ease-out);
 }
-.go-host { display: inline-block; font: 600 0.94em var(--mono); letter-spacing: -0.02em; }
-.go-chip {
-  display: grid; place-items: center; flex: none; width: 48px; height: 48px;
-  border-radius: 999px; background: var(--on-cta); color: var(--cta);
-}
-.go-chip svg { width: 22px; height: 22px; transition: transform 320ms var(--ease-spring); }
-.go:hover { background: var(--cta-hover); }
-.go:hover .go-chip svg { transform: rotate(45deg); }
-.go:active { transform: scale(0.98); }
-.go:focus-visible { outline-offset: 4px; }
+.go:hover { background: var(--spot-hover); }
+.go-text { min-width: 0; padding: 8px 0; }
+.go-host { display: inline-block; font: 700 0.92em/1.25 var(--mono); letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.go-arrow { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.4; flex: none;
+  transition: transform 420ms var(--ease-spring); }
+.go:hover .go-arrow { transform: translate(3px, -3px); }
 
-/* line icons (Lucide, ISC: assets/ICONS-LICENSE.txt), inline SVG styled here, so the CSP needs nothing new */
-.ico { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-
-/* the selector row */
-.sites { position: relative; margin-top: auto; padding: clamp(40px, 8vh, 96px) 0 clamp(28px, 6vh, 64px); }
-.sites ul {
-  list-style: none; margin: 0; padding: 0;
-  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
-  border-top: 1px solid var(--rule);
+/* the index: the sites, one selected */
+.index { position: relative; min-width: 0; }
+.index ul { list-style: none; margin: 0; padding: 0; border-bottom: 1px solid var(--rule); }
+.index li { position: relative; }
+.index li::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px;
+  background: var(--rule); transform-origin: 0 50%;
 }
 .site {
-  display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 14px; align-content: start;
-  min-height: 88px; padding: 22px 24px 8px 0;
-  text-decoration: none; color: var(--muted);
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) auto;
+  grid-template-areas: "dot name arrow" "dot host arrow" "dot desc desc";
+  column-gap: 12px;
+  padding: 14px 6px 14px 0;
+  min-height: 56px;
+  transition: background-color 240ms var(--ease-out);
 }
-.site .ico { grid-row: 1 / span 2; width: 24px; height: 24px; margin-top: 2px;
-  transition: color 200ms var(--ease-out), transform 320ms var(--ease-spring); }
-.site b { grid-column: 2; margin-bottom: 4px; font-size: clamp(1.125rem, 1.5vw, 1.375rem); font-weight: 500; color: var(--text);
-  transition: color 200ms var(--ease-out); }
-.site .host { grid-column: 2; font: 400 0.8125rem var(--mono); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.site:hover b, .site.is-on b, .site:hover .ico, .site.is-on .ico { color: var(--accent); }
-.site:hover .ico { transform: translateY(-2px); }
+.site-name { grid-area: name; font-size: 1.25rem; font-weight: 600; line-height: 1.2; color: var(--paper-dim);
+  transition: color 240ms var(--ease-out); }
+.site-host { grid-area: host; font: 400 0.8125rem/1.5 var(--mono); color: var(--muted); overflow-wrap: anywhere; }
+.site-desc { grid-area: desc; color: var(--muted); font-size: 0.9375rem; line-height: 1.45; margin-top: 6px; }
+.site-arrow { grid-area: arrow; align-self: center; width: 20px; height: 20px; fill: none; stroke: var(--muted);
+  stroke-width: 2; transition: transform 420ms var(--ease-spring), stroke 240ms var(--ease-out); }
+.site:hover .site-arrow, .site:focus-visible .site-arrow { transform: translate(3px, -3px); }
+.site:hover .site-name { color: var(--paper); }
+.site.is-on { background: var(--surface); }
+.site.is-on .site-name { color: var(--paper); }
+.site.is-on .site-arrow { stroke: var(--spot); }
 .site:focus-visible { outline-offset: -2px; }
 
-/* the active rule: without JS it sits on the selected item; with JS one bar springs between items */
-.site.is-on { box-shadow: inset 0 2px 0 var(--accent); }
-.rule { display: none; }
-.js .site.is-on { box-shadow: none; }
-.js .rule {
-  display: block; position: absolute; left: 0; top: 0; height: 2px; width: 0;
-  background: var(--accent); border-radius: 1px; pointer-events: none;
-  transition: transform 520ms var(--ease-spring), width 520ms var(--ease-spring);
+/* the marker: a printer's square that springs to the selected row (positioned by hub.js) */
+.marker {
+  position: absolute; left: 6px; top: 0; z-index: 1;
+  width: 14px; height: 14px; background: var(--spot);
+  pointer-events: none;
 }
-.js .rule.no-anim { transition: none; }
+.index:not(.js) .marker { display: none; }
+/* without JS, the selected row still shows its square */
+.index:not(.js) .site.is-on::before {
+  content: ""; grid-area: dot; align-self: start; margin: 5px 0 0 6px; width: 14px; height: 14px; background: var(--spot);
+}
 
-/* phones: the hostname splits (subdomain big, apex under it) and the selector becomes 2 x 2 */
-@media (max-width: 719px) {
-  :root { --host-size: min(72px, calc((100vw - 2 * var(--pad)) / 5.6)); }
-  .top { padding-top: 20px; }
-  .me { white-space: nowrap; }
-  .tools { gap: 8px; }
-  /* the Open button spans the column so the longest host (24 characters) fits at 320px */
-  .go { align-self: stretch; justify-content: space-between; gap: 10px; min-height: 56px; padding-left: 20px; font-size: 0.9375rem; }
-  .go-chip { width: 44px; height: 44px; }
-  /* icon only on phones; the text stays as the button's accessible name */
-  .pause { width: 44px; padding: 0; justify-content: center; }
+/* 404: the apex, then the missing path in the band, set at half the display size so a long path wraps. 404.js puts a
+   <wbr> before each "/", "?" and "&", so lines break between segments; "anywhere" only splits a segment too long for
+   a line on its own. The h1 repeats the path as text, since the lockup is decorative. */
+.lockup-404 .slot { margin-top: 0.12em; font-size: calc(var(--d) * 0.5); white-space: normal; }
+.lead-path { font: 500 0.85em/1.3 var(--mono); overflow-wrap: anywhere; }
+.lockup-404 .slot-sel { max-width: calc(100% + var(--m)); overflow-wrap: anywhere; }
+.lockup-404 .slot-ghost { right: 0.07em; overflow-wrap: anywhere; }
+.note { margin: 0; color: var(--muted); font-size: 1.0625rem; line-height: 1.5; max-width: 34rem; }
+
+@media (min-width: 960px) {
+  .lower { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--g); align-items: stretch; }
+  /* both columns hang from one hairline: the lead on top, the selected site's sentence and the action at the foot */
+  .brief { grid-column: 1 / span 5; display: flex; flex-direction: column; align-items: flex-start;
+    border-top: 1px solid var(--rule); padding-top: 18px; }
+  .lead { margin-bottom: auto; padding-bottom: 24px; }
+  .index { grid-column: 7 / span 6; }
+  .desc { display: grid; }
+  .site { grid-template-columns: 30px minmax(0, 0.9fr) minmax(0, 1.1fr) 24px; grid-template-areas: "dot name host arrow";
+    align-items: baseline; padding: 20px 8px 20px 0; min-height: 68px; }
+  .site-name { font-size: 1.375rem; }
+  .site-host { font-size: 0.875rem; }
+  /* the brief shows the selected site's sentence; in the index it stays as the link's accessible description */
+  .site-desc { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .site-arrow { align-self: center; }
+}
+
+@media (max-width: 599px) {
+  :root { --d: min(calc((100vw - 2 * var(--m)) / 4.7), 16svh); }
+  .apex-tld { display: block; }
+  .lockup-404 .slot { font-size: calc(var(--d) * 0.6); }
+}
+@media (max-width: 640px) {
+  .me-role { display: none; }
+  .me-name { white-space: nowrap; }
+  .me { gap: 10px; }
+  .mark { width: 34px; }
+  .tools { gap: 6px; }
+  .pause-noun, .gh-host { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .gh { padding: 0; justify-content: center; }
+  .pause { padding: 0 10px; gap: 6px; }
+}
+/* below 380px the worded Pause button leaves the owner's name less than the 16px header gap (0px at 360px) */
+@media (max-width: 379px) {
+  .me-name { white-space: normal; }
+  .go { padding: 0 14px 0 18px; }
+  .go-host { font-size: 0.84em; }
   .pause-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  main { padding-top: 48px; }
-  .url:not(.url-missing) { display: grid; grid-template-columns: auto auto 1fr; align-items: end; }
-  .url:not(.url-missing) .apex { grid-column: 1 / -1; font-size: 0.42em; letter-spacing: -0.02em; margin-top: 0.25em; color: var(--muted); }
-  .sites { padding-top: 40px; padding-bottom: 24px; }
-  .sites ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .site { min-height: 76px; padding: 16px 12px 10px 0; }
+  .pause { padding: 0; justify-content: center; }
 }
 
-@media (max-height: 760px) and (min-width: 720px) {
-  main { padding-top: 48px; }
+/* Entrance (CSS only, so it never waits on JS). The address is readable from the first frame: a paper-coloured copy
+   of the subdomain sits under the band, and the band is "selected" across it left to right like text in an address
+   bar. The hairlines of the index draw in after it. Links are never hidden or delayed. */
+@media (prefers-reduced-motion: no-preference) {
+  .slot-ghost { visibility: visible; animation: ghost-off 0s 1.25s forwards; }
+  .slot-sel { animation: select-in 1000ms cubic-bezier(0.25, 1, 0.5, 1) 250ms both; }
+  .index li::before { animation: rule-in 700ms var(--ease-out) both; }
+  .index li:nth-child(1)::before { animation-delay: 500ms; }
+  .index li:nth-child(2)::before { animation-delay: 580ms; }
+  .index li:nth-child(3)::before { animation-delay: 660ms; }
+  .index li:nth-child(4)::before { animation-delay: 740ms; }
+  .index li:nth-child(5)::before { animation-delay: 820ms; }
+  .mark.draw path { stroke-dasharray: 1 2; animation: draw 1100ms var(--ease-out) both; }
+  .mark.draw path + path { animation-delay: 120ms; }
 }
-
+/* Reduced motion: the page rests as drawn. No entrance, no letter roll (hub.js swaps at once), no arrow nudge. */
 @media (prefers-reduced-motion: reduce) {
-  .is-live .caret, .desc p.is-swapping { animation: none; }
-  .js .rule, .go, .go-chip svg, .gh, .site .ico { transition: none; }
-  .go:hover .go-chip svg, .site:hover .ico { transform: none; }
+  .site-arrow, .go-arrow, .site, .site-name, .go, .pause, .gh { transition: none; }
+  .site:hover .site-arrow, .site:focus-visible .site-arrow, .go:hover .go-arrow { transform: none; }
 }
+/* Pause does the same (hub.js makes the swaps instant and ends anything already moving) */
+html[data-motion="paused"] .site-arrow, html[data-motion="paused"] .go-arrow, html[data-motion="paused"] .site,
+html[data-motion="paused"] .site-name, html[data-motion="paused"] .go, html[data-motion="paused"] .pause,
+html[data-motion="paused"] .gh { transition: none; }
+html[data-motion="paused"] .site:hover .site-arrow, html[data-motion="paused"] .site:focus-visible .site-arrow,
+html[data-motion="paused"] .go:hover .go-arrow { transform: none; }
+@keyframes select-in { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes ghost-off { to { visibility: hidden; } }
+@keyframes rule-in { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes draw { from { stroke-dashoffset: 1.01; } to { stroke-dashoffset: 0; } }

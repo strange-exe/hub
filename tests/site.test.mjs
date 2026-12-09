@@ -1,8 +1,9 @@
 // node --test: guards the parts of the hub that break silently (old links, CSP, the no-JS page, motion rules).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, existsSync } from "node:fs";
+import { readFileSync, existsSync, statSync } from "node:fs";
 import { createHash } from "node:crypto";
+import { gzipSync } from "node:zlib";
 
 const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), "utf8");
 const html = read("public/index.html");
@@ -21,6 +22,17 @@ const rules = redirects
   .map((l) => l.trim())
   .filter((l) => l && !l.startsWith("#"))
   .map((l) => l.split(/\s+/));
+
+// The body of the @media block that starts at `start` (braces counted, so nested rules are included).
+function mediaBlock(source, start) {
+  const open = source.indexOf("{", source.indexOf(start));
+  let depth = 0;
+  for (let i = open; i < source.length; i++) {
+    if (source[i] === "{") depth++;
+    else if (source[i] === "}" && --depth === 0) return source.slice(open + 1, i);
+  }
+  throw new Error(`unclosed ${start}`);
+}
 
 test("every redirect rule is a well-formed 301 to the portfolio subdomain", () => {
   assert.ok(rules.length > 0);
@@ -95,95 +107,177 @@ test("no inline script, inline style or style attribute in the pages (CSP would 
 test("without JS the page is four real links, Portfolio selected, in the owner's order", () => {
   const hrefs = [...html.matchAll(/<a class="site[^"]*" href="([^"]+)"/g)].map((m) => m[1]);
   assert.deepEqual(hrefs, SITES.map((s) => `https://${s}.abhinesh.codes/`));
-  assert.match(html, /<a class="go" href="https:\/\/portfolio\.abhinesh\.codes\/"/);
-  assert.match(html, /<span class="sub" data-slot>portfolio<\/span>/);
-  assert.match(html, /<h1/);
-  assert.match(html, /<main id="main"/);
+  assert.deepEqual([...html.matchAll(/data-sub="([a-z]+)"/g)].map((m) => m[1]), SITES);
+  assert.match(html, /<a class="site is-on" href="https:\/\/portfolio\.abhinesh\.codes\/"/);
+  assert.equal([...html.matchAll(/class="site is-on"/g)].length, 1);
+  // the headline's subdomain and the Open button both start on Portfolio
+  assert.match(html, /<span class="slot-word" data-word>portfolio\.<\/span>/);
+  assert.match(html, /<a class="go" href="https:\/\/portfolio\.abhinesh\.codes\/" data-go>/);
+  // the brief's sentences: one per site, in order, Portfolio's shown
+  assert.deepEqual([...html.matchAll(/<p (?:class="is-on" )?data-desc="([a-z]+)"/g)].map((m) => m[1]), SITES);
+  assert.match(html, /<p class="is-on" data-desc="portfolio">/);
   assert.match(html, /<script src="\/assets\/hub\.js" defer><\/script>/);
+  assert.match(html, /<script src="\/assets\/tab-icon\.js" defer><\/script>/);
+  // each site link is named by its visible name, host and sentence (no aria-label overriding them)
+  assert.doesNotMatch(html, /<a class="site[^>]*aria-label/);
+  for (const name of ["Portfolio", "Links", "Lumiback", "ExecFlow"]) {
+    assert.match(html, new RegExp(`<span class="site-name">${name}</span>`), name);
+  }
 });
 
-test("the hostname is the menu too: a pointer link kept out of the tab order, with a stable description block", () => {
-  assert.match(html, /<a class="url" href="https:\/\/portfolio\.abhinesh\.codes\/" tabindex="-1" aria-hidden="true" data-url>/);
-  assert.match(js, /go\.href = url\.href = s\.href/);
-  // all four descriptions in one grid cell, so the Open button never moves while the slot cycles
-  assert.deepEqual([...html.matchAll(/data-desc="([a-z]+)"/g)].map((m) => m[1]), SITES);
-  assert.match(css, /\.desc p \{ grid-area: 1 \/ 1;/);
-  // one toggle pattern: a constant "Pause" name with aria-pressed, no label swap
-  assert.doesNotMatch(js, /Play/);
+test("one h1 per page, and the home page says whose domain it is", () => {
+  for (const page of [html, notFound]) assert.equal([...page.matchAll(/<h1[\s>]/g)].length, 1);
+  // the domain is the h1 (the hero visual); the owner's full name is in the visible lead line under it
+  assert.match(html, /<h1 class="apex">[\s\S]*abhinesh[\s\S]*\.codes[\s\S]*<\/h1>/);
+  assert.match(html, /<p class="lead"><span class="lead-name">I'm Abhinesh Gangwar\.<\/span> [^<]+<\/p>/);
+  assert.match(html, /<main[^>]* id="main"/);
 });
 
-test("the 404 page shows the requested path as text and links to it on a fixed host", () => {
+test("no automatic tour: only visitor input changes the headline and the Open button", () => {
+  assert.doesNotMatch(js, /setInterval|setTimeout/, "no timer may switch sites");
+  assert.doesNotMatch(js + html + css, /\btour\b/i);
+  // select() runs only from input handlers: pointer, focus, keys, and the return to rest when the visitor leaves
+  for (const ev of ["pointerenter", "pointerleave", "focusin", "focusout", "keydown"]) assert.match(js, new RegExp(`"${ev}"`), ev);
+  assert.match(js, /function rest\(/);
+  const calls = [...new Set([...js.matchAll(/\bselect\(([^)]*)\)/g)].map((m) => m[1]).filter((a) => a !== "i"))];
+  assert.deepEqual(calls.sort(), ["k", "k >= 0 ? k : 0"].sort(), `select() arguments: ${calls.join(" | ")}`);
+  // tests wait on this
+  assert.match(js, /root\.dataset\.site = /);
+});
+
+test("the Open button: a full label that names the destination at every moment", () => {
+  assert.match(html, /<a class="go" href="https:\/\/portfolio\.abhinesh\.codes\/" data-go>\s*<span class="go-text">Open <span class="go-host" data-go-host>portfolio\.abhinesh\.codes<\/span><\/span>\s*<svg class="go-arrow"[^>]*aria-hidden="true"/);
+  assert.doesNotMatch(html, /<a class="go"[^>]*aria-label/);
+  // the host text and the href change together, before any animation, and the host never fades out
+  assert.match(js, /go\.href = sites\[i\]\.href;\s*goHost\.textContent = hosts\[i\];/);
+  const hostAnim = js.match(/goHost\.animate\(\[([^\]]*)\]/);
+  assert.ok(hostAnim, "the host has an entrance");
+  assert.doesNotMatch(hostAnim[1], /opacity/);
+  assert.doesNotMatch(js, /onfinish[\s\S]{0,80}goHost/);
+  // one box for every destination: hub.js reserves the widest host's size, and the arrow is pinned to the right edge,
+  // so neither the edge nor the arrow jumps when the host text changes (it moved by up to 37 px)
+  assert.match(js, /go\.style\.minWidth = /);
+  assert.match(css, /\.go \{[^}]*justify-content: space-between;/);
+});
+
+test("narrow phones: Pause turns icon-only below 380px, so the owner's name never runs into it", () => {
+  // at 360px (the common Android width) the 82px "Pause" button left the name a 0px gap
+  assert.doesNotMatch(css, /max-width: 359px/);
+  assert.match(mediaBlock(css, "@media (max-width: 379px)"), /\.pause-text \{ position: absolute;/);
+});
+
+test("Pause stops the CSS hover motion too, as reduced motion does", () => {
+  const P = 'html\\[data-motion="paused"\\] ';
+  for (const el of [".site-arrow", ".go-arrow", ".site", ".site-name", ".go", ".pause", ".gh"]) {
+    assert.match(css, new RegExp(`${P}${el.replace(".", "\\.")}[,\\s][^{]*\\{ transition: none; \\}`), el);
+  }
+  assert.match(css, new RegExp(`${P}\\.go:hover \\.go-arrow[^{]*\\{ transform: none; \\}`));
+  // pressing Pause mid-entrance or mid-swap ends what is moving, at its end state
+  assert.match(js, /if \(paused\) for \(const a of document\.getAnimations\(\)\)/);
+});
+
+test("motion: entrances only with motion allowed, a static rest for reduced motion, nothing linear, no flashing", () => {
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\)/);
+  const moving = mediaBlock(css, "@media (prefers-reduced-motion: no-preference)");
+  const outside = css.replace(moving, "");
+  assert.doesNotMatch(outside, /animation:\s*(?!none)[a-z]/, "every CSS animation sits in the no-preference block");
+  assert.doesNotMatch(css + js, /\blinear\b/);
+  assert.doesNotMatch(css, /infinite/, "nothing on the page loops");
+  assert.match(js, /prefers-reduced-motion: reduce/);
+  // WebKit writes Animation.commitStyles() as a style attribute, which the CSP refuses (interrupted swaps jumped)
+  assert.doesNotMatch(js, /commitStyles\(/);
+  // the owner's curves: ease-out entrances, ease-in exits, a spring with a slight overshoot for the interface
+  assert.match(css, /--ease-out: cubic-bezier\(0\.16, 1, 0\.3, 1\);/);
+  assert.match(css, /--ease-in: cubic-bezier\(0\.7, 0, 0\.84, 0\);/);
+  assert.match(css, /--ease-spring: cubic-bezier\(0\.34, 1\.32, 0\.64, 1\);/);
+});
+
+test("Pause: the tab icon loops for 7 s, so a Pause control sets html[data-motion=paused]", () => {
+  assert.match(html, /<button class="pause" type="button" aria-pressed="false" hidden data-pause>/);
+  assert.match(html, /<span class="pause-text">Pause<span class="pause-noun"> motion<\/span><\/span>/);
+  assert.match(js, /root\.dataset\.motion = paused \? "paused" : ""/);
+  assert.match(js, /attributeFilter: \["data-tab-icon"\]/);
+  // .pause sets display, which would beat the hidden attribute (no-JS and reduced motion would show a dead button)
+  assert.match(css, /\.pause\[hidden\] \{ display: none; \}/);
+  // tab-icon.js still follows the same switch
+  assert.match(read("public/assets/tab-icon.js"), /getAttribute\("data-motion"\) !== "paused"/);
+});
+
+test("the 404 page lives in the same world and shows the requested path as text on a fixed host", () => {
   const js404 = read("public/assets/404.js");
+  assert.match(notFound, /<link rel="stylesheet" href="\/assets\/hub\.css">/);
   assert.match(notFound, /<script src="\/assets\/404\.js" defer><\/script>/);
+  assert.match(notFound, /class="slot-sel"/);
+  assert.match(notFound, /data-path>\/404</);
+  assert.match(notFound, /<a class="go" href="https:\/\/portfolio\.abhinesh\.codes\/" data-try>/);
+  const hrefs = [...notFound.matchAll(/<a class="site" href="([^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(hrefs, ["/", ...SITES.map((s) => `https://${s}.abhinesh.codes/`)]);
   assert.match(js404, /replace\(\/\^\\\/\+\/, ""\)/);
   assert.match(js404, /"https:\/\/portfolio\.abhinesh\.codes" \+ tail/);
-  assert.match(js404, /shown\.textContent = tail/);
-  assert.doesNotMatch(js404, /innerHTML|new URL/);
+  assert.doesNotMatch(js404, /innerHTML|insertAdjacentHTML|outerHTML|new URL/);
+  // the lockup is decorative (aria-hidden), so the h1 says the path too, as text, for everyone
+  assert.match(notFound, /<h1 class="lead">Nothing lives at <span class="lead-path" data-path-said>this address<\/span> on abhinesh\.codes\.<\/h1>/);
+  assert.match(js404, /said\.textContent = tail/);
+  // the button names what it tries
+  assert.match(notFound, /<span class="go-text">Try the same path on <span class="go-host">portfolio\.abhinesh\.codes<\/span><\/span>/);
+  // the band breaks between path segments (a <wbr> before each "/", "?" and "&"), not inside one
+  assert.match(js404, /createElement\("wbr"\)/);
+  assert.match(js404, /createTextNode\(/);
 });
 
-test("the AG mark loops on the links site's timing, starts only on a running clock, and stops whole on Pause", () => {
-  assert.match(html, /<svg class="mark"[^>]*data-mark>\s*<g class="strokes">/);
-  assert.match(css, /\.mark\.looping \.strokes path \{ stroke-dasharray: var\(--len\); animation: ag-loop 7s 0\.15s infinite both; \}/);
-  assert.match(css, /:root\[data-motion="paused"\] \.mark\.looping \.strokes path \{ animation: none; stroke-dasharray: none; \}/);
-  // the loop sits inside the no-preference block, so reduced motion keeps the static mark
-  const block = css.slice(css.indexOf("@media (prefers-reduced-motion: no-preference)"));
-  assert.ok(block.indexOf("ag-loop") > 0 && block.indexOf("ag-loop") < block.indexOf("\n}\n"));
-  assert.match(js, /typeof t !== "number" \|\| t <= 0/);
-  assert.match(js, /mark\.classList\.add\("looping"\)/);
-});
-
-test("motion: a Pause control, reduced motion respected, the hidden tab stops the loop", () => {
-  assert.match(html, /<button[^>]*class="pause"[^>]*aria-pressed="false"/);
-  assert.match(js, /prefers-reduced-motion: reduce/);
-  assert.match(js, /visibilitychange/);
-  assert.match(js, /dataset\.motion = paused \? "paused" : ""/);
-  assert.match(css, /@media \(prefers-reduced-motion: reduce\)/);
-  // .pause sets display, which would beat the hidden attribute (no-JS and reduced motion showed a dead button)
-  assert.match(css, /\.pause\[hidden\] \{ display: none; \}/);
-  // nothing linear (owner's animation brief)
-  assert.doesNotMatch(css, /\blinear\b/);
-});
-
-test("fonts are self-hosted with their licences, and the 404 page and icons exist", () => {
+test("fonts are self-hosted with their licences, JetBrains Mono is subset, icons and the 404 page exist", () => {
   for (const f of ["public/fonts/geist-latin.woff2", "public/fonts/jetbrains-mono-latin.woff2",
     "public/fonts/Geist-OFL.txt", "public/fonts/JetBrainsMono-OFL.txt", "public/icon.svg",
     "public/apple-touch-icon.png", "public/favicon-32.png", "public/robots.txt", "public/sitemap.xml"]) {
     assert.ok(existsSync(new URL(`../${f}`, import.meta.url)), f);
   }
-  assert.match(html, /<link rel="icon" href="\/icon\.svg" type="image\/svg\+xml">/);
-  assert.match(html, /<link rel="apple-touch-icon" href="\/apple-touch-icon\.png">/);
-  assert.match(notFound, /href="https:\/\/portfolio\.abhinesh\.codes\/"/);
+  // the full latin file was 40,480 bytes; mono only sets hostnames, so it ships the printable ASCII subset
+  assert.ok(statSync(new URL("../public/fonts/jetbrains-mono-latin.woff2", import.meta.url)).size < 30000);
+  assert.match(css, /src: url\("\/fonts\/jetbrains-mono-latin\.woff2"\) format\("woff2"\);/);
+  for (const page of [html, notFound]) {
+    assert.match(page, /<link rel="icon" href="\/icon\.svg" type="image\/svg\+xml">/);
+    assert.match(page, /<link rel="icon" href="\/favicon-32\.png" type="image\/png" sizes="32x32">/);
+    assert.match(page, /<link rel="apple-touch-icon" href="\/apple-touch-icon\.png">/);
+  }
 });
 
-test("the Klein Cobalt palette: colours live only in :root tokens, and theme-color matches the ground", () => {
+test("the Kinetic palette: colours live only in :root tokens, and theme-color matches the ground", () => {
   const rootBlock = css.match(/:root \{[\s\S]*?\n\}/)[0];
-  for (const [token, hex] of [["--bg", "#1b2a94"], ["--text", "#f6f5ff"], ["--accent", "#ffa3c8"], ["--cta", "#ffa3c8"],
-    ["--on-cta", "#1b2a94"], ["--apex", "#a3acea"], ["--muted", "#b3bbf0"]]) {
+  for (const [token, hex] of [["--ink", "#111112"], ["--surface", "#1c1b1a"], ["--paper", "#f4f2ee"],
+    ["--paper-dim", "#d9d5cf"], ["--muted", "#a7a39c"], ["--rule", "#34322f"], ["--rule-strong", "#6a665f"],
+    ["--spot", "#ff5a1f"], ["--spot-hover", "#ff7b4a"], ["--on-spot", "#111112"]]) {
     assert.match(rootBlock, new RegExp(`${token}: ${hex};`), token);
   }
-  // no raw colour outside the token block (the old hard-coded #3a3f48 and #ffffff drifted from the palette)
   assert.doesNotMatch(css.replace(rootBlock, ""), /#[0-9a-f]{3,8}\b/i);
-  for (const page of [html, notFound]) assert.match(page, /<meta name="theme-color" content="#1b2a94">/);
+  for (const page of [html, notFound]) assert.match(page, /<meta name="theme-color" content="#111112">/);
+  // the browser surfaces carry the palette too
+  assert.match(css, /::selection \{ background: var\(--spot\); color: var\(--on-spot\); \}/);
+  assert.match(css, /:focus-visible \{ outline: 2px solid var\(--spot\);/);
 });
 
-test("icons: GitHub is an icon link with a name, each site row has a hidden line icon, licences ship", () => {
-  assert.match(html, /<a class="gh" href="https:\/\/github\.com\/strange-exe" aria-label="GitHub: strange-exe">\s*<svg[^>]*aria-hidden="true"/);
-  assert.doesNotMatch(html, /gh-short|gh-long/);
-  const rows = [...html.matchAll(/<a class="site[^"]*"[^>]*>\s*(<svg[^>]*>)/g)];
-  assert.equal(rows.length, 4);
-  for (const [, svg] of rows) assert.match(svg, /class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"/);
-  assert.equal([...notFound.matchAll(/<a class="site"[^>]*>\s*<svg class="ico"/g)].length, 4);
+test("GitHub link and icons: the mark is hidden, the link is named by its visible host, licences ship", () => {
+  assert.match(html, /<a class="gh" href="https:\/\/github\.com\/strange-exe">\s*<svg[^>]*aria-hidden="true"[\s\S]*?<span class="gh-host">github\.com\/strange-exe<\/span>\s*<\/a>/);
+  // every inline SVG is decorative
+  for (const page of [html, notFound]) {
+    for (const [svg] of page.matchAll(/<svg[^>]*>/g)) assert.match(svg, /aria-hidden="true" focusable="false"/, svg);
+  }
   const notice = read("public/assets/ICONS-LICENSE.txt");
-  assert.match(notice, /ISC License/);
   assert.match(notice, /Simple Icons/);
+  // the arrow is Lucide's arrow-up-right (its diagonal exactly, its corner one unit shorter), which Lucide derives
+  // from Feather: both notices ship (https://github.com/lucide-icons/lucide/blob/main/LICENSE)
+  const arrow = "M7 17 17 7M8 7h9v9";
+  for (const page of [html, notFound]) assert.ok(page.includes(`<path d="${arrow}"/>`));
+  assert.match(notice, /Lucide[^\n]*arrow-up-right/);
+  assert.match(notice, /ISC License\n\nCopyright \(c\) 2026 Lucide Icons and Contributors/);
+  assert.match(notice, /The MIT License \(MIT\)[^\n]*\n\nCopyright \(c\) 2013-present Cole Bemis/);
+  assert.doesNotMatch(notice, /arrow[^\n]*drawn for this site/);
 });
 
-test("the Open button: label, host in its own swap target, and an arrow chip that turns on hover", () => {
-  assert.match(html, /<a class="go" href="https:\/\/portfolio\.abhinesh\.codes\/" data-go>\s*<span class="go-label">Open <span class="go-host" data-go-host>portfolio\.abhinesh\.codes<\/span><\/span>\s*<span class="go-chip" aria-hidden="true">/);
-  assert.match(css, /\.go:hover \.go-chip svg \{ transform: rotate\(45deg\); \}/);
-  assert.match(css, /\.go:hover \{ background: var\(--cta-hover\); \}/);
-  // the host swap runs only with motion allowed
-  assert.match(js, /if \(!reduce\.matches && goHost\.animate\)/);
+test("payload: the page's JavaScript stays under 15 KB gzip", () => {
+  const size = ["public/assets/hub.js", "public/assets/tab-icon.js"]
+    .map((f) => gzipSync(readFileSync(new URL(`../${f}`, import.meta.url)), { level: 9 }).length)
+    .reduce((a, b) => a + b, 0);
+  assert.ok(size < 15 * 1024, `${size} bytes gzip`);
 });
 
 test("wrangler serves the folder as static assets with the 404 page", () => {

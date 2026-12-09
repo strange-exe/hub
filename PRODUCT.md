@@ -41,6 +41,9 @@ It is the root of one person's own domain: every site it lists is something Abhi
 - Owner: Abhinesh Gangwar. Mark: the AG monogram (portfolio icon.svg; the links site draws it on a 7 s loop).
 - It must read as the same person as the portfolio (dark, Inter + JetBrains Mono) and the links site (Geist, AG loop).
 - Owner asked for "a modern animated design" (2026-12-06) after rejecting three static options.
+- 2026-12-10: owner asked for "a nice landing page for abhinesh.codes, must be niche and a professional designer
+  alongwith animator built". Three rendered directions (.claude/design/v2/compare.png: Signal, Kinetic, The road up);
+  owner picked "2 Kinetic", which replaces the Klein Cobalt world.
 
 ## Evidence on Hand
 

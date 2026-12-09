@@ -1,107 +1,109 @@
 ---
 name: abhinesh.codes
-description: The front door of one person's domain; the address itself is the menu.
+description: The front door of one person's domain, set as a two-ink print poster whose headline is the address.
 colors:
-  klein-cobalt: "#1b2a94"
-  cobalt-rule: "#3242ad"
-  periwinkle-rule: "#7584e0"
-  cloud-white: "#f6f5ff"
-  pale-lavender: "#dcdffb"
-  lavender-ink: "#b3bbf0"
-  apex-lavender: "#a3acea"
-  pop-pink: "#ffa3c8"
-  pop-pink-light: "#ffbdd8"
+  ink: "#111112"
+  surface: "#1c1b1a"
+  paper: "#f4f2ee"
+  paper-dim: "#d9d5cf"
+  muted: "#a7a39c"
+  rule: "#34322f"
+  rule-strong: "#6a665f"
+  signal-orange: "#ff5a1f"
+  signal-orange-light: "#ff7b4a"
 typography:
   display:
-    fontFamily: "JetBrains Mono, ui-monospace, Menlo, Consolas, monospace"
-    fontSize: "min(104px, calc((100vw - 2 * clamp(20px, 5.5vw, 80px)) / 14.6))"
-    fontWeight: 500
-    lineHeight: 1
+    fontFamily: "Geist, system-ui, -apple-system, Segoe UI, sans-serif"
+    fontSize: "min(184px, calc((100vw - 2 * clamp(20px, 4.4vw, 64px)) / 7.4), 20svh)"
+    fontWeight: 800
+    lineHeight: 1.02
     letterSpacing: "-0.04em"
-  headline:
-    fontFamily: "Geist, system-ui, -apple-system, Segoe UI, sans-serif"
-    fontSize: "clamp(1.125rem, 1.7vw, 1.375rem)"
-    fontWeight: 400
-    lineHeight: 1.45
-  title:
-    fontFamily: "Geist, system-ui, -apple-system, Segoe UI, sans-serif"
-    fontSize: "clamp(1.125rem, 1.5vw, 1.375rem)"
-    fontWeight: 500
-    lineHeight: 1.5
   lead:
     fontFamily: "Geist, system-ui, -apple-system, Segoe UI, sans-serif"
-    fontSize: "clamp(1.0625rem, 1.6vw, 1.25rem)"
-    fontWeight: 400
-    lineHeight: 1.5
+    fontSize: "clamp(1.25rem, 2vw, 1.625rem)"
+    fontWeight: 300
+    lineHeight: 1.3
+    letterSpacing: "-0.01em"
+  title:
+    fontFamily: "Geist, system-ui, -apple-system, Segoe UI, sans-serif"
+    fontSize: "1.375rem"
+    fontWeight: 600
+    lineHeight: 1.2
   body:
     fontFamily: "Geist, system-ui, -apple-system, Segoe UI, sans-serif"
-    fontSize: "1rem"
+    fontSize: "1.0625rem"
     fontWeight: 400
     lineHeight: 1.5
+  credit:
+    fontFamily: "Geist, system-ui, -apple-system, Segoe UI, sans-serif"
+    fontSize: "1rem"
+    fontWeight: 600
+    lineHeight: 1.25
+  row-sentence:
+    fontFamily: "Geist, system-ui, -apple-system, Segoe UI, sans-serif"
+    fontSize: "0.9375rem"
+    fontWeight: 400
+    lineHeight: 1.45
+  small:
+    fontFamily: "Geist, system-ui, -apple-system, Segoe UI, sans-serif"
+    fontSize: "0.875rem"
+    fontWeight: 500
+    lineHeight: 1.25
   label:
     fontFamily: "Geist, system-ui, -apple-system, Segoe UI, sans-serif"
     fontSize: "1.0625rem"
     fontWeight: 600
+    lineHeight: 1.2
   cta-host:
     fontFamily: "JetBrains Mono, ui-monospace, Menlo, Consolas, monospace"
-    fontSize: "0.94em"
-    fontWeight: 600
+    fontSize: "0.92em"
+    fontWeight: 700
     letterSpacing: "-0.02em"
   mono-label:
     fontFamily: "JetBrains Mono, ui-monospace, Menlo, Consolas, monospace"
-    fontSize: "0.8125rem"
+    fontSize: "0.875rem"
     fontWeight: 400
 rounded:
-  hair: "1px"
-  focus: "4px"
-  control: "8px"
-  pill: "999px"
+  none: "0px"
 spacing:
-  page-gutter: "clamp(20px, 5.5vw, 80px)"
+  page-margin: "clamp(20px, 4.4vw, 64px)"
+  gutter: "clamp(16px, 2vw, 28px)"
   xs: "8px"
   sm: "12px"
-  md: "16px"
-  lg: "20px"
-  stack: "clamp(20px, 3.2vh, 32px)"
+  md: "18px"
+  lg: "24px"
+  stage-gap: "clamp(24px, 4vh, 48px)"
 components:
   button-primary:
-    backgroundColor: "{colors.pop-pink}"
-    textColor: "{colors.klein-cobalt}"
+    backgroundColor: "{colors.signal-orange}"
+    textColor: "{colors.ink}"
     typography: "{typography.label}"
-    rounded: "{rounded.pill}"
-    padding: "6px 6px 6px 26px"
-    height: "60px"
+    rounded: "{rounded.none}"
+    padding: "0 18px 0 22px"
+    height: "56px"
   button-primary-hover:
-    backgroundColor: "{colors.pop-pink-light}"
-  button-primary-chip:
-    backgroundColor: "{colors.klein-cobalt}"
-    textColor: "{colors.pop-pink}"
-    rounded: "{rounded.pill}"
-    size: "48px"
-  button-ghost:
+    backgroundColor: "{colors.signal-orange-light}"
+  button-outline:
     backgroundColor: "transparent"
-    textColor: "{colors.lavender-ink}"
-    rounded: "{rounded.pill}"
-    padding: "0 14px 0 12px"
+    textColor: "{colors.paper}"
+    typography: "{typography.small}"
+    rounded: "{rounded.none}"
+    padding: "0 14px"
     height: "44px"
-  button-ghost-hover:
-    textColor: "{colors.cloud-white}"
-  icon-button:
-    backgroundColor: "transparent"
-    textColor: "{colors.lavender-ink}"
-    rounded: "{rounded.pill}"
-    size: "44px"
-  site-item:
-    textColor: "{colors.lavender-ink}"
+  button-outline-hover:
+    backgroundColor: "{colors.surface}"
+  site-row:
+    textColor: "{colors.paper-dim}"
     typography: "{typography.title}"
-    padding: "22px 24px 8px 0"
-    height: "88px"
-  site-item-active:
-    textColor: "{colors.pop-pink}"
+    padding: "20px 8px 20px 0"
+    height: "68px"
+  site-row-selected:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.paper}"
   skip-link:
-    backgroundColor: "{colors.pop-pink}"
-    textColor: "{colors.klein-cobalt}"
-    rounded: "{rounded.control}"
+    backgroundColor: "{colors.signal-orange}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.none}"
     padding: "10px 16px"
 ---
 
@@ -109,122 +111,139 @@ components:
 
 ## Overview
 
-**Creative North Star: "The Address Is the Menu"**
+**Creative North Star: "The Kinetic Address"**
 
-The page is one giant hostname. The subdomain slot of `____.abhinesh.codes` is the selector: it types itself through the four sites the way an address bar is edited (the old word is selected in the accent, then typed over), and it stops on whichever site the visitor points at, focuses or taps. Everything else on the page serves that one line: a muted lead above it, the selected site's factual sentence below it, one Pop Pink Open pill, and a hairline-ruled selector row along the bottom.
+A two-ink print poster. The paper is ink black, there is one spot ink (Signal Orange), and the headline is the address itself: `portfolio.` sits in an orange selection band that bleeds off the left edge of the page, and `abhinesh.codes` sits under it in paper white, set in Geist 800 as large as the viewport allows. Pointing at or focusing a site in the index re-sets the subdomain letter by letter, as if the address bar were being edited, while the apex line never moves. The owner picked this direction ("2 Kinetic") on 2026-12-10 from three rendered options; it replaced the Klein Cobalt world.
 
-The palette is "Klein Cobalt + Pop Pink", after WGSN x Coloro's 2027 Luminous Blue and Pop Pink (WGSN publishes no hexes; these are close matches). The whole page is saturated cobalt; every neutral is a lavender tint of it, and one warm pink is the signal. The world still belongs to the owner's family of sites: the fonts, the easing curves and the stroked AG monogram (with its 7 s draw-and-erase loop) are shared with the links site (links.abhinesh.codes, `app/globals.css`), so every subdomain reads as the same person, but the colours are the hub's own. Density is low and the layout is left-aligned and typographic: no surfaces, no cards, no imagery. Depth comes from type scale and three steps of lavender, not from elevation.
+Below the headline the page splits on a 12-column grid: the brief on the left (the owner's name and one lead line on top, the selected site's sentence and the one orange action at the foot, both hanging from a hairline) and the index on the right (four rows, one selected, marked by an orange printer's square). Nothing changes on its own. The page rests on Portfolio, and returns there when the visitor leaves the brief and the index.
 
-Motion explains structure (one domain, four sites) and never gates the links. Typing is stepped, the active rule springs with a slight overshoot, entrances ease out, exits ease in, and nothing is linear. Reduced motion turns the page static; without JavaScript it is four plain links with Portfolio selected.
+The family still reads as one person: Geist and JetBrains Mono, the stroked AG monogram and the animated tab icon are the ones the portfolio and links site use.
 
 **Key Characteristics:**
-- One monospace hostname as the hero, scaled so the longest host (24 characters) always fits one line.
-- Klein Cobalt ground with lavender neutrals tinted from the ground's own hue.
-- One Pop Pink accent for the live subdomain, caret, active rule and icons, mark, focus ring, selection and the CTA fill.
-- Hairline rules instead of containers; flat, no shadows.
-- Spring motion for interface state, stepped motion for typing.
+- The address is the headline: Geist 800 display, one line on desktop, the subdomain in an orange band that bleeds off the left edge.
+- Two inks: warm black paper and Signal Orange, with warm greys between them. No gradients, no shadows, no rounded corners.
+- One orange action, the "Open <host>" button, whose label always names the destination.
+- Input-driven motion only: letter roll on hover or focus, springs for the band and the marker, a once-only CSS entrance that never hides a link.
 
 ## Colors
 
-A saturated cobalt field with lavender neutrals and a single Pop Pink signal. Every colour is a token in the `:root` block of `public/assets/hub.css`; no raw colour appears outside it. `theme-color` is #1b2a94 on both pages.
+Every colour is a token in the `:root` block of `public/assets/hub.css`; no raw colour appears outside it (a unit test enforces this). `theme-color` is #111112 on both pages.
 
 ### Primary
-- **Pop Pink** (#ffa3c8, `--accent` and `--cta`): the one accent. Live subdomain text, the typing caret, the selected-word highlight, the active-site rule, hovered and active site names and icons, the AG mark's stroke, the focus outline, `::selection`, and the fill of the Open pill and skip link. 6.3:1 on Klein Cobalt; Klein Cobalt on it is the same pair.
-- **Pop Pink Light** (#ffbdd8, `--cta-hover`): the Open pill's hover fill only.
+- **Signal Orange** (#ff5a1f, `--spot`): the one spot ink. The selection band behind the subdomain, the index marker square, the selected row's arrow, the Open button fill, the skip link, `::selection` and every focus ring.
+- **Signal Orange Light** (#ff7b4a, `--spot-hover`): the Open button's hover fill only.
 
 ### Neutral
-- **Klein Cobalt** (#1b2a94, `--bg` and `--on-cta`): the page ground, `theme-color`, and the ink on Pop Pink fills (the CTA label, the selected word, selection); also the CTA's circular chip.
-- **Cloud White** (#f6f5ff, `--text`): primary text and site names at rest (10.8:1).
-- **Pale Lavender** (#dcdffb, `--body`): the selected site's description sentence (8.9:1), a step between Cloud White and Lavender Ink so the description reads as content, not chrome.
-- **Lavender Ink** (#b3bbf0, `--muted`): the lead line, Pause and GitHub buttons, site hostnames and site icons at rest (6.3:1).
-- **Apex Lavender** (#a3acea, `--apex`): the `.abhinesh.codes` tail of the hostname only (5.3:1), dimmer than the Pop Pink subdomain so the slot leads. On phones the apex lifts to Lavender Ink because it shrinks to 0.42em.
-- **Cobalt Rule** (#3242ad, `--rule`): the 1px top rule of the selector row and the resting border of Pause and GitHub. Decorative separation only; it never carries meaning alone.
-- **Periwinkle Rule** (#7584e0, `--rule-strong`): hovered button borders and the scrollbar thumb.
+- **Ink** (#111112, `--ink` and `--on-spot`): the page ground, `theme-color`, and the text on orange.
+- **Surface** (#1c1b1a, `--surface`): the selected index row, and hovered or pressed outline buttons. One notch up from Ink; never a card.
+- **Paper** (#f4f2ee, `--paper`): the apex line, primary text, the AG mark, selected site names.
+- **Paper Dim** (#d9d5cf, `--paper-dim`): site names at rest.
+- **Muted** (#a7a39c, `--muted`): the role line, hosts, sentences, resting arrows.
+- **Rule** (#34322f, `--rule`): decorative hairlines only; never the only carrier of meaning.
+- **Rule Strong** (#6a665f, `--rule-strong`): outline button borders and the scrollbar thumb.
+
+### Contrast (WCAG 2.2, computed by `.claude/verify/kinetic/contrast.mjs`)
+
+| Foreground | Background | Used for | Ratio | Needs |
+|---|---|---|---|---|
+| Paper #f4f2ee | Ink #111112 | body and display text | 16.88:1 | 4.5:1 |
+| Paper #f4f2ee | Surface #1c1b1a | selected site name, hovered button text | 15.38:1 | 4.5:1 |
+| Paper Dim #d9d5cf | Ink #111112 | site names at rest | 12.91:1 | 4.5:1 |
+| Muted #a7a39c | Ink #111112 | role, hosts, sentences | 7.51:1 | 4.5:1 |
+| Muted #a7a39c | Surface #1c1b1a | host and sentence on the selected row | 6.85:1 | 4.5:1 |
+| Ink #111112 | Signal Orange #ff5a1f | text on orange: band, Open, skip link, selection | 6.05:1 | 4.5:1 |
+| Ink #111112 | Signal Orange Light #ff7b4a | Open text on hover | 7.35:1 | 4.5:1 |
+| Signal Orange #ff5a1f | Ink #111112 | band edge, marker, focus ring (non-text) | 6.05:1 | 3:1 |
+| Signal Orange #ff5a1f | Surface #1c1b1a | arrow and focus ring on the selected row | 5.52:1 | 3:1 |
+| Rule Strong #6a665f | Ink #111112 | button borders (non-text) | 3.31:1 | 3:1 |
+
+Every pair passes AA, so the approved orange is unchanged from the comp.
 
 ### Named Rules
-**The One Signal Rule.** Pop Pink marks exactly what is live, chosen or the one action: the subdomain, the caret, the active site and its icon, focus, and the Open pill's fill. Nothing decorative gets it, and no second accent exists.
+**The One Spot Ink Rule.** Signal Orange marks only what is selected, focused, or the one action. Nothing decorative gets it, and no second accent exists.
 
-**The Own Palette Rule.** The hub's colours are its own and no longer track the links site's dark tokens; what stays shared is the fonts, the AG mark and the motion curves. Change those here and there together, or the family stops reading as one person.
-
-**The Same Hue Rule.** Every neutral is a tint of Klein Cobalt's hue (about 270-278 in OKLCH). A new neutral keeps that hue; a warm or pure-neutral grey breaks the world.
+**The Warm Grey Rule.** Every neutral between Ink and Paper is a warm grey (OKLCH hue about 70-85, chroma under 0.015). A cool or blue grey breaks the print.
 
 ## Typography
 
-**Display Font:** JetBrains Mono (with ui-monospace, Menlo, Consolas)
-**Body Font:** Geist (with system-ui, -apple-system, Segoe UI)
+**Display and body:** Geist (variable, 100-900), self-hosted latin subset.
+**Addresses:** JetBrains Mono (variable, 100-800), self-hosted and subset to printable ASCII (11,956 bytes, from 40,480).
 
-**Character:** Geist carries the person and the prose; JetBrains Mono carries anything that is literally an address. The split is semantic: mono means "this is a hostname or URL".
+**Character:** a poster headline in a heavy grotesque, quiet light prose under it, and monospace only where the text is literally an address.
 
 ### Hierarchy
-- **Display** (JetBrains Mono 500, `min(104px, (100vw − 2 × gutter) / 14.6)`, line-height 1, −0.04em, ligatures off, no wrap): the hostname only. On phones under 720px it becomes `min(72px, (100vw − 2 × gutter) / 5.6)`, the subdomain stays large and the apex drops to its own line at 0.42em. The 404 uses 0.6× this size and may wrap anywhere.
-- **Headline** (Geist 400, clamp 1.125–1.375rem, line-height 1.45, max 46ch, `text-wrap: pretty`): the selected site's description under the hostname.
-- **Title** (Geist 500, clamp 1.125–1.375rem): site names in the selector row.
-- **Lead** (Geist 400, clamp 1.0625–1.25rem, Lavender Ink): the one-line `h1` above the hostname. It is the page heading, set quiet so the hostname leads.
-- **Body** (Geist 400, 1rem / 1.5): base text and the owner's name in the header (500).
-- **Label** (Geist 600, 1.0625rem; 0.9375rem on phones): the Open pill's "Open" word. The host that follows is **CTA Host** (JetBrains Mono 600 at 0.94em, −0.02em). The Pause button uses Geist 500 at 0.875rem.
-- **Mono Label** (JetBrains Mono 400, 0.8125rem): subdomain hints such as `links.` under each site name.
+- **Display** (Geist 800, `--d`, line-height 1.02, -0.04em, no wrap): the subdomain band and the apex, one shared size so they read as one hostname. `--d` is `min(184px, (100vw - 2 * margin) / 7.4, 20svh)`; under 600px it is `min((100vw - 2 * margin) / 4.7, 16svh)` and the apex breaks before `.codes`. The 404 path uses half the size (0.6 on phones) and may wrap anywhere.
+- **Lead** (Geist 300, clamp 1.25-1.625rem, line-height 1.3, `text-wrap: balance`): "I'm Abhinesh Gangwar." on its own line at weight 500, then the lead sentence. On the 404 the lead is the `h1`.
+- **Title** (Geist 600, 1.375rem desktop / 1.25rem phone): site names in the index.
+- **Body** (Geist 400, 1.0625rem / 1.5): the selected site's sentence in the brief, the 404 note.
+- **Credit** (Geist 600, 1rem): the owner's name in the header.
+- **Row sentence** (Geist 400, 0.9375rem / 1.45): each site's sentence inside its index row on phones.
+- **Small** (Geist 500, 0.875rem): the role line, the Pause button.
+- **Label** (Geist 600, 1.0625rem): "Open" on the action, followed by **CTA Host** (JetBrains Mono 700 at 0.92em, -0.02em).
+- **Mono Label** (JetBrains Mono 400, 0.875rem desktop / 0.8125rem phone): hosts in the index and the GitHub button.
 
 ### Named Rules
-**The Mono Means Address Rule.** JetBrains Mono appears only on hostnames, subdomains and URLs, including the host inside the Open pill. Labels, headings and prose stay in Geist.
+**The Mono Means Address Rule.** JetBrains Mono appears only on hostnames and URLs. The headline is Geist even though it is an address, because it is the poster's display line.
 
-**The One Line Hostname Rule.** The hostname never wraps on the home page; its size is computed from the viewport and the longest host, not picked from a scale.
+**The One Line Address Rule.** On desktop the apex never wraps; its size is computed from the viewport, not picked from a scale.
 
 ## Layout
 
-A single full-height column (`min-height: 100svh`, flex column) with a page gutter of `clamp(20px, 5.5vw, 80px)` on both sides. The header row holds the mark and name at left and tools (Pause, GitHub icon button) at right, 32px from the top (20px on phones). Main content is left-aligned and starts `clamp(56px, 14vh, 150px)` down (48px on phones and on short desktop viewports under 760px tall). Vertical rhythm between lead, hostname, description and button is `clamp(20px, 3.2vh, 32px)`.
+A full-height poster (`min-height: 100svh`) with a page margin of `clamp(20px, 4.4vw, 64px)`: the header (mark, name and role left; Pause and GitHub right), then the stage. The stage centres the lockup in the free space and puts the lower band at the foot. From 960px the lower band is a 12-column grid with a `clamp(16px, 2vw, 28px)` gutter: the brief spans columns 1-5, the index 7-12, both hanging from a 1px Rule hairline. Below 960px they stack: lead, Open button, then the index with each site's sentence shown in its row. The brief's four sentences share one grid cell, so the Open button never moves when the selection changes.
 
-The selector row is pushed to the bottom with `margin-top: auto`: four equal columns (`repeat(4, minmax(0, 1fr))`) under a hairline, becoming a 2 × 2 grid below 720px. The description block stacks all four sentences in one grid cell so its height is the longest sentence and the Open button never moves while the slot cycles. On phones the Open pill stretches to the full column width so the longest host fits at 320px.
-
-Breakpoints: 719px max-width (phone layout) and a 760px max-height rule for short desktops. Interactive targets are at least 44px throughout; the Open pill is 60px tall (56px on phones).
+Breakpoints: 960px (two columns), 640px (role line and button nouns become screen-reader text), 600px (apex breaks before `.codes`), 380px (Pause becomes icon-only; below it the worded button left the name less than the 16px header gap, 0px at 360px). No horizontal scroll at 320px. Targets are at least 44px; the Open button is 56px tall, index rows 56px (68px on desktop).
 
 ## Elevation & Depth
 
-Flat type on Klein Cobalt. There are no shadows, gradients, glows or layered surfaces. Hierarchy comes from scale (the hostname dwarfs everything), from the three lavender text steps, and from Pop Pink. The only `box-shadow` in the build is a 2px inset accent line used as the no-JavaScript stand-in for the active-site rule; it is a rule, not elevation. The CTA's cobalt chip is the ground colour showing through, not a raised layer.
-
-### Named Rules
-**The No Surface Rule.** Content sits directly on Klein Cobalt. Separation is a 1px Cobalt Rule or whitespace, never a card, panel or tinted box.
+Flat print. No shadows, glows, gradients or blur. Hierarchy is scale (the address dwarfs everything), weight and the one ink. The selected row's Surface fill is the only tonal step.
 
 ## Shapes
 
-Typographic, with round controls. Every button is a pill or a circle (999px): the Open pill and its 48px chip (44px on phones), the Pause pill and the 44 × 44 round GitHub button. Other corners are small and functional: 8px on the skip link, 4px on focus outlines, 1px on the caret and the active rule. The AG mark is a stroked outline (6 units, round caps and joins), never filled.
+Square. Every corner is 0: the band, the Open button, outline buttons, the marker square, the skip link. The AG mark is a stroked outline (7 units, square caps, mitre joins). Icons are inline SVG: the arrow is Lucide's arrow-up-right with its corner one unit shorter (ISC, derived from Feather, MIT), the pause and play glyphs are drawn for this site, and the GitHub mark is from Simple Icons (CC0); notices in `public/assets/ICONS-LICENSE.txt`.
 
-Icons are line icons on a 24-unit grid, stroke 2, round caps and joins, `fill: none`, coloured by `currentColor`: Lucide circle-user-round, link, qr-code and workflow on the four site rows, house on the 404's Home, and arrow-up-right in the CTA chip (link and arrow-up-right are Feather-derived). Site icons render at 24px; the CTA arrow at 22px. The GitHub button is the one filled glyph: the Simple Icons GitHub mark (CC0) at 20px, `fill: currentColor`. The Pause control keeps its own 16-unit stroked pause and filled play icons at 14px. Licences live in `public/assets/ICONS-LICENSE.txt` (Lucide ISC, Feather MIT, Simple Icons CC0). All icons are inline SVG, so the CSP needs nothing new.
+## Motion
+
+Owner's brief: entrances ease out, exits ease in, interface springs with a slight overshoot, nothing at constant speed.
+
+| Token | Value | Used for |
+|---|---|---|
+| `--ease-out` | cubic-bezier(0.16, 1, 0.3, 1) | entrances: letters rising, sentence and host arriving, hairlines drawing, hover colour |
+| `--ease-in` | cubic-bezier(0.7, 0, 0.84, 0) | exits: letters leaving, the old sentence |
+| `--ease-spring` | cubic-bezier(0.34, 1.32, 0.64, 1) | interface: the band's width (640ms), the marker (520ms), arrow nudges (420ms) |
+
+- **Entrance (CSS, once):** a paper-coloured copy of `portfolio.` is readable from the first frame; the orange band "selects" across it left to right (1000ms, 250ms delay), then the copy is hidden at 1.25s. Index hairlines draw in from 500ms, 80ms apart. The AG mark draws once (1100ms), only when the animation clock is running. Links are never hidden or delayed.
+- **Swap (Web Animations, on input only):** old letters exit up through per-letter masks (220ms, 14ms stagger, ease-in); new letters rise (540ms, 80ms + 26ms stagger, ease-out); the band springs to the new word's width; the marker springs to the row. The Open button's text and link change at once; the host then slides up 0.35em into place (360ms) without fading, so the label always reads "Open <host>". An interrupted swap starts from what is on screen (computed transform, never a style-attribute write); a letter that had not risen into view yet stays under its mask instead of sweeping up through the band. The Open button keeps the box of its widest host (measured by `hub.js`), so its edge and arrow never move on a swap. The old sentence is gone before the new one rises (a 140ms gap near zero opacity): two different sentences crossfading in one cell would be unreadable.
+- **Rest:** pointer leaving the brief and index, or focus leaving them, returns the page to Portfolio (or to the focused site). There are no timers in `hub.js`.
+- **Reduced motion:** no entrance, no roll, no springs, no hover transitions; swaps are instant. Pause does the same, and pressing it ends anything already moving (the entrance, a swap) at its end state.
+- **Pause:** the only loop is the 7s animated tab icon (`public/assets/tab-icon.js`, shared with the other sites). The Pause button appears only while that loop exists, sets `html[data-motion="paused"]` and `aria-pressed`, and stops it with the icon fully drawn. Hidden under reduced motion and without JS.
 
 ## Components
 
 ### Buttons
-One bright pill per screen; everything else outlined.
-- **Primary ("Open host"):** a Pop Pink pill (999px), Klein Cobalt text, 60px tall, padding 6px 6px 6px 26px, 16px gap. The label is "Open " in Geist 600 then the full host in JetBrains Mono 600 at 0.94em, ending in a 48px Klein Cobalt circular chip that holds a Pop Pink arrow-up-right. Hover lightens the fill to Pop Pink Light and rotates the arrow 45deg so it points right (320ms spring); active scales to 0.98 (260ms spring). When the selected site changes, the host text fades and slides up 6px over 360ms ease-out (Web Animations API, skipped under reduced motion). Phones: full width, 56px tall, 20px left padding, 44px chip, label at 0.9375rem.
-- **Pause/Play:** a transparent pill (999px) with a 1px Cobalt Rule border, Lavender Ink text, 44px tall, a 14px stroked pause or filled play icon. Hover lifts the text to Cloud White and the border to Periwinkle Rule. Exposes `aria-pressed`; icon-only and 44 × 44 on phones with the word kept as its accessible name; hidden under reduced motion.
-- **GitHub:** a 44 × 44 round outline icon button (1px Cobalt Rule border, Lavender Ink glyph) holding the Simple Icons GitHub mark at 20px, named by `aria-label="GitHub: strange-exe"`. Hover: Cloud White glyph, Periwinkle Rule border; active scales to 0.94 on the spring. The same on every viewport.
-- **Focus:** a 2px Pop Pink outline offset 4px, 4px radius, on every focusable element (inset −2px on site items).
+- **Open (primary):** Signal Orange fill, Ink text, square, 56px tall, padding 0 18px 0 22px. "Open " in Geist 600 then the host in JetBrains Mono 700, then a 22px arrow that nudges up-right on hover (spring). Hover fill Signal Orange Light. Its accessible name comes from its text, so it always names the destination. The 404 uses the same button as "Try the same path on portfolio.abhinesh.codes" with the requested path appended to the link; its h1 names the path as text, because the lockup that shows it is decorative, and the band breaks the path between segments.
+- **Outline (Pause, GitHub):** transparent, 1px Rule Strong border, Paper text, 44px tall, square. Hover and pressed: Paper border, Surface fill. GitHub shows `github.com/strange-exe` in mono beside the mark (the text becomes screen-reader text under 640px, so the name never changes). Pause shows a pause glyph, or a play glyph when pressed.
+- **Focus:** 2px Signal Orange outline, 3px offset (-2px inset on index rows).
 
-### Navigation
-- **Site selector row:** four items, each a 24px line icon spanning two rows beside the site name (Title, Cloud White) over its subdomain hint (Mono Label, Lavender Ink), 14px column gap, min 88px tall (76px on phones), no background. Icons are Lavender Ink at rest. Hover, focus or the active state turns the name and the icon Pop Pink; on hover the icon also lifts 2px on the spring (320ms). The active site carries `aria-current`. One 2px Pop Pink bar sits on the row's top hairline above the active item and slides between items on the spring curve (520ms). Each item holds the site's description as screen-reader text.
-- **404 navigation:** the same row, with a house icon on Home.
-- **Skip link:** a Pop Pink chip (8px corners, Klein Cobalt text) that drops in from above the viewport on focus.
+### The index
+Four rows in the owner's order (Portfolio, Links, Lumiback, ExecFlow), each a whole-row link: name (Title), host (Mono Label), sentence (visible on phones, screen-reader text on desktop) and an arrow. The selected row gets the Surface fill, a Paper name and an orange arrow; the 14px orange marker square springs beside it. Without JS the selected row draws its own square. Arrow keys, Home and End move focus through the rows. The 404 lists Home plus the four sites.
 
-### The Hostname (signature)
-The giant `subdomain.abhinesh.codes` line. The subdomain is Pop Pink, followed by a Pop Pink caret (0.07em wide, 0.82em tall) and the Apex Lavender tail. While cycling, the current word is selected (Pop Pink fill, Klein Cobalt text, 320ms), cleared, then typed one character per 70ms; the site holds 4.2s before the next. A visitor's choice retypes faster (110ms select, 34ms per character) and stops the cycle for good. The caret blinks in 1s steps only while typing is live, five times at most, then holds solid. The line is a pointer target that opens the shown site but is out of the tab order and `aria-hidden`; the Open button is the accessible path. The 404 reuses it as `abhinesh.codes/<requested path>` with the path in Pop Pink.
-
-### Description swap
-The selected site's sentence fades up 6px over 360ms ease-out when it changes; inactive sentences stay in the layout with `visibility: hidden`.
+### The address lockup (signature)
+`<p class="slot" aria-hidden="true">` holds the band and the letters; the `h1` holds the apex with screen-reader text "Abhinesh Gangwar's sites, all on abhinesh.codes". The band is drawn at the widest word's width and scaled on X, so width changes can spring. The 404 lockup is the apex then the requested path in the band.
 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** keep Pop Pink (#ffa3c8) for what is live, chosen or the one action: subdomain, caret, active rule and icon, focus, selection, the Open pill.
-- **Do** set every hostname, subdomain and URL in JetBrains Mono, and everything else in Geist.
-- **Do** use the shared curves: ease-out `cubic-bezier(0.16, 1, 0.3, 1)` for entrances and hovers, ease-in `cubic-bezier(0.5, 0, 0.75, 0)` for exits, spring `cubic-bezier(0.34, 1.56, 0.64, 1)` for interface state. Make text-entry motion stepped.
-- **Do** give every animation a reduced-motion state that keeps the information and drops the movement, and keep the page usable as plain links without JavaScript.
-- **Do** separate with a 1px Cobalt Rule (#3242ad) or space, and keep targets at least 44px.
-- **Do** draw new icons as 24-unit line icons, stroke 2, round caps and joins, in `currentColor`, with their licence added to `ICONS-LICENSE.txt`.
-- **Do** reserve layout space for content that swaps, so the primary action never moves.
+- **Do** keep Signal Orange (#ff5a1f) for what is selected, focused, or the one action.
+- **Do** keep every corner square and every surface flat.
+- **Do** let only visitor input change the headline and the Open button, and return to Portfolio when the visitor leaves.
+- **Do** change the Open button's text and link together, before any animation.
+- **Do** give every animation a reduced-motion state, and keep the page four working links without JavaScript.
+- **Do** reserve space for content that swaps, so the action never moves.
 
 ### Don't:
-- **Don't** add cards, panels, shadows, glows or gradients; the world is flat type on Klein Cobalt.
-- **Don't** introduce a second accent or a warm grey; new neutrals stay on cobalt's hue.
-- **Don't** add a second filled pill: Pop Pink fill belongs to the one Open action.
-- **Don't** use linear easing, or let any motion delay reaching a link.
-- **Don't** let the caret or anything else blink past five cycles.
-- **Don't** change a shared font, the AG mark or a motion curve here without changing it on the links site too.
+- **Don't** add a timer, tour or carousel that changes the selection.
+- **Don't** fade the Open button's text to nothing or shorten it to "Open".
+- **Don't** add cards, rounded corners, shadows, gradients, glows or a second accent.
+- **Don't** use constant-speed easing, or let any motion hide or delay a link.
+- **Don't** write animation state through the style attribute (`commitStyles`): the strict CSP refuses it in WebKit.
+- **Don't** change a shared font, the AG mark or the tab icon here without changing them on the portfolio and links site too.

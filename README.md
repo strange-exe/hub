@@ -4,9 +4,11 @@ The front door of [abhinesh.codes](https://abhinesh.codes). It links to the four
 [portfolio](https://portfolio.abhinesh.codes), [links](https://links.abhinesh.codes),
 [Lumiback](https://lumiback.abhinesh.codes) and [ExecFlow](https://execflow.abhinesh.codes).
 
-The page is one big hostname, `portfolio.abhinesh.codes`. Its subdomain types itself through the four sites. Point at,
-focus or tap a site and the hostname switches to it; the button opens it. A Pause button stops the typing, and
-reduced-motion settings turn it off. Without JavaScript the page is four plain links.
+The page is a two-ink poster whose headline is the address, `portfolio.abhinesh.codes`, with the subdomain in an
+orange band. Point at or focus a site in the list and the subdomain re-sets to it letter by letter, and the button
+names and opens it; move away and it returns to the portfolio. Nothing changes on its own. A Pause button stops the
+animated tab icon, and reduced-motion settings make every change instant. Without JavaScript the page is four plain
+links. The look is documented in `DESIGN.md`.
 
 It also keeps old links working. The portfolio used to live at the apex, so every path it served there (and the GitHub
 project pages GitHub served under it, such as `/codesprint/`) gets a 301 to the same path on portfolio.abhinesh.codes.
@@ -21,10 +23,9 @@ Plain HTML, CSS and a little JavaScript, with no build step, served as
   `404.html` is the not-found page.
 - `wrangler.jsonc`: no Worker script, so requests are free static asset requests. Until the domain switch-over it
   deploys to workers.dev only; the apex Custom Domain route is noted in a comment there.
-- Fonts: Geist and JetBrains Mono (latin subsets), self-hosted under the SIL Open Font License; the licences sit
-  beside the files in `public/fonts/`.
-- Icons: inline SVG from Lucide (ISC, two Feather-derived under MIT) and the Simple Icons GitHub mark (CC0); notices
-  in `public/assets/ICONS-LICENSE.txt`.
+- Fonts: Geist (latin subset) and JetBrains Mono (printable ASCII subset, made with fontTools), self-hosted under the
+  SIL Open Font License; the licences sit beside the files in `public/fonts/`.
+- Icons: the Simple Icons GitHub mark (CC0) and a few drawn inline SVGs; notice in `public/assets/ICONS-LICENSE.txt`.
 - `public/assets/tab-icon.js`: the animated AG tab icon, the same file the portfolio and links site ship.
 
 ## Develop

@@ -7,7 +7,7 @@
 <meta name="description" content="Abhinesh Gangwar's sites: the portfolio, a link page, Lumiback and ExecFlow, each on its own subdomain of abhinesh.codes.">
 <link rel="canonical" href="https://abhinesh.codes/">
 <meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#1b2a94">
+<meta name="theme-color" content="#111112">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://abhinesh.codes/">
 <meta property="og:title" content="Abhinesh Gangwar: abhinesh.codes">
@@ -15,73 +15,91 @@
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/hub.css">
 <script src="/assets/hub.js" defer></script>
 <script src="/assets/tab-icon.js" defer></script>
 </head>
 <body>
-<a class="skip" href="#main">Skip to the sites</a>
-<header class="top">
-  <span class="me">
-    <svg class="mark" viewBox="8 18 104 66" aria-hidden="true" focusable="false" data-mark>
-      <g class="strokes">
-        <path d="M14 78 L30 24 H38 L54 78 M21 60 H47"/>
-        <path d="M99.2 35.9 A25 25 0 1 0 105 52 H87"/>
-      </g>
-    </svg>
-    Abhinesh Gangwar
-  </span>
-  <span class="tools">
-    <button class="pause" type="button" aria-pressed="false" hidden>
-      <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path class="i-pause" d="M5 3v10M11 3v10"/><path class="i-play" d="M5 3l8 5-8 5z"/></svg>
-      <span class="pause-text">Pause</span>
-    </button>
-    <a class="gh" href="https://github.com/strange-exe" aria-label="GitHub: strange-exe">
-      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
-    </a>
-  </span>
-</header>
+<a class="skip" href="#sites">Skip to the sites</a>
+<div class="poster">
+  <header class="top">
+    <p class="me">
+      <svg class="mark" viewBox="8 18 104 66" aria-hidden="true" focusable="false" data-mark>
+        <path pathLength="1" d="M14 78 L30 24 H38 L54 78 M21 60 H47"/>
+        <path pathLength="1" d="M99.2 35.9 A25 25 0 1 0 105 52 H87"/>
+      </svg>
+      <span class="me-text"><span class="me-name">Abhinesh Gangwar</span>
+      <span class="me-role">B.Tech CSE (AI &amp; ML), Graphic Era University</span></span>
+    </p>
+    <div class="tools">
+      <button class="pause" type="button" aria-pressed="false" hidden data-pause>
+        <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path class="i-pause" d="M5 3.5v9M11 3.5v9"/><path class="i-play" d="M5 3l8 5-8 5z"/></svg>
+        <span class="pause-text">Pause<span class="pause-noun"> motion</span></span>
+      </button>
+      <a class="gh" href="https://github.com/strange-exe">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+        <span class="gh-host">github.com/strange-exe</span>
+      </a>
+    </div>
+  </header>
 
-<main id="main" tabindex="-1">
-  <h1 class="lead">Everything I build lives under one domain. Pick a site.</h1>
+  <main class="stage" id="main">
+    <div class="lockup">
+      <p class="slot" aria-hidden="true">
+        <span class="slot-ghost">portfolio.</span>
+        <span class="slot-sel" data-sel><span class="slot-bg" data-bg></span><span class="slot-word" data-word>portfolio.</span></span>
+      </p>
+      <h1 class="apex"><span class="sr">Abhinesh Gangwar's sites, all on abhinesh.codes</span><span aria-hidden="true">abhinesh<span class="apex-tld">.codes</span></span></h1>
+    </div>
 
-  <a class="url" href="https://portfolio.abhinesh.codes/" tabindex="-1" aria-hidden="true" data-url><span class="sub" data-slot>portfolio</span><span class="caret"></span><span class="apex">.abhinesh.codes</span></a>
+    <div class="lower" data-lower>
+      <div class="brief">
+        <p class="lead"><span class="lead-name">I'm Abhinesh Gangwar.</span> Everything I build lives under one domain. Pick a site.</p>
+        <div class="desc" aria-hidden="true">
+          <p class="is-on" data-desc="portfolio">Every project, with live demos and source: AI tools, automation systems and full-stack apps.</p>
+          <p data-desc="links">My resume first, with a built-in viewer, then the featured project and my profile links.</p>
+          <p data-desc="lumiback">A hostel outing log for Graphic Era University: students tap out and in at the gate with a rotating QR code and a GPS check.</p>
+          <p data-desc="execflow">A browser code editor that runs Python, C and C++ on your own device, works offline, and draws code as flowcharts.</p>
+        </div>
+        <a class="go" href="https://portfolio.abhinesh.codes/" data-go>
+          <span class="go-text">Open <span class="go-host" data-go-host>portfolio.abhinesh.codes</span></span>
+          <svg class="go-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 17 17 7M8 7h9v9"/></svg>
+        </a>
+      </div>
 
-  <div class="desc" aria-hidden="true">
-    <p class="is-on" data-desc="portfolio">Every project, with live demos and source: AI tools, automation systems and full-stack apps.</p>
-    <p data-desc="links">My resume first, with a built-in viewer, then the featured project and my profile links.</p>
-    <p data-desc="lumiback">A hostel outing log for Graphic Era University: students tap out and in at the gate with a rotating QR code and a GPS check.</p>
-    <p data-desc="execflow">A browser code editor that runs Python, C and C++ on your own device, works offline, and draws code as flowcharts.</p>
-  </div>
-
-  <a class="go" href="https://portfolio.abhinesh.codes/" data-go>
-    <span class="go-label">Open <span class="go-host" data-go-host>portfolio.abhinesh.codes</span></span>
-    <span class="go-chip" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" focusable="false"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></span>
-  </a>
-
-  <nav class="sites" aria-label="Sites">
-    <ul>
-      <li><a class="site is-on" href="https://portfolio.abhinesh.codes/" data-sub="portfolio" aria-current="true">
-        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M17.925 20.056a6 6 0 0 0-11.851.001"/><circle cx="12" cy="11" r="4"/><circle cx="12" cy="12" r="10"/></svg>
-        <b>Portfolio</b><span class="host">portfolio.</span>
-        <span class="sr" data-text>Every project, with live demos and source: AI tools, automation systems and full-stack apps.</span></a></li>
-      <li><a class="site" href="https://links.abhinesh.codes/" data-sub="links">
-        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m11 6 1.5-1.5a5 5 0 0 1 8.415 3.51A5 5 0 0 1 19.5 11.5L18 13"/><path d="m13 18-1.5 1.5a5 5 0 0 1-8.415-3.51A5 5 0 0 1 4.5 12.5L6 11"/><path d="m9 15 6-6"/></svg>
-        <b>Links</b><span class="host">links.</span>
-        <span class="sr" data-text>My resume first, with a built-in viewer, then the featured project and my profile links.</span></a></li>
-      <li><a class="site" href="https://lumiback.abhinesh.codes/" data-sub="lumiback">
-        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M21 21v.01"/><path d="M12 7v3a2 2 0 0 1-2 2H7"/><path d="M3 12h.01"/><path d="M12 3h.01"/><path d="M12 16v.01"/><path d="M16 12h1"/><path d="M21 12v.01"/><path d="M12 21v-1"/></svg>
-        <b>Lumiback</b><span class="host">lumiback.</span>
-        <span class="sr" data-text>A hostel outing log for Graphic Era University: students tap out and in at the gate with a rotating QR code and a GPS check.</span></a></li>
-      <li><a class="site" href="https://execflow.abhinesh.codes/" data-sub="execflow">
-        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="8" height="8" x="3" y="3" rx="2"/><path d="M7 11v4a2 2 0 0 0 2 2h4"/><rect width="8" height="8" x="13" y="13" rx="2"/></svg>
-        <b>ExecFlow</b><span class="host">execflow.</span>
-        <span class="sr" data-text>A browser code editor that runs Python, C and C++ on your own device, works offline, and draws code as flowcharts.</span></a></li>
-    </ul>
-    <span class="rule" aria-hidden="true"></span>
-  </nav>
-</main>
+      <nav class="index" id="sites" aria-label="Sites" tabindex="-1">
+        <span class="marker" aria-hidden="true" data-marker></span>
+        <ul>
+          <li><a class="site is-on" href="https://portfolio.abhinesh.codes/" data-sub="portfolio">
+            <span class="site-name">Portfolio</span>
+            <span class="site-host">portfolio.abhinesh.codes</span>
+            <span class="site-desc">Every project, with live demos and source: AI tools, automation systems and full-stack apps.</span>
+            <svg class="site-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 17 17 7M8 7h9v9"/></svg>
+          </a></li>
+          <li><a class="site" href="https://links.abhinesh.codes/" data-sub="links">
+            <span class="site-name">Links</span>
+            <span class="site-host">links.abhinesh.codes</span>
+            <span class="site-desc">My resume first, with a built-in viewer, then the featured project and my profile links.</span>
+            <svg class="site-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 17 17 7M8 7h9v9"/></svg>
+          </a></li>
+          <li><a class="site" href="https://lumiback.abhinesh.codes/" data-sub="lumiback">
+            <span class="site-name">Lumiback</span>
+            <span class="site-host">lumiback.abhinesh.codes</span>
+            <span class="site-desc">A hostel outing log for Graphic Era University: students tap out and in at the gate with a rotating QR code and a GPS check.</span>
+            <svg class="site-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 17 17 7M8 7h9v9"/></svg>
+          </a></li>
+          <li><a class="site" href="https://execflow.abhinesh.codes/" data-sub="execflow">
+            <span class="site-name">ExecFlow</span>
+            <span class="site-host">execflow.abhinesh.codes</span>
+            <span class="site-desc">A browser code editor that runs Python, C and C++ on your own device, works offline, and draws code as flowcharts.</span>
+            <svg class="site-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 17 17 7M8 7h9v9"/></svg>
+          </a></li>
+        </ul>
+      </nav>
+    </div>
+  </main>
+</div>
 </body>
 </html>
