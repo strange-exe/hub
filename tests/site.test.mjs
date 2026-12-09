@@ -166,6 +166,13 @@ test("narrow phones: Pause turns icon-only below 380px, so the owner's name neve
   assert.match(mediaBlock(css, "@media (max-width: 379px)"), /\.pause-text \{ position: absolute;/);
 });
 
+test("desktop index: a site's address never breaks mid-word (its column fits the text)", () => {
+  // at a 1024px window the 1.1fr column was 197px and "portfolio.abhinesh.codes" wrapped its last letter
+  const desk = mediaBlock(css, "@media (min-width: 960px)");
+  assert.match(desk, /\.site \{ grid-template-columns: 30px minmax\(0, 1fr\) max-content 24px;/);
+  assert.match(desk, /\.site-host \{[^}]*white-space: nowrap;/);
+});
+
 test("Pause stops the CSS hover motion too, as reduced motion does", () => {
   const P = 'html\\[data-motion="paused"\\] ';
   for (const el of [".site-arrow", ".go-arrow", ".site", ".site-name", ".go", ".pause", ".gh"]) {

@@ -237,10 +237,11 @@ a.me { min-height: 44px; }
   .lead { margin-bottom: auto; padding-bottom: 24px; }
   .index { grid-column: 7 / span 6; }
   .desc { display: grid; }
-  .site { grid-template-columns: 30px minmax(0, 0.9fr) minmax(0, 1.1fr) 24px; grid-template-areas: "dot name host arrow";
+  /* the address column fits its text, so a host never wraps mid-word; the (short) name takes what is left */
+  .site { grid-template-columns: 30px minmax(0, 1fr) max-content 24px; grid-template-areas: "dot name host arrow";
     align-items: baseline; padding: 20px 8px 20px 0; min-height: 68px; }
   .site-name { font-size: 1.375rem; }
-  .site-host { font-size: 0.875rem; }
+  .site-host { font-size: 0.875rem; white-space: nowrap; }
   /* the brief shows the selected site's sentence; in the index it stays as the link's accessible description */
   .site-desc { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .site-arrow { align-self: center; }
