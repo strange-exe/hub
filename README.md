@@ -40,4 +40,6 @@ read the icon's colours. If you edit `icon.svg`, the tests print the new hash fo
 
 ## Deploy
 
-Cloudflare Workers Builds deploys `main` (`npx wrangler deploy`).
+Cloudflare Workers Builds deploys `main` (`npx wrangler deploy`). Wrangler is pinned to an exact version in
+`package.json` and `package-lock.json`, so every deploy uses the same reviewed release; upgrading it is a deliberate
+commit (`npm install --save-dev --save-exact wrangler@<version>`).
