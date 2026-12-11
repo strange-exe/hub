@@ -1,7 +1,7 @@
 {
   "name": "hub",
   "private": true,
-  "description": "The front door of abhinesh.codes: links to the four sites and 301s for every old portfolio URL",
+  "description": "The front door of abhinesh.codes: Abhinesh Gangwar's landing page (portfolio first, then Revlens AI, Lumiback, ExecFlow and the resume) and 301s for every old portfolio URL",
   "type": "module",
   "scripts": {
     "test": "node --test \"tests/**/*.test.mjs\""

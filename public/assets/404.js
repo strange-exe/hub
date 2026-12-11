@@ -2,9 +2,8 @@
 // most old abhinesh.codes paths now live. Text only (text nodes and textContent), and the link's host is fixed: the
 // path is joined as a string after stripping leading slashes, so "//other.host/x" cannot turn into a link to another
 // site.
-// The path is set three times: in the orange band and in the paper-coloured copy under it that the CSS entrance shows
-// first (both decorative, with a <wbr> before each "/", "?" and "&" so a long path wraps between segments), and in the
-// h1, which is what screen readers hear.
+// The path is set twice: in the giant line at the top (decorative, aria-hidden, with a <wbr> before each "/", "?" and
+// "&" so a long path wraps between segments), and in the h1, which is what screen readers hear.
 (function () {
   "use strict";
   var path = location.pathname.replace(/^\/+/, "");

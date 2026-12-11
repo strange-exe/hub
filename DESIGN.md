@@ -1,249 +1,271 @@
 ---
 name: abhinesh.codes
-description: The front door of one person's domain, set as a two-ink print poster whose headline is the address.
+description: Abhinesh Gangwar's landing page, set like a short film ("Chapters") - a lit close-up of the portfolio behind a giant name, then one chapter per project.
 colors:
-  ink: "#111112"
-  surface: "#1c1b1a"
-  paper: "#f4f2ee"
-  paper-dim: "#d9d5cf"
-  muted: "#a7a39c"
-  rule: "#34322f"
-  rule-strong: "#6a665f"
-  signal-orange: "#ff5a1f"
-  signal-orange-light: "#ff7b4a"
+  ink: "#0a0a0a"
+  ink-2: "#151513"
+  bezel: "#1b1a18"
+  line: "#2b2a28"
+  paper: "#f2f0eb"
+  paper-2: "#d6d3cc"
+  muted: "#a9a59e"
+  accent: "#ff5a1f"
+  accent-hi: "#ff7b4a"
+  on-accent: "#0a0a0a"
 typography:
-  display:
+  name:
     fontFamily: "Geist, system-ui, -apple-system, Segoe UI, sans-serif"
-    fontSize: "min(184px, calc((100vw - 2 * clamp(20px, 4.4vw, 64px)) / 7.4), 20svh)"
-    fontWeight: 800
-    lineHeight: 1.02
+    fontSize: "clamp(64px, 11.9vw, 230px)"
+    fontWeight: 400
+    lineHeight: 0.84
+    letterSpacing: "-0.05em"
+  name-serif:
+    fontFamily: "Instrument Serif (italic), Georgia, serif"
+    fontSize: "1.1em"
+    fontWeight: 400
+    letterSpacing: "-0.012em"
+  statement:
+    fontFamily: "Geist, system-ui, -apple-system, Segoe UI, sans-serif"
+    fontSize: "clamp(30px, 4.4vw, 64px)"
+    fontWeight: 400
+    lineHeight: 1.08
+    letterSpacing: "-0.035em"
+  chapter-title:
+    fontFamily: "Geist, system-ui, -apple-system, Segoe UI, sans-serif"
+    fontSize: "clamp(48px, 6.4vw, 104px)"
+    fontWeight: 500
+    lineHeight: 0.95
     letterSpacing: "-0.04em"
-  lead:
+  chapter-numeral:
     fontFamily: "Geist, system-ui, -apple-system, Segoe UI, sans-serif"
-    fontSize: "clamp(1.25rem, 2vw, 1.625rem)"
-    fontWeight: 300
-    lineHeight: 1.3
-    letterSpacing: "-0.01em"
-  title:
+    fontSize: "clamp(64px, 11.4vw, 180px)"
+    fontWeight: 400
+    lineHeight: 0.8
+  intro:
     fontFamily: "Geist, system-ui, -apple-system, Segoe UI, sans-serif"
-    fontSize: "1.375rem"
-    fontWeight: 600
+    fontSize: "clamp(21px, 2vw, 28px)"
+    fontWeight: 400
     lineHeight: 1.2
+    letterSpacing: "-0.02em"
   body:
     fontFamily: "Geist, system-ui, -apple-system, Segoe UI, sans-serif"
-    fontSize: "1.0625rem"
+    fontSize: "17px"
     fontWeight: 400
     lineHeight: 1.5
-  credit:
+  cta:
     fontFamily: "Geist, system-ui, -apple-system, Segoe UI, sans-serif"
-    fontSize: "1rem"
-    fontWeight: 600
-    lineHeight: 1.25
-  row-sentence:
-    fontFamily: "Geist, system-ui, -apple-system, Segoe UI, sans-serif"
-    fontSize: "0.9375rem"
-    fontWeight: 400
-    lineHeight: 1.45
-  small:
-    fontFamily: "Geist, system-ui, -apple-system, Segoe UI, sans-serif"
-    fontSize: "0.875rem"
+    fontSize: "16px"
     fontWeight: 500
-    lineHeight: 1.25
-  label:
-    fontFamily: "Geist, system-ui, -apple-system, Segoe UI, sans-serif"
-    fontSize: "1.0625rem"
-    fontWeight: 600
     lineHeight: 1.2
-  cta-host:
-    fontFamily: "JetBrains Mono, ui-monospace, Menlo, Consolas, monospace"
-    fontSize: "0.92em"
-    fontWeight: 700
-    letterSpacing: "-0.02em"
-  mono-label:
-    fontFamily: "JetBrains Mono, ui-monospace, Menlo, Consolas, monospace"
-    fontSize: "0.875rem"
-    fontWeight: 400
+  micro:
+    fontFamily: "Geist, system-ui, -apple-system, Segoe UI, sans-serif"
+    fontSize: "13px"
+    fontWeight: 500
+    lineHeight: 1.35
 rounded:
-  none: "0px"
+  control: "2px"
+  screen: "22px"
 spacing:
   page-margin: "clamp(20px, 4.4vw, 64px)"
   gutter: "clamp(16px, 2vw, 28px)"
-  xs: "8px"
-  sm: "12px"
-  md: "18px"
-  lg: "24px"
-  stage-gap: "clamp(24px, 4vh, 48px)"
+  s1: "8px"
+  s2: "12px"
+  s3: "16px"
+  s4: "24px"
+  s5: "32px"
+  s6: "48px"
+  s7: "64px"
+  chapter-gap: "clamp(140px, 22vh, 260px)"
 components:
-  button-primary:
-    backgroundColor: "{colors.signal-orange}"
-    textColor: "{colors.ink}"
-    typography: "{typography.label}"
-    rounded: "{rounded.none}"
+  cta:
+    backgroundColor: "{colors.accent}"
+    textColor: "{colors.on-accent}"
+    typography: "{typography.cta}"
+    rounded: "{rounded.control}"
     padding: "0 18px 0 22px"
-    height: "56px"
-  button-primary-hover:
-    backgroundColor: "{colors.signal-orange-light}"
-  button-outline:
-    backgroundColor: "transparent"
+    height: "52px"
+  cta-hover:
+    backgroundColor: "{colors.accent-hi}"
+  micro-link:
     textColor: "{colors.paper}"
-    typography: "{typography.small}"
-    rounded: "{rounded.none}"
-    padding: "0 14px"
+    typography: "{typography.micro}"
+    padding: "0 8px"
+    height: "32px"
+  tour-skip:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.paper}"
+    typography: "{typography.micro}"
+    rounded: "{rounded.control}"
+    padding: "0 16px"
     height: "44px"
-  button-outline-hover:
-    backgroundColor: "{colors.surface}"
-  site-row:
-    textColor: "{colors.paper-dim}"
-    typography: "{typography.title}"
-    padding: "20px 8px 20px 0"
-    height: "68px"
-  site-row-selected:
-    backgroundColor: "{colors.surface}"
-    textColor: "{colors.paper}"
-  skip-link:
-    backgroundColor: "{colors.signal-orange}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.none}"
-    padding: "10px 16px"
 ---
 
 # Design System: abhinesh.codes
 
 ## Overview
 
-**Creative North Star: "The Kinetic Address"**
+**Creative North Star: "Chapters"**
 
-A two-ink print poster. The paper is ink black, there is one spot ink (Signal Orange), and the headline is the address itself: `portfolio.` sits in an orange selection band that bleeds off the left edge of the page, and `abhinesh.codes` sits under it in paper white, set in Geist 800 as large as the viewport allows. Pointing at or focusing a site in the index re-sets the subdomain letter by letter, as if the address bar were being edited, while the apex line never moves. The owner picked this direction ("2 Kinetic") on 2026-12-10 from three rendered options; it replaced the Klein Cobalt world.
+The bare domain is a short film about one person. It opens on a lit close-up of the portfolio's terminal card on a
+screen in a dark set, with his name set giant across the bottom of the frame (Geist upright, then Instrument Serif
+italic). The orange "Open the portfolio" button is the loudest thing on the page. Below the hero, one statement lights
+word by word as it scrolls up, then four chapters follow in the owner's order: Portfolio, Revlens AI, Lumiback and
+ExecFlow. Each chapter is told through one real detail of that site. The close repeats the domain as a mark.
 
-Below the headline the page splits on a 12-column grid: the brief on the left (the owner's name and one lead line on top, the selected site's sentence and the one orange action at the foot, both hanging from a hairline) and the index on the right (four rows, one selected, marked by an orange printer's square). Nothing changes on its own. The page rests on Portfolio, and returns there when the visitor leaves the brief and the index.
-
-The family still reads as one person: Geist and JetBrains Mono, the stroked AG monogram and the animated tab icon are the ones the portfolio and links site use.
+The owner picked this direction (v7 B) on 2026-12-11, replacing the Kinetic design, and asked for an opening tour:
+"make it scroll automatically on start of visit with optional skip button and then revert back to top". The page is
+about Abhinesh and his work, never about how many sites or subdomains there are (see PRODUCT.md).
 
 **Key Characteristics:**
-- The address is the headline: Geist 800 display, one line on desktop, the subdomain in an orange band that bleeds off the left edge.
-- Two inks: warm black paper and Signal Orange, with warm greys between them. No gradients, no shadows, no rounded corners.
-- One orange action, the "Open <host>" button, whose label always names the destination.
-- Input-driven motion only: letter roll on hover or focus, springs for the band and the marker, a once-only CSS entrance that never hides a link.
+- One authored moment, the power-on: ink fades away, a sheen crosses the screen, the screen settles and the name
+  rises. After that, motion follows the scroll.
+- One accent (#ff5a1f) on warm black. The orange CTA leads; everything else is paper, warm greys and imagery.
+- Real captures only: every image is a graded crop of a project's own public screen (`public/img/`).
+- Once per browser session, the opening tour glides through the page and back to the top (`public/assets/tour.js`).
+- Complete without JavaScript: every link works, the statement is plain text, and nothing moves.
 
 ## Colors
 
-Every colour is a token in the `:root` block of `public/assets/hub.css`; no raw colour appears outside it (a unit test enforces this). `theme-color` is #111112 on both pages.
+Every colour is a token in the `:root` block of `public/assets/chapters.css`; `theme-color` is #0a0a0a on both pages.
 
-### Primary
-- **Signal Orange** (#ff5a1f, `--spot`): the one spot ink. The selection band behind the subdomain, the index marker square, the selected row's arrow, the Open button fill, the skip link, `::selection` and every focus ring.
-- **Signal Orange Light** (#ff7b4a, `--spot-hover`): the Open button's hover fill only.
+- **Ink** (#0a0a0a, `--ink`): the ground, the Skip control's fill, and text on the accent (`--on-accent`).
+- **Ink 2** (#151513, `--ink-2`): the empty ground of a chapter frame before its image loads.
+- **Bezel** (#1b1a18, `--bezel`): the hero screen's frame.
+- **Line** (#2b2a28, `--line`): hairlines (the close's rule, the "Also" separator). Decorative only.
+- **Paper** (#f2f0eb, `--paper`): the name, headings, the statement, micro labels.
+- **Paper 2** (#d6d3cc, `--paper-2`): chapter descriptions.
+- **Muted** (#a9a59e, `--muted`): the "Also" label, the cue, the numerals, the footer note.
+- **Accent** (#ff5a1f, `--accent`): the CTA fill, focus rings, `::selection`, the tour's progress hairline.
+- **Accent Hi** (#ff7b4a, `--accent-hi`): hover and focus colour of links and the Skip label; the CTA's hover fill.
 
-### Neutral
-- **Ink** (#111112, `--ink` and `--on-spot`): the page ground, `theme-color`, and the text on orange.
-- **Surface** (#1c1b1a, `--surface`): the selected index row, and hovered or pressed outline buttons. One notch up from Ink; never a card.
-- **Paper** (#f4f2ee, `--paper`): the apex line, primary text, the AG mark, selected site names.
-- **Paper Dim** (#d9d5cf, `--paper-dim`): site names at rest.
-- **Muted** (#a7a39c, `--muted`): the role line, hosts, sentences, resting arrows.
-- **Rule** (#34322f, `--rule`): decorative hairlines only; never the only carrier of meaning.
-- **Rule Strong** (#6a665f, `--rule-strong`): outline button borders and the scrollbar thumb.
+### Contrast (WCAG 2.2 AA)
 
-### Contrast (WCAG 2.2, computed by `.claude/verify/kinetic/contrast.mjs`)
+Solid pairs, from v7 B's `verify/contrast.log`:
 
-| Foreground | Background | Used for | Ratio | Needs |
-|---|---|---|---|---|
-| Paper #f4f2ee | Ink #111112 | body and display text | 16.88:1 | 4.5:1 |
-| Paper #f4f2ee | Surface #1c1b1a | selected site name, hovered button text | 15.38:1 | 4.5:1 |
-| Paper Dim #d9d5cf | Ink #111112 | site names at rest | 12.91:1 | 4.5:1 |
-| Muted #a7a39c | Ink #111112 | role, hosts, sentences | 7.51:1 | 4.5:1 |
-| Muted #a7a39c | Surface #1c1b1a | host and sentence on the selected row | 6.85:1 | 4.5:1 |
-| Ink #111112 | Signal Orange #ff5a1f | text on orange: band, Open, skip link, selection | 6.05:1 | 4.5:1 |
-| Ink #111112 | Signal Orange Light #ff7b4a | Open text on hover | 7.35:1 | 4.5:1 |
-| Signal Orange #ff5a1f | Ink #111112 | band edge, marker, focus ring (non-text) | 6.05:1 | 3:1 |
-| Signal Orange #ff5a1f | Surface #1c1b1a | arrow and focus ring on the selected row | 5.52:1 | 3:1 |
-| Rule Strong #6a665f | Ink #111112 | button borders (non-text) | 3.31:1 | 3:1 |
+| Pair | Use | Ratio | Needs |
+|---|---|---|---|
+| paper on ink | headings, statement, micro labels, Skip label | 17.38:1 | 4.5:1 |
+| paper-2 on ink | chapter descriptions | 13.24:1 | 4.5:1 |
+| muted on ink | Also label, cue, footer note | 8.07:1 | 4.5:1 |
+| accent-hi on ink | hover and focus links, Skip hover | 7.72:1 | 4.5:1 |
+| on-accent on accent | CTA label | 6.35:1 | 4.5:1 |
+| on-accent on accent-hi | CTA hover | 7.72:1 | 4.5:1 |
+| accent on ink / ink-2 | focus rings, progress hairline (non-text) | 6.35:1 / 5.86:1 | 3:1 |
 
-Every pair passes AA, so the approved orange is unchanged from the comp.
+Text over imagery is measured against the brightest pixel behind it with the text hidden (ship-b `check.cjs`, five
+widths): lowest 8.07:1 for small text and 6.75:1 for large text. Scrim bands in `.set-light` sit only where text does.
 
 ### Named Rules
-**The One Spot Ink Rule.** Signal Orange marks only what is selected, focused, or the one action. Nothing decorative gets it, and no second accent exists.
+**The One Accent Rule.** #ff5a1f marks the one action, focus, selection and the tour's progress. Nothing decorative
+gets it, and there is no second accent.
 
-**The Warm Grey Rule.** Every neutral between Ink and Paper is a warm grey (OKLCH hue about 70-85, chroma under 0.015). A cool or blue grey breaks the print.
+**The Real Capture Rule.** Imagery is the projects' own public screens, graded together (warm whites, light falloff,
+fine grain). No stock, no mock data, and no screen that shows the owner's name behind the giant name.
 
 ## Typography
 
-**Display and body:** Geist (variable, 100-900), self-hosted latin subset.
-**Addresses:** JetBrains Mono (variable, 100-800), self-hosted and subset to printable ASCII (11,956 bytes, from 40,480).
-
-**Character:** a poster headline in a heavy grotesque, quiet light prose under it, and monospace only where the text is literally an address.
+**Sans:** Geist (variable, 100-900), latin subset, self-hosted (`public/fonts/`, OFL).
+**Serif:** Instrument Serif Italic, latin subset, self-hosted (OFL). It appears in three places only: "Gangwar",
+"AI tools" and ".codes". A size-adjusted Georgia fallback keeps the name from moving when the font swaps.
 
 ### Hierarchy
-- **Display** (Geist 800, `--d`, line-height 1.02, -0.04em, no wrap): the subdomain band and the apex, one shared size so they read as one hostname. `--d` is `min(184px, (100vw - 2 * margin) / 7.4, 20svh)`; under 600px it is `min((100vw - 2 * margin) / 4.7, 16svh)` and the apex breaks before `.codes`. The 404 path uses half the size (0.6 on phones) and may wrap anywhere.
-- **Lead** (Geist 300, clamp 1.25-1.625rem, line-height 1.3, `text-wrap: balance`): "I'm Abhinesh Gangwar." on its own line at weight 500, then the lead sentence. On the 404 the lead is the `h1`.
-- **Title** (Geist 600, 1.375rem desktop / 1.25rem phone): site names in the index.
-- **Body** (Geist 400, 1.0625rem / 1.5): the selected site's sentence in the brief, the 404 note.
-- **Credit** (Geist 600, 1rem): the owner's name in the header.
-- **Row sentence** (Geist 400, 0.9375rem / 1.45): each site's sentence inside its index row on phones.
-- **Small** (Geist 500, 0.875rem): the role line, the Pause button.
-- **Label** (Geist 600, 1.0625rem): "Open" on the action, followed by **CTA Host** (JetBrains Mono 700 at 0.92em, -0.02em).
-- **Mono Label** (JetBrains Mono 400, 0.875rem desktop / 0.8125rem phone): hosts in the index and the GitHub button.
-
-### Named Rules
-**The Mono Means Address Rule.** JetBrains Mono appears only on hostnames and URLs. The headline is Geist even though it is an address, because it is the poster's display line.
-
-**The One Line Address Rule.** On desktop the apex never wraps; its size is computed from the viewport, not picked from a scale.
+- **Name** (Geist 400, `clamp(64px, 11.9vw, 230px)`, line-height 0.84, -0.05em): one line edge to edge from 760px;
+  two lines (22.6vw) on phones, the serif line set right.
+- **Chapter title** (Geist 500, `clamp(48px, 6.4vw, 104px)`); chapter 01's title is larger (`clamp(56px, 11vw, 190px)`)
+  and cut across the foot of its full-bleed band.
+- **Numerals** (Geist 400, `clamp(64px, 11.4vw, 180px)`, muted): a measured step below the titles.
+- **Statement** (Geist 400, `clamp(30px, 4.4vw, 64px)`, line-height 1.08, balanced).
+- **Intro** (Geist 400, `clamp(21px, 2vw, 28px)`), **body** (17px / 1.5), **CTA** (16px 500, host 13px 400),
+  **micro** (13px 500) for the bar, the foot, the "Also" row and the Skip control.
 
 ## Layout
 
-A full-height poster (`min-height: 100svh`) with a page margin of `clamp(20px, 4.4vw, 64px)`: the header (mark, name and role left; Pause and GitHub right), then the stage. The stage centres the lockup in the free space and puts the lower band at the foot. From 960px the lower band is a 12-column grid with a `clamp(16px, 2vw, 28px)` gutter: the brief spans columns 1-5, the index 7-12, both hanging from a 1px Rule hairline. Below 960px they stack: lead, Open button, then the index with each site's sentence shown in its row. The brief's four sentences share one grid cell, so the Open button never moves when the selection changes.
+The hero fills the first view (`min-height: 100svh`) on a five-row grid: the bar (abhinesh.codes, the Dehradun clock),
+the intro and CTA hanging from the left margin over the dark side of the set, open space for the lit screen, the
+name, and the foot (degree line, the "Also" row: Revlens AI, Lumiback, ExecFlow, then Resume after a hairline, and the
+"Projects below" cue). The page margin is `clamp(20px, 4.4vw, 64px)`, the gutter `clamp(16px, 2vw, 28px)`.
 
-Breakpoints: 960px (two columns), 640px (role line and button nouns become screen-reader text), 600px (apex breaks before `.codes`), 380px (Pause becomes icon-only; below it the worded button left the name less than the 16px header gap, 0px at 360px). No horizontal scroll at 320px. Targets are at least 44px; the Open button is 56px tall, index rows 56px (68px on desktop).
+Chapters sit on a 12-column grid with `clamp(140px, 22vh, 260px)` between them. Chapter 01 (Portfolio) is a full-bleed
+band; 02 to 04 zigzag a boxed frame against their text. Under 760px everything is one column. No horizontal scroll at
+320px; targets are at least 24px (micro links 32px, the CTA 52px, the Skip control 44px).
 
 ## Elevation & Depth
 
-Flat print. No shadows, glows, gradients or blur. Hierarchy is scale (the address dwarfs everything), weight and the one ink. The selected row's Surface fill is the only tonal step.
+Depth lives in the hero set only: a perspective screen (rotateX/rotateY) with a back plate, a radial mask that keeps
+the plate sharp where the key light falls, and a warm light pool. Chapter frames are flat with a 1px inner hairline
+and a fine grain. No drop shadows or glows on interface elements.
 
 ## Shapes
 
-Square. Every corner is 0: the band, the Open button, outline buttons, the marker square, the skip link. The AG mark is a stroked outline (7 units, square caps, mitre joins). Icons are inline SVG: the arrow is Lucide's arrow-up-right with its corner one unit shorter (ISC, derived from Feather, MIT), the pause and play glyphs are drawn for this site, and the GitHub mark is from Simple Icons (CC0); notices in `public/assets/ICONS-LICENSE.txt`.
+Controls have a 2px radius (the CTA, the Skip control); the hero screen 22px, its glass 11px. Icons are Lucide's
+arrow-up-right and arrow-down, drawn inline and `aria-hidden` (ISC; notice in `public/assets/ICONS-LICENSE.txt`).
 
 ## Motion
 
-Owner's brief: entrances ease out, exits ease in, interface springs with a slight overshoot, nothing at constant speed.
+Owner's brief: entrances ease out, exits ease in, interface springs with a slight overshoot, nothing linear.
 
 | Token | Value | Used for |
 |---|---|---|
-| `--ease-out` | cubic-bezier(0.16, 1, 0.3, 1) | entrances: letters rising, sentence and host arriving, hairlines drawing, hover colour |
-| `--ease-in` | cubic-bezier(0.7, 0, 0.84, 0) | exits: letters leaving, the old sentence |
-| `--ease-spring` | cubic-bezier(0.34, 1.32, 0.64, 1) | interface: the band's width (640ms), the marker (520ms), arrow nudges (420ms) |
+| `--ease-out` | cubic-bezier(0.16, 1, 0.3, 1) | entrances: power-on, settle, the name rising, chapter reveals, the Skip control arriving and moving |
+| `--ease-in` | cubic-bezier(0.7, 0, 0.84, 0) | exits: arrows easing back, the Skip control leaving |
+| `--spring` | cubic-bezier(0.34, 1.56, 0.64, 1) | interface: arrows nudging out on hover and focus |
 
-- **Entrance (CSS, once):** a paper-coloured copy of `portfolio.` is readable from the first frame; the orange band "selects" across it left to right (1000ms, 250ms delay), then the copy is hidden at 1.25s. Index hairlines draw in from 500ms, 80ms apart. The AG mark draws once (1100ms), only when the animation clock is running. Links are never hidden or delayed.
-- **Swap (Web Animations, on input only):** old letters exit up through per-letter masks (220ms, 14ms stagger, ease-in); new letters rise (540ms, 80ms + 26ms stagger, ease-out); the band springs to the new word's width; the marker springs to the row. The Open button's text and link change at once; the host then slides up 0.35em into place (360ms) without fading, so the label always reads "Open <host>". An interrupted swap starts from what is on screen (computed transform, never a style-attribute write); a letter that had not risen into view yet stays under its mask instead of sweeping up through the band. The Open button keeps the box of its widest host (measured by `hub.js`), so its edge and arrow never move on a swap. The old sentence is gone before the new one rises (a 140ms gap near zero opacity): two different sentences crossfading in one cell would be unreadable.
-- **Rest:** pointer leaving the brief and index, or focus leaving them, returns the page to Portfolio (or to the focused site). There are no timers in `hub.js`.
-- **Reduced motion:** no entrance, no roll, no springs, no hover transitions; swaps are instant. Pause does the same, and pressing it ends anything already moving (the entrance, a swap) at its end state.
-- **Pause:** the only loop is the 7s animated tab icon (`public/assets/tab-icon.js`, shared with the other sites). The Pause button appears only while that loop exists, sets `html[data-motion="paused"]` and `aria-pressed`, and stops it with the icon fully drawn. Hidden under reduced motion and without JS.
+- **Entrance (CSS, once):** ink fades away (1300ms), a sheen crosses the glass (1700ms), the screen settles (1800ms),
+  the name rises (1000ms, 180/300ms delays). Links are never hidden or delayed. `chapters.js` sets
+  `html[data-entrance="done"]` when every entrance animation has finished.
+- **Scroll (`chapters.js`):** each chapter reveals once (clip-path inset and an image scale, ease-out); the statement
+  lights word by word between 92% and 58% of the view; light parallax on the hero set and the chapter images. Work
+  happens only on scroll and resize; at rest there are no frames and no running animations.
+- **The opening tour (`tour.js`):** see below.
+- **Reduced motion:** no entrance, no reveals, no parallax, the statement is not split, anchors jump, and the tour
+  never runs (it stops in place if reduced motion turns on mid-tour).
+
+### The opening tour
+- Runs once per browser session (`sessionStorage`; once per page load if storage throws), only when the visit starts
+  at scrollY 0 with no #hash and no history restore, about a second after the entrance settles. Never with reduced
+  motion, never without JS.
+- `requestAnimationFrame` + `window.scrollTo`, sine in-out per glide, so the scroll reveals and parallax run as they do
+  for a visitor's own scroll: one glide to the statement while its words light (hold 0.8s), a glide to each chapter
+  (hold 1.2s), then one glide home. About 17s in all. Stops are measured from live positions, so late images, a resize
+  or a rotation move the targets.
+- The **Skip control** ("Skip tour"; below 1100px "Skip", with "tour" visually hidden but in the name) exists only while
+  the tour runs: first in the tab order, 44px tall, ink fill with a paper label, a hairline border and the accent
+  progress hairline. It sits at the right edge in the nearest free slot: `tour.js` places it, and nudges each hold,
+  so it never covers the name, the CTA, a link or a line of text, on any view size.
+- Skip (click, Enter, Space) and Esc glide home quickly (cubic in-out, 0.55-1s) and end `skipped`. Any other input
+  (wheel, touch, a press, a key, Shift+Tab or a Tab that does not land on Skip, a link getting focus, leaving the page)
+  ends it `cancelled`, where the visitor is. Hidden tabs pause it. WCAG 2.2.2 is met by Skip and Esc.
+- Focus is never taken on start and never left on the removed control: after `done`/`skipped` it rests on the hero,
+  after `cancelled`/`off` on the section in view (`tabindex=-1`, `preventScroll`), so the next Tab continues there.
+- State for tests: `html[data-tour]` (`pending`, `running`, `skipping`, `done`, `skipped`, `cancelled`, `off`) and
+  `html[data-tour-hold]`.
 
 ## Components
 
-### Buttons
-- **Open (primary):** Signal Orange fill, Ink text, square, 56px tall, padding 0 18px 0 22px. "Open " in Geist 600 then the host in JetBrains Mono 700, then a 22px arrow that nudges up-right on hover (spring). Hover fill Signal Orange Light. Its accessible name comes from its text, so it always names the destination. The 404 uses the same button as "Try the same path on portfolio.abhinesh.codes" with the requested path appended to the link; its h1 names the path as text, because the lockup that shows it is decorative, and the band breaks the path between segments.
-- **Outline (Pause, GitHub):** transparent, 1px Rule Strong border, Paper text, 44px tall, square. Hover and pressed: Paper border, Surface fill. GitHub shows `github.com/strange-exe` in mono beside the mark (the text becomes screen-reader text under 640px, so the name never changes). Pause shows a pause glyph, or a play glyph when pressed.
-- **Focus:** 2px Signal Orange outline, 3px offset (-2px inset on index rows).
-
-### The index
-Four rows in the owner's order (Portfolio, Links, Lumiback, ExecFlow), each a whole-row link: name (Title), host (Mono Label), sentence (visible on phones, screen-reader text on desktop) and an arrow. The selected row gets the Surface fill, a Paper name and an orange arrow; the 14px orange marker square springs beside it. Without JS the selected row draws its own square. Arrow keys, Home and End move focus through the rows. The 404 lists Home plus the four sites.
-
-### The address lockup (signature)
-`<p class="slot" aria-hidden="true">` holds the band and the letters; the `h1` holds the apex with screen-reader text "Abhinesh Gangwar's sites, all on abhinesh.codes". The band is drawn at the widest word's width and scaled on X, so width changes can spring. The 404 lockup is the apex then the requested path in the band.
+- **CTA ("Open the portfolio"):** accent fill, ink text, 2px radius, 52px tall; the label, then the host after a
+  hairline, then an arrow that springs up-right on hover and focus. Focus ring 2px paper, 4px offset. On phones the
+  host wraps under the label. The 404 page uses the same button for "Try the same path on portfolio.abhinesh.codes".
+- **Micro links (the "Also" row, Resume, the close):** 13px, underlined at 40% paper, 32px tall; hover and focus turn
+  accent-hi.
+- **Chapters:** a whole-chapter link (the title link's `::after` covers the chapter), numeral, frame, title, one
+  sentence and "Open <host>". Hover and focus brighten the image and nudge the arrow.
+- **Focus:** `:focus-visible` is a 2px accent outline, 3px offset; the chapter link draws it around the whole chapter.
+- **404 page:** the same bar, a giant path (decorative), an h1 naming the path as text, the orange CTA to the same path
+  on the portfolio, page links (Home, Portfolio, Revlens AI, Lumiback, ExecFlow, Resume) and the close mark.
 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** keep Signal Orange (#ff5a1f) for what is selected, focused, or the one action.
-- **Do** keep every corner square and every surface flat.
-- **Do** let only visitor input change the headline and the Open button, and return to Portfolio when the visitor leaves.
-- **Do** change the Open button's text and link together, before any animation.
-- **Do** give every animation a reduced-motion state, and keep the page four working links without JavaScript.
-- **Do** reserve space for content that swaps, so the action never moves.
+- **Do** keep the portfolio first and the orange CTA the loudest element in the first view.
+- **Do** keep every link working and the page complete without JavaScript and with reduced motion.
+- **Do** keep the tour stoppable at any moment (Skip, Esc, any input) and out of the visitor's way.
+- **Do** write animation state through CSS custom properties (`style.setProperty`) and data attributes; the CSP
+  refuses inline styles.
+- **Do** use real, graded captures of the projects' own screens, with AVIF and WebP and explicit dimensions.
 
 ### Don't:
-- **Don't** add a timer, tour or carousel that changes the selection.
-- **Don't** fade the Open button's text to nothing or shorten it to "Open".
-- **Don't** add cards, rounded corners, shadows, gradients, glows or a second accent.
-- **Don't** use constant-speed easing, or let any motion hide or delay a link.
-- **Don't** write animation state through the style attribute (`commitStyles`): the strict CSP refuses it in WebKit.
-- **Don't** change a shared font, the AG mark or the tab icon here without changing them on the portfolio and links site too.
+- **Don't** add copy that counts sites or frames the page as a domain (PRODUCT.md, owner, 2026-12-11).
+- **Don't** add a second accent, glows, or a loop that runs at rest.
+- **Don't** use linear easing, or let motion hide or delay a link.
+- **Don't** let the tour take focus, announce itself, or run again in the same session.
+- **Don't** show the owner's name inside the hero plate (it doubles behind the giant name).

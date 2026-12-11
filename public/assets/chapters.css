@@ -1,0 +1,605 @@
+/* Chapters (abhinesh.codes). The portfolio lit on a screen in a dark set, a giant name, then one chapter per site.
+   Also styles the opening tour's Skip control (tour.js) and the not-found page (404.html). URLs are absolute because
+   404.html is served at any path. */
+@font-face {
+  font-family: "Geist";
+  src: url("/fonts/geist-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+/* The one italic serif voice: Instrument Serif Italic (OFL, fonts/InstrumentSerif-OFL.txt), subset to Basic Latin. */
+@font-face {
+  font-family: "Instrument Serif";
+  src: url("/fonts/instrument-serif-italic-latin.woff2") format("woff2");
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+}
+/* Fallback sized to Instrument Serif's width, so the swap does not move the name. */
+@font-face {
+  font-family: "Serif Fallback";
+  src: local("Georgia Italic"), local("Georgia-Italic"), local("Times New Roman Italic"), local("TimesNewRomanPS-ItalicMT");
+  font-style: italic;
+  font-weight: 400;
+  size-adjust: 84%;
+}
+
+:root {
+  --ink: #0a0a0a;
+  --ink-2: #151513;
+  --bezel: #1b1a18;
+  --line: #2b2a28;
+  --paper: #f2f0eb;
+  --paper-2: #d6d3cc;
+  --muted: #a9a59e;
+  --accent: #ff5a1f;
+  --accent-hi: #ff7b4a;
+  --on-accent: #0a0a0a;
+
+  --sans: "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --serif: "Instrument Serif", "Serif Fallback", Georgia, serif;
+
+  --m: clamp(20px, 4.4vw, 64px);
+  --g: clamp(16px, 2vw, 28px);
+  --s1: 8px;
+  --s2: 12px;
+  --s3: 16px;
+  --s4: 24px;
+  --s5: 32px;
+  --s6: 48px;
+  --s7: 64px;
+  --chapter-gap: clamp(140px, 22vh, 260px);
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  color-scheme: dark;
+  scrollbar-color: #3b3a37 var(--ink);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--ink); -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--sans);
+  font-size: 17px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  overflow-x: clip;
+}
+p, h1, h2, h3 { margin: 0; font-weight: inherit; }
+em { font-family: var(--serif); font-style: italic; font-weight: 400; letter-spacing: 0; }
+a { color: inherit; text-decoration: none; }
+img { display: block; max-width: 100%; height: auto; }
+svg { display: block; }
+::selection { background: var(--accent); color: var(--on-accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+.micro {
+  font-size: 13px;
+  line-height: 1.35;
+  font-weight: 500;
+  letter-spacing: 0.005em;
+  color: var(--paper);
+}
+.micro-end { text-align: right; }
+
+/* ---------- Hero: the set ---------- */
+.hero {
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: grid;
+  grid-template-rows: auto auto 1fr auto auto;
+  padding: var(--s3) var(--m) var(--s3);
+  overflow: clip;
+}
+.set {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  perspective: 2000px;
+  perspective-origin: 30% 30%;
+  background: radial-gradient(90% 70% at 70% 70%, #1a1816 0%, var(--ink) 70%);
+}
+/* A camera close-up: the screen starts right of centre and runs off the right and bottom edges. */
+.screen {
+  position: absolute;
+  left: 30%;
+  top: 22%;
+  width: 116vw;
+  padding: 12px;
+  background: linear-gradient(160deg, #262421 0%, var(--bezel) 40%, #121110 100%);
+  border-radius: 22px;
+  box-shadow: inset 0 1px 0 rgba(242, 240, 235, 0.1), inset 1px 0 0 rgba(242, 240, 235, 0.05);
+  transform-origin: 0 0;
+  transform: translate3d(0, var(--py, 0px), 0) rotateX(10deg) rotateY(-17deg);
+  transform-style: preserve-3d;
+}
+/* The body behind the glass: a back plate set 26px deeper, which shows as the screen's thickness at its near edges. */
+.screen::before {
+  content: "";
+  position: absolute;
+  inset: 2px -2px -2px 2px;
+  border-radius: 22px;
+  background: #050505;
+  border: 1px solid #2c2a27;
+  transform: translateZ(-26px);
+}
+.glass {
+  position: relative;
+  overflow: clip;
+  border-radius: 11px;
+  background: #0b0b0b;
+}
+/* Depth without blur: the plate stays sharp where the key light falls (the portfolio's header and name block, top
+   left of the glass) and fades into the dark glass toward the far edge, where the featured-project card sits. */
+.glass img {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  mask-image: radial-gradient(78% 92% at 24% 30%, #000 38%, rgba(0, 0, 0, 0.42) 70%, rgba(0, 0, 0, 0.08) 100%);
+}
+/* The key light: a warm pool on the name block, then falloff to the far corner. */
+.glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    radial-gradient(34% 40% at 24% 28%, rgba(255, 244, 226, 0.09) 0%, rgba(255, 244, 226, 0) 100%),
+    linear-gradient(118deg, rgba(10, 10, 10, 0) 40%, rgba(10, 10, 10, 0.5) 100%);
+}
+/* One sheen that crosses the glass as it powers on, then rests off the glass. */
+.glass::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: linear-gradient(104deg, rgba(255, 255, 255, 0) 34%, rgba(255, 252, 245, 0.22) 50%, rgba(255, 255, 255, 0) 66%);
+  transform: translateX(101%);
+}
+/* Scrim bands only where text sits: the intro at the top, the name and labels at the bottom; a soft vignette between. */
+.set-light {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(10, 10, 10, 0.97) 0%, rgba(10, 10, 10, 0.9) 20%, rgba(10, 10, 10, 0) 33%, rgba(10, 10, 10, 0) 58%, rgba(10, 10, 10, 0.62) 70%, rgba(10, 10, 10, 0.9) 82%, var(--ink) 94%),
+    radial-gradient(70% 70% at 52% 48%, rgba(10, 10, 10, 0) 30%, rgba(10, 10, 10, 0.55) 78%, rgba(10, 10, 10, 0.82) 100%),
+    rgba(10, 10, 10, calc(var(--dim, 0) * 0.55));
+}
+.set-power { position: absolute; inset: 0; background: var(--ink); opacity: 0; }
+
+.bar, .foot {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: baseline;
+  gap: var(--g);
+}
+.bar { grid-row: 1; }
+.bar .micro:first-child { grid-column: 1; }
+.bar .micro-end { grid-column: 3; }
+.clock { font-variant-numeric: tabular-nums; }
+
+/* The intro and the CTA hang from the left margin, over the dark side of the set, away from the lit screen. */
+.intro {
+  grid-row: 2;
+  justify-self: start;
+  display: grid;
+  justify-items: start;
+  gap: var(--s4);
+  margin-top: clamp(var(--s5), 5vh, 64px);
+  text-align: left;
+}
+.intro-line {
+  max-width: 24ch;
+  font-size: clamp(21px, 2vw, 28px);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.intro-line em { font-size: 1.16em; line-height: 1; }
+
+.cta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  min-height: 52px;
+  padding: 0 18px 0 22px;
+  background: var(--accent);
+  color: var(--on-accent);
+  border-radius: 2px;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.2;
+  transition: background-color 180ms var(--ease-out), transform 160ms var(--ease-out);
+}
+.cta-host { font-size: 13px; font-weight: 400; padding-left: var(--s2); border-left: 1px solid rgba(10, 10, 10, 0.4); }
+.cta .arrow { width: 18px; height: 18px; }
+.cta:hover { background: var(--accent-hi); }
+.cta:active { transform: scale(0.98); }
+.cta:focus-visible { outline-color: var(--paper); outline-offset: 4px; }
+.arrow { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: square; transition: transform 220ms var(--ease-in); }
+.cta:hover .arrow, .cta:focus-visible .arrow { transform: translate(3px, -3px); transition: transform 380ms var(--spring); }
+
+/* The name: Geist upright, then Instrument Serif italic, edge to edge across the bottom of the frame. */
+.name {
+  grid-row: 4;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.16em;
+  margin: 0 -0.02em calc(0.36em + 8px) -0.05em;
+  font-size: clamp(64px, 11.9vw, 230px);
+  font-weight: 400;
+  line-height: 0.84;
+  letter-spacing: -0.05em;
+  white-space: nowrap;
+}
+.name em { font-size: 1.1em; letter-spacing: -0.012em; padding-right: 0.04em; }
+.w { display: block; }
+
+.foot { grid-row: 5; align-items: center; }
+.also { display: flex; align-items: center; justify-content: center; gap: 2px; }
+.also-label { color: var(--muted); margin-right: var(--s1); }
+/* A hairline splits the three projects from the resume, which is a document, not a site. */
+.also-sep { width: 1px; height: 14px; margin: 0 var(--s1); background: var(--line); }
+/* Where the row can wrap (phones), the hairline would strand at a line start: space alone sets the resume apart. */
+@media (max-width: 759px) {
+  .also-sep { width: 0; background: none; margin: 0 var(--s1) 0 0; }
+}
+.micro-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 var(--s1);
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: rgba(242, 240, 235, 0.4);
+  text-underline-offset: 4px;
+  transition: color 160ms var(--ease-out), text-decoration-color 160ms var(--ease-out);
+}
+.micro-link:hover { color: var(--accent-hi); text-decoration-color: currentColor; }
+.cue { display: flex; justify-content: flex-end; align-items: center; gap: 6px; color: var(--muted); }
+.cue svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.7; }
+
+/* ---------- Chapters ---------- */
+.chapters { padding: clamp(120px, 20vh, 220px) var(--m) 0; }
+.statement {
+  max-width: 19em;
+  font-size: clamp(30px, 4.4vw, 64px);
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+  font-weight: 400;
+  text-wrap: balance;
+}
+.wd { display: inline-block; }
+
+.ch {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--g);
+  margin-top: var(--chapter-gap);
+}
+/* The numerals mark the order, so they sit a measured step below the site names: muted, and about 0.6x their old size. */
+.ch-num {
+  overflow: clip;
+  color: var(--muted);
+  font-size: clamp(64px, 11.4vw, 180px);
+  font-weight: 400;
+  line-height: 0.8;
+  letter-spacing: -0.045em;
+  font-variant-numeric: tabular-nums;
+  padding-top: 0.04em;
+}
+.ch-num span { display: block; }
+/* z-index on the grid item lifts the text over the band without positioning it, so .ch stays the containing block for
+   the link's ::after and the whole chapter is one click target. */
+.ch-text { z-index: 3; display: grid; gap: var(--s3); align-content: end; }
+.ch-title {
+  font-size: clamp(48px, 6.4vw, 104px);
+  font-weight: 500;
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+}
+.ch-link { outline: none; }
+.ch-link::after { content: ""; position: absolute; inset: 0; z-index: 4; }
+.ch-link:focus-visible::after { outline: 2px solid var(--accent); outline-offset: 10px; }
+.ch-desc { max-width: 34em; color: var(--paper-2); font-size: 17px; line-height: 1.5; }
+.ch-open {
+  display: flex;
+  align-items: center;
+  gap: var(--s1);
+  margin-top: var(--s1);
+  font-size: 14px;
+  font-weight: 500;
+  transition: color 180ms var(--ease-out);
+}
+.ch-open .arrow { width: 16px; height: 16px; }
+.ch:hover .ch-open, .ch:has(.ch-link:focus-visible) .ch-open { color: var(--accent-hi); }
+.ch:hover .ch-open .arrow, .ch:has(.ch-link:focus-visible) .ch-open .arrow { transform: translate(3px, -3px); transition: transform 380ms var(--spring); }
+
+/* Panels: one shared grade (baked into the files: warm paper whites, light falloff), a fine grain, a lifted ground. */
+.ch-media { position: relative; }
+.ch-clip {
+  position: relative;
+  overflow: clip;
+  aspect-ratio: 16 / 10;
+  background: var(--ink-2);
+  clip-path: inset(0);
+}
+.ch-clip::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: url("/img/grain.png") 0 0 / 72px 72px;
+  opacity: 0.07;
+  pointer-events: none;
+}
+.ch-clip::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  box-shadow: inset 0 0 0 1px rgba(242, 240, 235, 0.1);
+  pointer-events: none;
+}
+.ch-clip img {
+  position: absolute;
+  inset: -6% 0;
+  width: 100%;
+  height: 112%;
+  max-width: none;
+  object-fit: cover;
+  object-position: 50% 50%;
+  filter: brightness(0.9);
+  transform: translate3d(0, var(--p, 0%), 0);
+  transition: filter 600ms var(--ease-out), scale 900ms var(--ease-out);
+}
+.ch:hover .ch-clip img, .ch:has(.ch-link:focus-visible) .ch-clip img { filter: brightness(1); scale: 1.025; }
+
+/* Chapter 01, Portfolio: a full-bleed band (the portfolio's own contributions calendar), the title cut across its foot. */
+.ch1 { margin-inline: calc(-1 * var(--m)); padding-inline: var(--m); }
+.ch1 .ch-num { grid-column: 1 / -1; }
+.ch1 .ch-media { grid-column: 1 / -1; margin: var(--s5) calc(-1 * var(--m)) 0; }
+.ch1 .ch-clip { aspect-ratio: auto; height: clamp(280px, 50vh, 540px); }
+.ch1 .ch-clip img { object-position: 100% 50%; }
+.ch1 .ch-clip::after { background: linear-gradient(180deg, rgba(10, 10, 10, 0) 40%, rgba(10, 10, 10, 0.72) 76%, var(--ink) 100%); box-shadow: none; }
+.ch1 .ch-text { grid-column: 1 / -1; grid-template-columns: subgrid; margin-top: -0.62em; font-size: clamp(56px, 11vw, 190px); align-items: end; }
+.ch1 .ch-title { grid-column: 1 / span 7; font-size: 1em; }
+.ch1 .ch-body { grid-column: 8 / -1; display: grid; gap: var(--s3); padding-bottom: 0.1em; font-size: 17px; }
+.ch1 .ch-link:focus-visible::after { outline-offset: -6px; }
+
+@media (min-width: 760px) {
+  /* Revlens: the labelled review card, six columns wide (its 2x crop is 780 px, so it stays sharp), text in five. */
+  .ch2 .ch-media { grid-column: 1 / span 6; grid-row: 1 / span 2; }
+  .ch2 .ch-clip { aspect-ratio: 780 / 366; }
+  .ch2 .ch-num { grid-column: 8 / -1; grid-row: 1; }
+  .ch2 .ch-text { grid-column: 8 / -1; grid-row: 2; }
+
+  .ch3 .ch-num { grid-column: 1 / span 4; grid-row: 1; }
+  .ch3 .ch-text { grid-column: 1 / span 4; grid-row: 2; align-content: start; padding-top: var(--s4); }
+  .ch3 .ch-media { grid-column: 5 / -1; grid-row: 1 / span 2; margin-top: var(--s7); }
+  .ch3 .ch-clip { aspect-ratio: 1240 / 484; }
+
+  .ch4 .ch-num { grid-column: 1 / span 5; grid-row: 1; align-self: start; }
+  .ch4 .ch-text { grid-column: 1 / span 5; grid-row: 2; }
+  .ch4 .ch-media { grid-column: 7 / span 5; grid-row: 1 / span 2; }
+  .ch4 .ch-clip { aspect-ratio: 840 / 1068; }
+}
+
+/* ---------- Close ---------- */
+.close { margin-top: var(--chapter-gap); padding: 0 var(--m) var(--s3); border-top: 1px solid var(--line); }
+.close-mark {
+  margin: var(--s6) -0.04em 0;
+  font-size: clamp(36px, 15.4vw, 300px);
+  line-height: 0.95;
+  letter-spacing: -0.05em;
+  white-space: nowrap;
+}
+.close-mark em { font-size: 1.08em; letter-spacing: -0.01em; padding-right: 0.04em; }
+.close-row { display: flex; justify-content: space-between; gap: var(--g); margin-top: var(--s5); }
+.close-row .micro:first-child { color: var(--muted); }
+
+/* ---------- The opening tour (tour.js) ---------- */
+/* The Skip control exists only while the tour runs, on a solid ground so it reads over every section. It sits at the
+   right edge, half way down the view until tour.js places it: --skip-top is the nearest slot that covers no text, link,
+   the CTA or the name, in the first view and at every hold (short, landscape and zoomed views have no fixed spot that
+   is always free). */
+.tour-skip {
+  position: fixed;
+  z-index: 10;
+  top: var(--skip-top, calc(50% - 22px));
+  right: var(--m);
+  display: inline-flex;
+  align-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 16px;
+  overflow: clip;
+  background: var(--ink);
+  color: var(--paper);
+  border: 1px solid rgba(242, 240, 235, 0.42);
+  border-radius: 2px;
+  font: 500 13px/1.2 var(--sans);
+  letter-spacing: 0.005em;
+  cursor: pointer;
+  transition: color 160ms var(--ease-out), border-color 160ms var(--ease-out), transform 160ms var(--ease-out);
+}
+.tour-skip:hover { color: var(--accent-hi); border-color: currentColor; }
+.tour-skip:active { transform: scale(0.98); }
+/* Progress: a hairline of the accent that fills along the foot of the control as the tour plays. */
+.tour-bar {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 2px;
+  background: var(--accent);
+  transform-origin: 0 50%;
+  transform: scaleX(var(--tour-p, 0));
+}
+/* Below 1100px the control reads "Skip": "tour" is hidden from sight but stays in the accessible name, and the narrower
+   control clears the chapter text the tour holds on (probed at 1024, 390 and 320). */
+@media (max-width: 1099px) {
+  .tour-word {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+/* A move to a new slot happens half way through a glide and eases out, so it has settled before the hold. */
+.tour-skip[data-moves] { transition: color 160ms var(--ease-out), border-color 160ms var(--ease-out), transform 160ms var(--ease-out), top 480ms var(--ease-out); }
+.tour-skip[data-out] { opacity: 0; translate: 6px 0; pointer-events: none; transition: opacity 200ms var(--ease-in), translate 200ms var(--ease-in); }
+/* CSS smooth scrolling would animate every scrollTo the tour makes, so it is off while the tour moves the page. */
+html[data-tour="running"], html[data-tour="skipping"] { scroll-behavior: auto; }
+/* When the tour ends with focus on the Skip control, focus lands on the hero (done, skipped) or on the section in view
+   (cancelled, off), with tabindex -1 set by tour.js: a resting place, not a control. */
+.hero:focus, .statement:focus, .ch:focus { outline: none; }
+
+/* ---------- Not found (404.html) ---------- */
+/* minmax(0, 1fr): an auto column grows to the nowrap close mark's min-content and scrolled the page sideways at 390 and
+   320; the column now takes the view's width and the content wraps inside it. */
+.nf-page { min-height: 100vh; min-height: 100svh; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr auto; }
+.nf-bar { padding: var(--s3) var(--m) 0; }
+.nf { display: grid; align-content: start; gap: var(--s5); padding: clamp(64px, 12vh, 140px) var(--m) var(--s7); }
+.nf-path {
+  max-width: 100%;
+  font-size: clamp(56px, 12vw, 200px);
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+  overflow-wrap: anywhere;
+}
+.nf-title { max-width: 19em; font-size: clamp(26px, 3.4vw, 48px); line-height: 1.1; letter-spacing: -0.03em; text-wrap: balance; }
+.nf-said { font-family: var(--serif); font-style: italic; letter-spacing: 0; overflow-wrap: anywhere; }
+.nf-note { max-width: 34em; color: var(--paper-2); }
+.nf .cta { justify-self: start; }
+.nf .cta-label .cta-host { padding: 0; border: 0; font-size: inherit; font-weight: inherit; }
+.nf-also { justify-content: flex-start; flex-wrap: wrap; margin-left: calc(-1 * var(--s1)); }
+.nf-close { margin-top: 0; }
+
+/* ---------- Narrow screens ---------- */
+@media (max-width: 759px) {
+  .hero { padding-top: var(--s2); }
+  .screen {
+    left: 9%;
+    top: 37%;
+    width: 230vw;
+    padding: 8px;
+    border-radius: 16px;
+    transform: translate3d(0, var(--py, 0px), 0) rotateX(8deg) rotateY(-20deg);
+  }
+  .screen::before { border-radius: 16px; }
+  .glass { border-radius: 8px; }
+  .set { perspective: 1100px; perspective-origin: 20% 40%; }
+  .set-light {
+    background:
+      linear-gradient(180deg, rgba(10, 10, 10, 0.97) 0%, rgba(10, 10, 10, 0.92) 30%, rgba(10, 10, 10, 0) 44%, rgba(10, 10, 10, 0) 56%, rgba(10, 10, 10, 0.66) 66%, rgba(10, 10, 10, 0.92) 78%, var(--ink) 90%),
+      radial-gradient(90% 70% at 60% 55%, rgba(10, 10, 10, 0.08) 30%, rgba(10, 10, 10, 0.6) 100%),
+      rgba(10, 10, 10, calc(var(--dim, 0) * 0.55));
+  }
+  .intro { margin-top: var(--s6); gap: var(--s4); }
+  .cta { flex-wrap: wrap; justify-content: center; row-gap: 2px; padding: 10px 18px; }
+  .cta-host { padding-left: 0; border-left: 0; flex-basis: 100%; text-align: center; order: 3; }
+  .name { display: block; font-size: 22.6vw; line-height: 0.86; margin-bottom: calc(0.3em + 16px); white-space: normal; }
+  .w2 { text-align: right; }
+  .foot { grid-template-columns: 1fr; justify-items: start; gap: var(--s1); }
+  .also { flex-wrap: wrap; justify-content: flex-start; margin-left: calc(-1 * var(--s1)); }
+  .also-label { margin-left: var(--s1); margin-right: 0; }
+  .cue { display: none; }
+  .bar { grid-template-columns: 1fr 1fr; }
+  .bar .micro-end { grid-column: 2; }
+
+  .ch { grid-template-columns: minmax(0, 1fr); }
+  .ch-num { font-size: 18vw; }
+  .ch-media { order: 2; margin: var(--s4) calc(-1 * var(--m)) 0; }
+  .ch-text { order: 3; margin-top: var(--s4); }
+  .ch2 .ch-clip { aspect-ratio: 780 / 366; }
+  .ch3 .ch-clip { aspect-ratio: 4 / 3; }
+  .ch3 .ch-clip img { object-position: 8% 50%; }
+  .ch4 .ch-clip { aspect-ratio: 840 / 1068; }
+  .ch-title { font-size: 15vw; }
+  .ch1 .ch-media { margin-top: var(--s4); }
+  .ch1 .ch-clip { height: 260px; }
+  .ch1 .ch-text { grid-template-columns: minmax(0, 1fr); margin-top: -0.6em; font-size: 17vw; }
+  .ch1 .ch-title, .ch1 .ch-body { grid-column: 1; }
+  .ch1 .ch-body { margin-top: var(--s4); }
+  .close-row { flex-direction: column; gap: var(--s1); }
+  .close-row .micro-end { text-align: left; }
+}
+/* Short phones: the name sits higher in the frame, so the lower scrim band starts higher too. */
+@media (max-width: 759px) and (max-height: 700px) {
+  .screen { top: 34%; }
+  .set-light {
+    background:
+      linear-gradient(180deg, rgba(10, 10, 10, 0.97) 0%, rgba(10, 10, 10, 0.92) 30%, rgba(10, 10, 10, 0) 40%, rgba(10, 10, 10, 0) 48%, rgba(10, 10, 10, 0.7) 58%, rgba(10, 10, 10, 0.92) 70%, var(--ink) 86%),
+      radial-gradient(90% 70% at 60% 55%, rgba(10, 10, 10, 0.08) 30%, rgba(10, 10, 10, 0.6) 100%),
+      rgba(10, 10, 10, calc(var(--dim, 0) * 0.55));
+  }
+}
+@media (max-width: 359px) {
+  .intro-line { font-size: 19px; }
+  .cta-label { font-size: 15px; }
+}
+
+/* ---------- Motion (only when the visitor allows it) ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+  .screen { animation: settle 1800ms var(--ease-out) both; }
+  .set-power { animation: power-on 1300ms var(--ease-out) 120ms both; }
+  .glass::after { animation: sheen 1700ms var(--ease-out) 420ms both; }
+  .w1 { animation: rise 1000ms var(--ease-out) 180ms both; }
+  .w2 { animation: rise 1000ms var(--ease-out) 300ms both; }
+
+  html[data-motion="on"] .screen { will-change: transform; }
+  html[data-motion="on"] .ch:not([data-in]) .ch-clip { clip-path: inset(12% 9% 12% 9%); }
+  html[data-motion="on"] .ch1:not([data-in]) .ch-clip { clip-path: inset(0 100% 0 0); }
+  html[data-motion="on"] .ch:not([data-in]) .ch-clip img { scale: 1.14; }
+  html[data-motion="on"] .ch:not([data-in]) .ch-num span { transform: translateY(102%); }
+  html[data-motion="on"] .ch-clip { transition: clip-path 1400ms var(--ease-out); }
+  html[data-motion="on"] .ch1 .ch-clip { transition-duration: 1700ms; }
+  html[data-motion="on"] .ch-num span { transition: transform 1100ms var(--ease-out) 120ms; }
+  html[data-motion="on"] .ch[data-in] .ch-clip img { transition: filter 600ms var(--ease-out), scale 1600ms var(--ease-out); }
+  /* The statement lights word by word with the scroll (chapters.js writes --w per word, 0 to 1). */
+  html[data-motion="on"] .wd { opacity: calc(0.16 + 0.84 * var(--w, 1)); filter: blur(calc((1 - var(--w, 1)) * 6px)); }
+  html[data-motion="on"] .wd[data-lit] { opacity: 1; filter: none; }
+  /* backwards, not both: once in, the animation lets go, so the exit transition on [data-out] can run */
+  .tour-skip { animation: tour-in 520ms var(--ease-out) backwards; }
+}
+@keyframes tour-in {
+  from { opacity: 0; translate: 10px 0; }
+}
+@keyframes settle {
+  from { transform: translate3d(0, calc(4% + var(--py, 0px)), 0) rotateX(16deg) rotateY(-24deg) scale(1.05); }
+}
+@keyframes power-on {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+@keyframes sheen {
+  from { transform: translateX(-101%); }
+  to { transform: translateX(101%); }
+}
+/* The name rises out of a slit: the clip opens from the baseline up, so the letters' feet show first as one line,
+   never stray i-dots and crowns; a quick fade hides the first sliver. */
+@keyframes rise {
+  0% { transform: translateY(32%); clip-path: inset(100% -12% -40% -12%); opacity: 0; }
+  30% { opacity: 1; }
+  100% { transform: none; clip-path: inset(-30% -12% -40% -12%); opacity: 1; }
+}
+@media (max-width: 759px) and (prefers-reduced-motion: no-preference) {
+  .screen { animation-name: settle-m; }
+}
+@keyframes settle-m {
+  from { transform: translate3d(0, calc(4% + var(--py, 0px)), 0) rotateX(14deg) rotateY(-27deg) scale(1.05); }
+}

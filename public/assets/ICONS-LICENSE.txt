@@ -1,12 +1,10 @@
 Icons on abhinesh.codes (inline SVG in index.html and 404.html)
 
-Arrow: Lucide arrow-up-right (https://lucide.dev, https://github.com/lucide-icons/lucide), its corner one unit shorter.
-Lucide derives arrow-up-right from Feather; the Lucide ISC notice and the Feather MIT notice follow.
+Arrows: Lucide arrow-up-right (https://lucide.dev, https://github.com/lucide-icons/lucide), its corner two units
+shorter, and Lucide arrow-down ("Projects below"), its head one unit narrower on each side.
+Lucide derives both from Feather; the Lucide ISC notice and the Feather MIT notice follow.
 
-GitHub mark: Simple Icons (https://simpleicons.org), released under CC0 1.0 Universal.
-GitHub and its logo are trademarks of GitHub, Inc.; the mark is used only to link to a GitHub profile.
-
-The pause and play glyphs and the AG mark are drawn for this site.
+The AG mark (icon.svg) is drawn for this site.
 
 ---
 
@@ -28,7 +26,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
 ---
 
-The MIT License (MIT) (for arrow-up-right, from Feather)
+The MIT License (MIT) (for arrow-up-right and arrow-down, from Feather)
 
 Copyright (c) 2013-present Cole Bemis
 
