@@ -15,30 +15,110 @@
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preload" href="/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/fonts/instrument-serif-italic-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/chapters.css">
-<script src="/assets/chapters.js" defer></script>
-<script src="/assets/tour.js" defer></script>
+<link rel="preload" href="/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/gloock-latin.woff2" as="font" type="font/woff2" crossorigin>
+<script src="/assets/intro.js?v=3849de4c"></script>
+<link rel="stylesheet" href="/assets/chapters.css?v=b4b204d8">
+<script src="/assets/chapters.js?v=a9030c58" defer></script>
+<script src="/assets/tour.js?v=42531787" defer></script>
 </head>
 <body>
 <header class="hero" data-hero>
+  <!-- The set: four real screens in one 3D space. The intro (intro.js + chapters.css) moves the camera (.rig) from a
+       wide shot of all four to the Portfolio screen; this markup without any script is the rest frame. -->
   <div class="set" aria-hidden="true">
-    <div class="screen" data-screen>
-      <div class="glass">
-        <picture>
-          <source type="image/avif" srcset="/img/hero-terminal-780.avif">
-          <img src="/img/hero-terminal-780.webp" width="780" height="488" alt="" fetchpriority="high" decoding="async">
-        </picture>
+    <div class="cam" data-screen>
+      <div class="drift">
+        <div class="rig">
+          <!-- A far screen, out of focus (a pre-blurred real capture), set deep behind the Portfolio screen: it stays
+               in the shot at rest, so the camera's slow orbit shows real depth (parallax) against it. -->
+          <div class="scr scr-f">
+            <picture class="soft">
+              <source type="image/avif" srcset="/img/reel-revlens-soft-400.avif">
+              <img src="/img/reel-revlens-soft-400.webp" width="456" height="288" alt="" decoding="async">
+            </picture>
+          </div>
+          <div class="scr scr-r">
+            <picture class="spill">
+              <source type="image/avif" srcset="/img/reel-revlens-spill.avif">
+              <img src="/img/reel-revlens-spill.webp" width="144" height="108" alt="" decoding="async">
+            </picture>
+            <div class="bezel">
+              <div class="glass">
+                <picture>
+                  <source type="image/avif" srcset="/img/reel-revlens-960.avif">
+                  <img src="/img/reel-revlens-960.webp" width="960" height="540" alt="" decoding="async">
+                </picture>
+              </div>
+            </div>
+            <picture class="soft">
+              <source type="image/avif" srcset="/img/reel-revlens-soft-400.avif">
+              <img src="/img/reel-revlens-soft-400.webp" width="456" height="288" alt="" decoding="async">
+            </picture>
+          </div>
+          <div class="scr scr-l">
+            <picture class="spill">
+              <source type="image/avif" srcset="/img/reel-lumiback-spill.avif">
+              <img src="/img/reel-lumiback-spill.webp" width="144" height="108" alt="" decoding="async">
+            </picture>
+            <div class="bezel">
+              <div class="glass">
+                <picture>
+                  <source type="image/avif" srcset="/img/reel-lumiback-960.avif">
+                  <img src="/img/reel-lumiback-960.webp" width="960" height="540" alt="" decoding="async">
+                </picture>
+              </div>
+            </div>
+            <picture class="soft">
+              <source type="image/avif" srcset="/img/reel-lumiback-soft-400.avif">
+              <img src="/img/reel-lumiback-soft-400.webp" width="456" height="288" alt="" decoding="async">
+            </picture>
+          </div>
+          <div class="scr scr-e">
+            <picture class="spill">
+              <source type="image/avif" srcset="/img/reel-execflow-spill.avif">
+              <img src="/img/reel-execflow-spill.webp" width="144" height="108" alt="" decoding="async">
+            </picture>
+            <div class="bezel">
+              <div class="glass">
+                <picture>
+                  <source type="image/avif" srcset="/img/reel-execflow-960.avif">
+                  <img src="/img/reel-execflow-960.webp" width="960" height="540" alt="" decoding="async">
+                </picture>
+              </div>
+            </div>
+            <picture class="soft">
+              <source type="image/avif" srcset="/img/reel-execflow-soft-400.avif">
+              <img src="/img/reel-execflow-soft-400.webp" width="456" height="288" alt="" decoding="async">
+            </picture>
+          </div>
+          <div class="scr scr-p bezel">
+            <div class="glass">
+              <!-- Two plates (art direction): phones see only the left half of the screen, so they get the plate with a
+                   smiley in the grid's left third; wider views get the plate that spells HELLO. -->
+              <picture>
+                <source media="(max-width: 759px)" type="image/avif" srcset="/img/reel-portfolio-m-840.avif 840w, /img/reel-portfolio-m-1240.avif 1240w, /img/reel-portfolio-m-1860.avif 1860w, /img/reel-portfolio-m-2480.avif 2480w" sizes="195vw">
+                <source media="(max-width: 759px)" type="image/webp" srcset="/img/reel-portfolio-m-840.webp 840w, /img/reel-portfolio-m-1240.webp 1240w, /img/reel-portfolio-m-1860.webp 1860w, /img/reel-portfolio-m-2480.webp 2480w" sizes="195vw">
+                <source type="image/avif" srcset="/img/reel-portfolio-840.avif 840w, /img/reel-portfolio-1240.avif 1240w, /img/reel-portfolio-2480.avif 2480w" sizes="71vw">
+                <img src="/img/reel-portfolio-1240.webp" srcset="/img/reel-portfolio-840.webp 840w, /img/reel-portfolio-1240.webp 1240w, /img/reel-portfolio-2480.webp 2480w" sizes="71vw" width="1240" height="399" alt="" fetchpriority="high" decoding="async">
+              </picture>
+              <span class="glow"></span>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
+    <div class="set-veil"></div>
     <div class="set-light"></div>
     <div class="set-power"></div>
   </div>
 
   <div class="bar">
     <p class="micro">abhinesh.codes</p>
-    <p class="micro micro-end">Dehradun <time class="clock" data-clock>India</time></p>
+    <!-- intro.js puts the "Pause motion" control first in here (only with JS and without reduced motion). -->
+    <div class="bar-end">
+      <p class="micro micro-end">Dehradun <time class="clock" data-clock>India</time></p>
+    </div>
   </div>
 
   <div class="intro">

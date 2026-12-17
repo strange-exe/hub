@@ -1,27 +1,76 @@
 /* Chapters (abhinesh.codes). The portfolio lit on a screen in a dark set, a giant name, then one chapter per site.
    Also styles the opening tour's Skip control (tour.js) and the not-found page (404.html). URLs are absolute because
    404.html is served at any path. */
+/* The pairing (round 2, replacing Geist and Instrument Serif): Archivo (Omnibus-Type, OFL, fonts/Archivo-OFL.txt), a
+   grotesque drawn for precise text and data, its weight axis cut to the 400-500 this page uses; and Gloock (OFL,
+   fonts/Gloock-OFL.txt), a high-contrast display serif, upright, for the one accent voice ("Gangwar", "AI tools",
+   ".codes"). Both from github.com/google/fonts, subset to Latin, self-hosted. */
 @font-face {
-  font-family: "Geist";
-  src: url("/fonts/geist-latin.woff2") format("woff2");
-  font-weight: 100 900;
+  font-family: "Archivo";
+  src: url("/fonts/archivo-latin.woff2") format("woff2");
+  font-weight: 400 500;
   font-display: swap;
 }
-/* The one italic serif voice: Instrument Serif Italic (OFL, fonts/InstrumentSerif-OFL.txt), subset to Basic Latin. */
 @font-face {
-  font-family: "Instrument Serif";
-  src: url("/fonts/instrument-serif-italic-latin.woff2") format("woff2");
-  font-style: italic;
+  font-family: "Gloock";
+  src: url("/fonts/gloock-latin.woff2") format("woff2");
   font-weight: 400;
   font-display: swap;
 }
-/* Fallback sized to Instrument Serif's width, so the swap does not move the name. */
+/* Fallbacks sized to the web fonts, so the swap moves nothing: Arial at Archivo's width on the hero's own strings, and
+   Georgia Bold (closest in weight) at Gloock's width on "Gangwar", with the line metrics matched (the overrides are
+   scaled by size-adjust, so each face's are divided by it: every face keeps Archivo's 0.878/0.21 em line metrics).
+   Round 3 (quality review 4, measured with canvas widths in Chromium): Archivo's letters run about 0.6% wider than
+   scaled Arial at 400 and 2-4% at 500 (Arial has no 500), but its space is 25% narrower, so one face per weight cannot match both a
+   word ("Abhinesh") and a sentence. Each weight gets its letters face plus a face for U+0020 only, declared after it
+   (for overlapping ranges the last face declared is tried first). Before this the swap moved "Gangwar" 19.7 px and
+   the intro line 4.5 px. */
 @font-face {
-  font-family: "Serif Fallback";
-  src: local("Georgia Italic"), local("Georgia-Italic"), local("Times New Roman Italic"), local("TimesNewRomanPS-ItalicMT");
-  font-style: italic;
+  font-family: "Archivo Fallback";
+  src: local("Arial"), local("ArialMT"), local("Helvetica");
   font-weight: 400;
-  size-adjust: 84%;
+  size-adjust: 101.25%;
+  ascent-override: 86.72%;
+  descent-override: 20.74%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Archivo Fallback";
+  src: local("Arial"), local("ArialMT"), local("Helvetica");
+  font-weight: 400;
+  unicode-range: U+0020;
+  size-adjust: 75.22%;
+  ascent-override: 116.73%;
+  descent-override: 27.92%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Archivo Fallback";
+  src: local("Arial"), local("ArialMT"), local("Helvetica");
+  font-weight: 500;
+  size-adjust: 103.47%;
+  ascent-override: 84.86%;
+  descent-override: 20.3%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Archivo Fallback";
+  src: local("Arial"), local("ArialMT"), local("Helvetica");
+  font-weight: 500;
+  unicode-range: U+0020;
+  size-adjust: 73.79%;
+  ascent-override: 118.99%;
+  descent-override: 28.46%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Gloock Fallback";
+  src: local("Georgia Bold"), local("Georgia-Bold");
+  font-weight: 400;
+  size-adjust: 89.45%;
+  ascent-override: 109%;
+  descent-override: 25.15%;
+  line-gap-override: 0%;
 }
 
 :root {
@@ -36,8 +85,8 @@
   --accent-hi: #ff7b4a;
   --on-accent: #0a0a0a;
 
-  --sans: "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --serif: "Instrument Serif", "Serif Fallback", Georgia, serif;
+  --sans: "Archivo", "Archivo Fallback", Arial, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --serif: "Gloock", "Gloock Fallback", Georgia, serif;
 
   --m: clamp(20px, 4.4vw, 64px);
   --g: clamp(16px, 2vw, 28px);
@@ -52,11 +101,29 @@
 
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
-  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  /* The arrows' hover nudge: an exponential ease-out (round 2; it was an overshooting spring). */
+  --ease-out-expo: cubic-bezier(0.19, 1, 0.22, 1);
+  /* The camera's one move: moving at the first frame, no fast middle, a soft landing. */
+  --ease-cam: cubic-bezier(0.32, 0.12, 0.3, 1);
+  /* The name's landing. */
+  --ease-land: cubic-bezier(0.22, 1, 0.36, 1);
+  /* The CTA's light: a sweep you can follow, slow in, even across the label, soft out (round 4; --ease-out put it
+     two thirds across in 150 ms). */
+  --ease-sweep: cubic-bezier(0.45, 0, 0.2, 1);
+  /* The Portfolio screen's own light on the room (the plate's lit green, low). */
+  --bloom: rgba(46, 204, 143, 0.075);
+  --bloom-0: rgba(46, 204, 143, 0);
+
+  /* The hero's unit (ship review): the Portfolio screen and its turn are sized in --u, which is 1vw wherever the view
+     is tall enough, and shrinks on shorter views (a laptop or a phone with its browser bars showing), so the screen
+     always ends above the name. The formulas are per layout, below ("Short views"). */
+  --vh: 1vh;
+  --u: 1vw;
 
   color-scheme: dark;
   scrollbar-color: #3b3a37 var(--ink);
 }
+@supports (height: 1svh) { :root { --vh: 1svh; } }
 
 *, *::before, *::after { box-sizing: border-box; }
 html { background: var(--ink); -webkit-text-size-adjust: 100%; }
@@ -73,7 +140,8 @@ body {
   overflow-x: clip;
 }
 p, h1, h2, h3 { margin: 0; font-weight: inherit; }
-em { font-family: var(--serif); font-style: italic; font-weight: 400; letter-spacing: 0; }
+/* The accent voice is upright (round 2): Gloock is a display serif with its own contrast, no italic needed. */
+em { font-family: var(--serif); font-style: normal; font-weight: 400; letter-spacing: 0; }
 a { color: inherit; text-decoration: none; }
 img { display: block; max-width: 100%; height: auto; }
 svg { display: block; }
@@ -104,26 +172,99 @@ svg { display: block; }
   position: absolute;
   inset: 0;
   z-index: -1;
-  perspective: 2000px;
-  perspective-origin: 30% 30%;
-  background: radial-gradient(90% 70% at 70% 70%, #1a1816 0%, var(--ink) 70%);
+  perspective: 1500px;
+  perspective-origin: 50% 42%;
+  background: radial-gradient(80% 70% at 68% 62%, #1a1816 0%, var(--ink) 72%);
 }
-/* A camera close-up: the screen starts right of centre and runs off the right and bottom edges. */
-.screen {
+/* The camera, in three nested parts so their transforms never fight: .cam carries the scroll parallax (chapters.js
+   writes --py on [data-screen]), .drift the slow idle drift at rest, .rig the intro's one camera move. The rig turns
+   about the Portfolio screen's centre, so the move arcs around it while the nearer screens swing past. */
+.cam, .drift, .rig {
   position: absolute;
-  left: 30%;
-  top: 22%;
-  width: 116vw;
-  padding: 12px;
-  background: linear-gradient(160deg, #262421 0%, var(--bezel) 40%, #121110 100%);
-  border-radius: 22px;
-  box-shadow: inset 0 1px 0 rgba(242, 240, 235, 0.1), inset 1px 0 0 rgba(242, 240, 235, 0.05);
-  transform-origin: 0 0;
-  transform: translate3d(0, var(--py, 0px), 0) rotateX(10deg) rotateY(-17deg);
+  inset: 0;
   transform-style: preserve-3d;
 }
+.cam { transform: translate3d(0, var(--py, 0px), 0); }
+/* Round 3: the plate is now 28:9 (cropped under the grid), so the screen's centre is 10.3vw below its top (was 14vw).
+   In --u: the screen's centre, wherever its size puts it (36% + 31vw at full size). */
+.rig { transform-origin: calc(36% + 64vw - 33 * var(--u)) calc(21% + 10.3 * var(--u)) 0; }
+
+/* A screen sits at its own depth (translateZ) in the set; .bezel is its dark frame around the glass. */
+.scr {
+  position: absolute;
+  transform-origin: 0 0;
+  transform-style: preserve-3d;
+}
+.bezel {
+  padding: 10px;
+  background: linear-gradient(160deg, #262421 0%, var(--bezel) 40%, #121110 100%);
+  border-radius: 18px;
+  box-shadow: inset 0 1px 0 rgba(242, 240, 235, 0.1), inset 1px 0 0 rgba(242, 240, 235, 0.05);
+}
+.glass {
+  position: relative;
+  overflow: clip;
+  border-radius: 9px;
+  background: #0b0b0b;
+}
+.glass img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+/* The out-of-focus screen: the same capture inside its bezel, pre-blurred in the file with a transparent margin for
+   the blur to spread into (400 x 232 inside 28 px, so -7% / -12.07% and 114% x 124.14% here).
+   Focus is faked by cross-fading the sharp screen (.bezel) to this plate; nothing animates a blur. */
+.soft { position: absolute; left: -7%; top: -12.07%; width: 114%; height: 124.14%; opacity: 0; }
+.soft img { width: 100%; height: 100%; }
+/* Light spill: each screen's own light on the haze behind it, a small baked plate (the capture
+   blurred hard, its luminance as alpha) scaled to 1.5x the screen's width and twice its height, behind it. A child of
+   its screen, so it fades with it; it never animates by itself. Only the three passing screens have one: a spill the
+   size of the Portfolio screen covered the whole view and tripled the intro's frame time (measured in the browser checks). */
+.spill {
+  position: absolute;
+  left: -25%;
+  top: -50%;
+  width: 150%;
+  height: 200%;
+  opacity: 0.85;
+  pointer-events: none;
+}
+.spill img { width: 100%; height: 100%; max-width: none; }
+
+/* The Portfolio screen at rest: a close-up that starts right of centre and runs off the right edge. The plate (round
+   2) is the portfolio's GitHub contributions panel: its heading, the count line and two thirds of the year's grid, at
+   4x; round 3 crops it just under the grid (28:9; the date range sat under the name on phones) and repaints the grid
+   from copies of its own cells: HELLO from 760 px up, a smiley in the left third on phones (index.html, art
+   direction). All its text and each figure sit where the edge of the view (it crosses the plate at 47-57% on phones,
+   87-98% on desktops, and sweeps across it in the intro) only ever cuts grid squares, and nothing of it shows under the
+   name (measured in the browser checks at every width, through the intro and the loop). On a short view the screen
+   is smaller (--u) and keeps its right edge where it was, so the same part of the plate meets the view's edge. */
+.scr-p {
+  left: calc(36% + 64 * (1vw - var(--u)));
+  top: 21%;
+  width: calc(64 * var(--u));
+  padding: 12px;
+  border-radius: 22px;
+  transform: rotateX(6deg) rotateY(-14deg);
+  /* b3: a readable edge, lit from above (it overrides .bezel's fainter one). */
+  box-shadow: inset 0 1px 0 rgba(242, 240, 235, 0.18), inset 1px 0 0 rgba(242, 240, 235, 0.08), inset 0 -1px 0 rgba(0, 0, 0, 0.6);
+}
+.scr-p .glass { border-radius: 11px; }
+.scr-p .glass img { aspect-ratio: 28 / 9; }
+/* The grid fill (intro only): a cover the colour of the plate's ground over the grid, which steps away one column at
+   a time. Geometry from the grid in the 2800 x 900 crop: the grid starts at 110 px (3.9286%), the
+   pitch is 60 px, 45 columns (2700 px = 96.4286%). The count line ends at 41.3% of the height and the grid starts at
+   49.1%, so the cover starts at 45%. At rest it is off the glass, which clips it. */
+.scr-p .glass picture { display: block; position: relative; }
+.scr-p .glass picture::after {
+  content: "";
+  position: absolute;
+  left: 3.9286%;
+  top: 45%;
+  width: 96.4286%;
+  height: 55%;
+  background: #0b0b0b;
+  transform: translateX(101%);
+}
 /* The body behind the glass: a back plate set 26px deeper, which shows as the screen's thickness at its near edges. */
-.screen::before {
+.scr-p::before {
   content: "";
   position: absolute;
   inset: 2px -2px -2px 2px;
@@ -132,44 +273,106 @@ svg { display: block; }
   border: 1px solid #2c2a27;
   transform: translateZ(-26px);
 }
-.glass {
-  position: relative;
-  overflow: clip;
-  border-radius: 11px;
-  background: #0b0b0b;
-}
-/* Depth without blur: the plate stays sharp where the key light falls (the portfolio's header and name block, top
-   left of the glass) and fades into the dark glass toward the far edge, where the featured-project card sits. */
-.glass img {
-  width: 100%;
-  aspect-ratio: 16 / 10;
-  object-fit: cover;
-  mask-image: radial-gradient(78% 92% at 24% 30%, #000 38%, rgba(0, 0, 0, 0.42) 70%, rgba(0, 0, 0, 0.08) 100%);
-}
-/* The key light: a warm pool on the name block, then falloff to the far corner. */
-.glass::before {
+/* The key light on the panel's heading, then falloff toward the far edge. */
+.scr-p .glass::before {
   content: "";
   position: absolute;
   inset: 0;
   z-index: 1;
   background:
-    radial-gradient(34% 40% at 24% 28%, rgba(255, 244, 226, 0.09) 0%, rgba(255, 244, 226, 0) 100%),
-    linear-gradient(118deg, rgba(10, 10, 10, 0) 40%, rgba(10, 10, 10, 0.5) 100%);
+    radial-gradient(40% 50% at 26% 30%, rgba(255, 244, 226, 0.07) 0%, rgba(255, 244, 226, 0) 100%),
+    linear-gradient(118deg, rgba(10, 10, 10, 0) 62%, rgba(10, 10, 10, 0.45) 100%);
 }
-/* One sheen that crosses the glass as it powers on, then rests off the glass. */
+/* b3, 760 to 1199 px: the screen's corner sat under the CTA. The screen starts lower; the rig turns about its new
+   centre. */
+@media (min-width: 760px) and (max-width: 1199px) {
+  .scr-p { top: 30%; }
+  .rig { transform-origin: calc(36% + 64vw - 33 * var(--u)) calc(30% + 10.3 * var(--u)) 0; }
+}
+/* Short views (ship review): the largest --u (up to 1vw) that leaves about 16-20 px between the screen's lowest
+   corner and the top of the name, from the screen's top (21% or 30% of the view), its height (20.57u plus its frame
+   and turn) and the name's block (14.28vw with its margin, the foot and the padding). Measured in Chromium from
+   1024 x 600 to 2560 x 1300; at the five reference sizes it is 1vw, so those frames are unchanged. The name keeps
+   its size: it still runs edge to edge. */
+@media (min-width: 1200px) {
+  :root { --u: clamp(0.4vw, calc((79 * var(--vh) - 14.28vw - 75px) / 22.17), 1vw); }
+}
+@media (min-width: 760px) and (max-width: 1199px) {
+  :root { --u: clamp(0.4vw, calc((70 * var(--vh) - 14.28vw - 93.5px) / 20.57), 1vw); }
+}
+/* The light sweep: it crosses each screen's glass as the set lights up, and the Portfolio screen's once more as the
+   camera arrives; at rest it waits off the glass. */
 .glass::after {
   content: "";
   position: absolute;
   inset: 0;
   z-index: 2;
-  background: linear-gradient(104deg, rgba(255, 255, 255, 0) 34%, rgba(255, 252, 245, 0.22) 50%, rgba(255, 255, 255, 0) 66%);
+  background: linear-gradient(104deg, rgba(255, 255, 255, 0) 36%, rgba(255, 252, 245, 0.16) 50%, rgba(255, 255, 255, 0) 64%);
   transform: translateX(101%);
 }
+
+/* The reflection: a soft streak of light lying across the glass at -30 deg, the way a window reflects in a screen.
+   Round 3 (visual review 6: it turned on its own about the glass's centre, read as haze, and lying flat it washed
+   over the count line): it is a reflection now, held still in the room while the screen slides under it. The glass
+   moves with the camera's orbit, so the streak carries the orbit's exact inverse ("glow" below, the same 20 s and the
+   same 24 points as "orbit"); it has no turn of its own. 20% of the glass wide (was 34%), centred at 58% across, so
+   at the count line's height it starts at 44% (the line ends at 40%) and passes over the grid; phones see its left
+   part at the right edge of their view. Long enough (0.6x the glass width) to cross the 28:9 glass at its angle
+   through the whole orbit; the glass clips its ends. */
+.glow {
+  position: absolute;
+  z-index: 1;
+  left: 58%;
+  top: 50%;
+  width: 20%;
+  aspect-ratio: 1 / 3;
+  margin: -30% 0 0 -10%;
+  background: linear-gradient(90deg, rgba(255, 244, 228, 0) 0%, rgba(255, 244, 228, 0.045) 28%, rgba(255, 244, 228, 0.1) 50%, rgba(255, 244, 228, 0.045) 72%, rgba(255, 244, 228, 0) 100%);
+  transform: rotate(-30deg);
+  pointer-events: none;
+}
+
+/* The far screen: out of focus (RevLens's soft plate only, no sharp bezel), dim, deep behind the Portfolio screen and
+   to its left, in the open part of the frame between the CTA and the name. In the intro it fades in only as the
+   sharp RevLens has swung out of the shot ("far-in"), so the two are never seen side by side. On phones it peeks
+   out above the Portfolio screen's top edge. Review fixes 2 and 7: it sits 2400 px deep (was 600), made wider so it
+   keeps its size on screen, so the orbit moves it at about half the near screen's speed and the two layers clearly
+   part; and it is dimmer (0.35, was 0.5), so its blurred tags no longer read as a smudged copy of the RevLens card. */
+.scr-f { left: -75.9vw; top: 16%; width: 79.5vw; transform: translateZ(-2400px) rotateY(10deg); opacity: 0.35; }
+.scr-f .soft { position: relative; display: block; left: 0; top: 0; width: 100%; height: auto; opacity: 1; }
+.scr-f .soft img { height: auto; }
+
+/* The other three screens, placed in the set around the Portfolio screen at their own depths. At rest they are out
+   of frame and hidden (the camera has moved past them); the intro shows them in the wide shot. */
+.scr-r, .scr-l, .scr-e { opacity: 0; visibility: hidden; }
+/* b3: the wide shot re-blocked so no product sits behind the intro text or the CTA (was top 0% and 62%, left -14%). */
+.scr-r { left: -5%; top: 21%; width: 34vw; transform: translateZ(480px) rotateY(-4deg); }
+.scr-e { left: -6%; top: 54%; width: 38vw; transform: translateZ(700px) rotateY(-6deg); }
+.scr-l { left: 100%; top: -6%; width: 34vw; transform: translateZ(-380px) rotateY(-20deg); }
+
+/* The intro's own scrim: the same dark band behind the text at the top and a band behind the labels at the foot, but
+   an open middle, so the wide shot is lit. It hands over to the rest scrim (.set-light) before the name lands. At
+   rest it is not there. b3: from 760 px the top band is a corner pool behind the text (top left) and a thin edge, so
+   the products in the top right and the middle stay lit; phones keep b2's bands (narrow-screen block). */
+.set-veil {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background:
+    radial-gradient(52% 44% at 0% 4%, rgba(10, 10, 10, 0.97) 0%, rgba(10, 10, 10, 0.92) 55%, rgba(10, 10, 10, 0) 100%),
+    linear-gradient(180deg, rgba(10, 10, 10, 0.9) 0%, rgba(10, 10, 10, 0) 8%),
+    linear-gradient(0deg, var(--ink) 4%, rgba(10, 10, 10, 0.88) 9%, rgba(10, 10, 10, 0) 16%),
+    radial-gradient(85% 85% at 55% 52%, rgba(10, 10, 10, 0) 55%, rgba(10, 10, 10, 0.5) 100%);
+}
+
+/* (Round 2: the film grain layer is gone. At 0.05 it was a flat grey lift of 4.5/255 on 86% of the pixels, not a
+   texture anyone could see; at a visible strength it only dirtied the sharp plate. Its file went with it.) */
 /* Scrim bands only where text sits: the intro at the top, the name and labels at the bottom; a soft vignette between. */
 .set-light {
   position: absolute;
   inset: 0;
   background:
+    radial-gradient(36% 32% at 62% 42%, var(--bloom) 0%, var(--bloom-0) 72%),
     linear-gradient(180deg, rgba(10, 10, 10, 0.97) 0%, rgba(10, 10, 10, 0.9) 20%, rgba(10, 10, 10, 0) 33%, rgba(10, 10, 10, 0) 58%, rgba(10, 10, 10, 0.62) 70%, rgba(10, 10, 10, 0.9) 82%, var(--ink) 94%),
     radial-gradient(70% 70% at 52% 48%, rgba(10, 10, 10, 0) 30%, rgba(10, 10, 10, 0.55) 78%, rgba(10, 10, 10, 0.82) 100%),
     rgba(10, 10, 10, calc(var(--dim, 0) * 0.55));
@@ -182,10 +385,43 @@ svg { display: block; }
   align-items: baseline;
   gap: var(--g);
 }
-.bar { grid-row: 1; }
+/* Centred, not baseline: the end group's first item can be the motion control, whose label is visually hidden on
+   phones. Both texts share one size and line height, so the lines still align. */
+.bar { grid-row: 1; align-items: center; }
 .bar .micro:first-child { grid-column: 1; }
-.bar .micro-end { grid-column: 3; }
+.bar-end { grid-column: 3; display: flex; align-items: center; justify-content: flex-end; gap: var(--s3); min-width: 0; }
 .clock { font-variant-numeric: tabular-nums; }
+
+/* The motion control (intro.js; WCAG 2.2.2 Pause, Stop, Hide for the ambient loop). Named for its action: "Pause
+   motion" with a pause icon while the loop plays, "Play motion" with a play icon when paused (data-paused). Both
+   states are the same quiet outline (review fix 4: the filled chip was the brightest thing in the bar and read
+   "play, Pause motion"). 32 px tall, but -8 px margins keep the bar's row at its text height, so adding it moves
+   nothing. Never shown without JS or with reduced motion. */
+.motion-toggle {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 32px;
+  min-height: 32px;
+  margin: -8px 0;
+  padding: 0 10px;
+  background: transparent;
+  color: var(--paper);
+  border: 1px solid rgba(242, 240, 235, 0.2);
+  border-radius: 2px;
+  font: 500 13px/1.2 var(--sans);
+  letter-spacing: 0.005em;
+  cursor: pointer;
+  transition: color 160ms var(--ease-out), border-color 160ms var(--ease-out), background-color 160ms var(--ease-out), transform 160ms var(--ease-out);
+}
+.motion-toggle[hidden] { display: none; }
+.motion-toggle svg { width: 10px; height: 10px; flex: none; fill: currentColor; }
+.motion-toggle .i-play { display: none; }
+.motion-toggle[data-paused] .i-pause { display: none; }
+.motion-toggle[data-paused] .i-play { display: block; }
+.motion-toggle:hover { color: var(--accent-hi); border-color: currentColor; }
+.motion-toggle:active { transform: scale(0.98); }
 
 /* The intro and the CTA hang from the left margin, over the dark side of the set, away from the lit screen. */
 .intro {
@@ -198,37 +434,57 @@ svg { display: block; }
   text-align: left;
 }
 .intro-line {
-  max-width: 24ch;
+  /* 13.75em is the old 24ch in Archivo. A ch is the width of "0", which no fallback matches together with the
+     letters, so a ch width jumped 9 px when the font swapped (round 3). */
+  max-width: 13.75em;
   font-size: clamp(21px, 2vw, 28px);
-  line-height: 1.2;
-  letter-spacing: -0.02em;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
   text-wrap: balance;
 }
-.intro-line em { font-size: 1.16em; line-height: 1; }
+/* Round 3 (visual review 4): Gloock is a display face; inside a 21-28 px line it read as a bold-serif glitch and
+   outweighed the CTA. The accent here is Archivo 500 (already in the subset): Gloock stays at display sizes only. */
+.intro-line em { font-family: var(--sans); font-weight: 500; letter-spacing: inherit; }
 
+/* b3: 56 px with an inset edge (light above, shade below: an edge, not a glow), and a light that crosses it. */
 .cta {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: var(--s2);
-  min-height: 52px;
-  padding: 0 18px 0 22px;
+  min-height: 56px;
+  padding: 0 20px 0 24px;
+  overflow: hidden;
+  overflow: clip;
   background: var(--accent);
   color: var(--on-accent);
   border-radius: 2px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), inset 0 -1px 0 rgba(10, 10, 10, 0.18);
   font-size: 16px;
   font-weight: 500;
   line-height: 1.2;
+  letter-spacing: -0.005em;
   transition: background-color 180ms var(--ease-out), transform 160ms var(--ease-out);
 }
-.cta-host { font-size: 13px; font-weight: 400; padding-left: var(--s2); border-left: 1px solid rgba(10, 10, 10, 0.4); }
+.cta-host { font-size: 13px; font-weight: 400; letter-spacing: 0; padding-left: var(--s2); border-left: 1px solid rgba(10, 10, 10, 0.28); }
+/* The light that crosses the button: once at the end of the intro, and on hover. At rest it waits off the button. */
+.cta::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(104deg, rgba(255, 255, 255, 0) 36%, rgba(255, 255, 255, 0.4) 50%, rgba(255, 255, 255, 0) 64%);
+  transform: translateX(-101%);
+  pointer-events: none;
+}
 .cta .arrow { width: 18px; height: 18px; }
 .cta:hover { background: var(--accent-hi); }
 .cta:active { transform: scale(0.98); }
 .cta:focus-visible { outline-color: var(--paper); outline-offset: 4px; }
 .arrow { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: square; transition: transform 220ms var(--ease-in); }
-.cta:hover .arrow, .cta:focus-visible .arrow { transform: translate(3px, -3px); transition: transform 380ms var(--spring); }
+.cta:hover .arrow, .cta:focus-visible .arrow { transform: translate(3px, -3px); transition: transform 380ms var(--ease-out-expo); }
 
-/* The name: Geist upright, then Instrument Serif italic, edge to edge across the bottom of the frame. */
+/* The name: Archivo, then Gloock (upright), edge to edge across the bottom of the frame. Gloock is wider and heavier
+   than the italic it replaces, so its word is set at 0.9em; tracking stays at or above -0.04em. */
 .name {
   grid-row: 4;
   display: flex;
@@ -239,20 +495,28 @@ svg { display: block; }
   font-size: clamp(64px, 11.9vw, 230px);
   font-weight: 400;
   line-height: 0.84;
-  letter-spacing: -0.05em;
+  letter-spacing: -0.04em;
   white-space: nowrap;
 }
-.name em { font-size: 1.1em; letter-spacing: -0.012em; padding-right: 0.04em; }
+.name em { font-size: 0.9em; letter-spacing: -0.012em; padding-right: 0.04em; }
 .w { display: block; }
+/* Round 3 (visual review 4) tried "Abhinesh" at 500 beside Gloock "Gangwar" (measured at 1440 and 390). The stems
+   came a little closer to Gloock's thicks, but "Abhinesh" grew 19 px at 1440, which pushed "Gangwar" 15 px past the
+   name's right edge (its right at 1400.3 px against 1385.0) into the margin. Kept at 400. */
+.w1 { transform-origin: 0 100%; }
+.w2 { transform-origin: 100% 100%; }
 
 .foot { grid-row: 5; align-items: center; }
 .also { display: flex; align-items: center; justify-content: center; gap: 2px; }
 .also-label { color: var(--muted); margin-right: var(--s1); }
 /* A hairline splits the three projects from the resume, which is a document, not a site. */
 .also-sep { width: 1px; height: 14px; margin: 0 var(--s1); background: var(--line); }
-/* Where the row can wrap (phones), the hairline would strand at a line start: space alone sets the resume apart. */
+/* Where the row can wrap (phones), the hairline would strand at a line start: space alone sets the resume apart. The
+   space is the previous link's right margin, not the separator's (round 3: a separator margin that wrapped to the
+   next line indented "Resume" 10 px on the 404 at 390); a trailing margin at a line end shows nothing. */
 @media (max-width: 759px) {
-  .also-sep { width: 0; background: none; margin: 0 var(--s1) 0 0; }
+  .also-sep { display: none; }
+  .also .micro-link:has(+ .also-sep) { margin-right: var(--s1); }
 }
 .micro-link {
   display: inline-flex;
@@ -267,6 +531,9 @@ svg { display: block; }
   transition: color 160ms var(--ease-out), text-decoration-color 160ms var(--ease-out);
 }
 .micro-link:hover { color: var(--accent-hi); text-decoration-color: currentColor; }
+/* The intro's tick: as each product's screen is lit, its link shows a 2 px line for a moment (intro only). */
+.also .micro-link { position: relative; }
+.also .micro-link::after { content: ""; position: absolute; left: var(--s1); right: var(--s1); bottom: 4px; height: 2px; background: var(--accent-hi); opacity: 0; pointer-events: none; }
 .cue { display: flex; justify-content: flex-end; align-items: center; gap: 6px; color: var(--muted); }
 .cue svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.7; }
 
@@ -275,8 +542,8 @@ svg { display: block; }
 .statement {
   max-width: 19em;
   font-size: clamp(30px, 4.4vw, 64px);
-  line-height: 1.08;
-  letter-spacing: -0.035em;
+  line-height: 1.12;
+  letter-spacing: -0.028em;
   font-weight: 400;
   text-wrap: balance;
 }
@@ -289,14 +556,15 @@ svg { display: block; }
   column-gap: var(--g);
   margin-top: var(--chapter-gap);
 }
-/* The numerals mark the order, so they sit a measured step below the site names: muted, and about 0.6x their old size. */
+/* The numerals mark the order, so they sit a measured step below the site names: muted, and (b3) the statement's
+   size, about 0.69x the titles (they were 164 px beside 92 px titles at 1440). */
 .ch-num {
   overflow: clip;
   color: var(--muted);
-  font-size: clamp(64px, 11.4vw, 180px);
+  font-size: clamp(36px, 4.4vw, 64px);
   font-weight: 400;
-  line-height: 0.8;
-  letter-spacing: -0.045em;
+  line-height: 0.9;
+  letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
   padding-top: 0.04em;
 }
@@ -313,7 +581,8 @@ svg { display: block; }
 .ch-link { outline: none; }
 .ch-link::after { content: ""; position: absolute; inset: 0; z-index: 4; }
 .ch-link:focus-visible::after { outline: 2px solid var(--accent); outline-offset: 10px; }
-.ch-desc { max-width: 34em; color: var(--paper-2); font-size: 17px; line-height: 1.5; }
+/* text-wrap: pretty keeps a last word from standing alone (the detector found "flowcharts." alone at 390). */
+.ch-desc { max-width: 34em; color: var(--paper-2); font-size: 17px; line-height: 1.5; text-wrap: pretty; }
 .ch-open {
   display: flex;
   align-items: center;
@@ -325,9 +594,10 @@ svg { display: block; }
 }
 .ch-open .arrow { width: 16px; height: 16px; }
 .ch:hover .ch-open, .ch:has(.ch-link:focus-visible) .ch-open { color: var(--accent-hi); }
-.ch:hover .ch-open .arrow, .ch:has(.ch-link:focus-visible) .ch-open .arrow { transform: translate(3px, -3px); transition: transform 380ms var(--spring); }
+.ch:hover .ch-open .arrow, .ch:has(.ch-link:focus-visible) .ch-open .arrow { transform: translate(3px, -3px); transition: transform 380ms var(--ease-out-expo); }
 
-/* Panels: one shared grade (baked into the files: warm paper whites, light falloff), a fine grain, a lifted ground. */
+/* Panels: one shared grade (baked into the files: warm paper whites, light falloff) on a lifted ground. (Round 2: the
+   grain layer at 0.07 is gone with the hero's; it was a grey lift, not a visible texture.) */
 .ch-media { position: relative; }
 .ch-clip {
   position: relative;
@@ -335,15 +605,6 @@ svg { display: block; }
   aspect-ratio: 16 / 10;
   background: var(--ink-2);
   clip-path: inset(0);
-}
-.ch-clip::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  background: url("/img/grain.png") 0 0 / 72px 72px;
-  opacity: 0.07;
-  pointer-events: none;
 }
 .ch-clip::after {
   content: "";
@@ -363,9 +624,12 @@ svg { display: block; }
   object-position: 50% 50%;
   filter: brightness(0.9);
   transform: translate3d(0, var(--p, 0%), 0);
-  transition: filter 600ms var(--ease-out), scale 900ms var(--ease-out);
+  transition: filter 600ms var(--ease-out);
 }
-.ch:hover .ch-clip img, .ch:has(.ch-link:focus-visible) .ch-clip img { filter: brightness(1); scale: 1.025; }
+/* Hover and focus brighten the image; the small zoom is motion, so it lives in the motion block below. (The scale
+   transition used to sit here, outside it: with reduced motion the hover zoom still animated, and reduced motion
+   turned on mid-visit ran a 900 ms scale on every chapter image.) */
+.ch:hover .ch-clip img, .ch:has(.ch-link:focus-visible) .ch-clip img { filter: brightness(1); }
 
 /* Chapter 01, Portfolio: a full-bleed band (the portfolio's own contributions calendar), the title cut across its foot. */
 .ch1 { margin-inline: calc(-1 * var(--m)); padding-inline: var(--m); }
@@ -401,12 +665,12 @@ svg { display: block; }
 .close { margin-top: var(--chapter-gap); padding: 0 var(--m) var(--s3); border-top: 1px solid var(--line); }
 .close-mark {
   margin: var(--s6) -0.04em 0;
-  font-size: clamp(36px, 15.4vw, 300px);
+  font-size: clamp(36px, 13.8vw, 268px);
   line-height: 0.95;
-  letter-spacing: -0.05em;
+  letter-spacing: -0.04em;
   white-space: nowrap;
 }
-.close-mark em { font-size: 1.08em; letter-spacing: -0.01em; padding-right: 0.04em; }
+.close-mark em { font-size: 0.9em; letter-spacing: -0.01em; padding-right: 0.04em; }
 .close-row { display: flex; justify-content: space-between; gap: var(--g); margin-top: var(--s5); }
 .close-row .micro:first-child { color: var(--muted); }
 
@@ -458,8 +722,10 @@ svg { display: block; }
     white-space: nowrap;
   }
 }
-/* A move to a new slot happens half way through a glide and eases out, so it has settled before the hold. */
-.tour-skip[data-moves] { transition: color 160ms var(--ease-out), border-color 160ms var(--ease-out), transform 160ms var(--ease-out), top 480ms var(--ease-out); }
+/* A move to a new slot happens half way through a glide, as a hop (tour.js): out in 140 ms where it is, then in at
+   the new slot in 220 ms, so it never crosses the CTA or text on the way and no layout property animates. */
+.tour-skip[data-moves] { transition: color 160ms var(--ease-out), border-color 160ms var(--ease-out), transform 160ms var(--ease-out), opacity 220ms var(--ease-out); }
+.tour-skip[data-moves][data-hop] { opacity: 0; pointer-events: none; transition: opacity 140ms var(--ease-in); }
 .tour-skip[data-out] { opacity: 0; translate: 6px 0; pointer-events: none; transition: opacity 200ms var(--ease-in), translate 200ms var(--ease-in); }
 /* CSS smooth scrolling would animate every scrollTo the tour makes, so it is off while the tour moves the page. */
 html[data-tour="running"], html[data-tour="skipping"] { scroll-behavior: auto; }
@@ -472,16 +738,22 @@ html[data-tour="running"], html[data-tour="skipping"] { scroll-behavior: auto; }
    320; the column now takes the view's width and the content wraps inside it. */
 .nf-page { min-height: 100vh; min-height: 100svh; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr auto; }
 .nf-bar { padding: var(--s3) var(--m) 0; }
+/* b3: "Not found" belongs at the end of the bar, like the clock on the home page. */
+.nf-bar .micro-end { grid-column: 3; }
 .nf { display: grid; align-content: start; gap: var(--s5); padding: clamp(64px, 12vh, 140px) var(--m) var(--s7); }
 .nf-path {
   max-width: 100%;
   font-size: clamp(56px, 12vw, 200px);
   line-height: 0.9;
-  letter-spacing: -0.05em;
+  letter-spacing: -0.04em;
   overflow-wrap: anywhere;
 }
 .nf-title { max-width: 19em; font-size: clamp(26px, 3.4vw, 48px); line-height: 1.1; letter-spacing: -0.03em; text-wrap: balance; }
-.nf-said { font-family: var(--serif); font-style: italic; letter-spacing: 0; overflow-wrap: anywhere; }
+/* The path the visitor typed, set apart in Archivo 500 (round 3: Gloock only at display sizes). */
+.nf-said { font-weight: 500; letter-spacing: 0; overflow-wrap: anywhere; }
+/* The arrow stays on the line of the CTA's last word (round 3: at 390 it wrapped onto a line of its own). */
+.cta-end { white-space: nowrap; }
+.cta-end .arrow { display: inline-block; margin-left: var(--s2); vertical-align: -3px; }
 .nf-note { max-width: 34em; color: var(--paper-2); }
 .nf .cta { justify-self: start; }
 .nf .cta-label .cta-host { padding: 0; border: 0; font-size: inherit; font-weight: inherit; }
@@ -490,38 +762,80 @@ html[data-tour="running"], html[data-tour="skipping"] { scroll-behavior: auto; }
 
 /* ---------- Narrow screens ---------- */
 @media (max-width: 759px) {
+  /* Short views (ship review): here the name scales with the screen (22.6u, two lines), and the largest --u (up to
+     1vw) leaves about 16 px between the screen and the name: the screen's top at 38%, its height (54.64u plus its
+     frame and turn) and the name's block (45.65u with its margin, the foot, the padding). The foot's link row wraps to
+     two lines below 374 px (--foot-h). The screen keeps the same share of its plate in view (90u of its 170u). */
+  :root { --foot-h: 58px; --u: clamp(2.4px, calc((62 * var(--vh) - 61px - var(--foot-h)) / 100.29), 1vw); }
   .hero { padding-top: var(--s2); }
-  .screen {
-    left: 9%;
-    top: 37%;
-    width: 230vw;
+  .set { perspective: 1100px; perspective-origin: 50% 46%; }
+  .rig { transform-origin: calc(10% + 90vw - 10 * var(--u)) calc(38% + 27.3 * var(--u)) 0; }
+  .bezel { padding: 6px; border-radius: 12px; }
+  .glass { border-radius: 7px; }
+  .scr-p {
+    left: calc(10% + 90 * (1vw - var(--u)));
+    top: 38%;
+    width: calc(170 * var(--u));
     padding: 8px;
     border-radius: 16px;
-    transform: translate3d(0, var(--py, 0px), 0) rotateX(8deg) rotateY(-20deg);
+    transform: rotateX(8deg) rotateY(-20deg);
   }
-  .screen::before { border-radius: 16px; }
-  .glass { border-radius: 8px; }
-  .set { perspective: 1100px; perspective-origin: 20% 40%; }
+  .scr-p::before { border-radius: 16px; }
+  .scr-p .glass { border-radius: 8px; }
+  /* Round 4 (review fix 2): smaller and lower, so the card is whole in the frame and below the CTA in the wide shot
+     (at -40% / 13% / 72vw its top sat behind the CTA and its text was cut by the left edge). */
+  .scr-r { left: -17%; top: 22%; width: 56vw; transform: translateZ(420px) rotateY(-6deg); }
+  .scr-e { left: -30%; top: 70%; width: 76vw; transform: translateZ(640px) rotateY(-8deg); }
+  .scr-l { left: 180%; top: 18%; width: 72vw; transform: translateZ(-500px) rotateY(-22deg); }
   .set-light {
     background:
-      linear-gradient(180deg, rgba(10, 10, 10, 0.97) 0%, rgba(10, 10, 10, 0.92) 30%, rgba(10, 10, 10, 0) 44%, rgba(10, 10, 10, 0) 56%, rgba(10, 10, 10, 0.66) 66%, rgba(10, 10, 10, 0.92) 78%, var(--ink) 90%),
+      radial-gradient(70% 22% at 56% 48%, var(--bloom) 0%, var(--bloom-0) 72%),
+      linear-gradient(180deg, rgba(10, 10, 10, 0.97) 0%, rgba(10, 10, 10, 0.92) 25%, rgba(10, 10, 10, 0) 38%, rgba(10, 10, 10, 0) 56%, rgba(10, 10, 10, 0.66) 66%, rgba(10, 10, 10, 0.92) 78%, var(--ink) 90%),
       radial-gradient(90% 70% at 60% 55%, rgba(10, 10, 10, 0.08) 30%, rgba(10, 10, 10, 0.6) 100%),
       rgba(10, 10, 10, calc(var(--dim, 0) * 0.55));
+  }
+  /* Phones keep b2's intro scrim: bands at the top and the foot (the base rule is the 760 px and up shape). */
+  .set-veil {
+    background:
+      linear-gradient(180deg, rgba(10, 10, 10, 0.97) 0%, rgba(10, 10, 10, 0.9) 20%, rgba(10, 10, 10, 0) 29%, rgba(10, 10, 10, 0) 84%, rgba(10, 10, 10, 0.88) 91%, var(--ink) 96%),
+      radial-gradient(85% 85% at 55% 52%, rgba(10, 10, 10, 0) 55%, rgba(10, 10, 10, 0.5) 100%);
   }
   .intro { margin-top: var(--s6); gap: var(--s4); }
   .cta { flex-wrap: wrap; justify-content: center; row-gap: 2px; padding: 10px 18px; }
   .cta-host { padding-left: 0; border-left: 0; flex-basis: 100%; text-align: center; order: 3; }
-  .name { display: block; font-size: 22.6vw; line-height: 0.86; margin-bottom: calc(0.3em + 16px); white-space: normal; }
+  /* b3: the hero's CTA spans the column; label and host stack at the left, the arrow sits at the right edge (the 404's
+     CTA keeps the rules above). */
+  .intro { justify-self: stretch; }
+  .intro .cta { display: grid; grid-template-columns: minmax(0, 1fr) auto; justify-items: start; align-items: center; column-gap: var(--s3); row-gap: 2px; width: 100%; padding: 11px 18px 11px 20px; text-align: left; }
+  .intro .cta-label { grid-column: 1; grid-row: 1; }
+  .intro .cta-host { grid-column: 1; grid-row: 2; flex-basis: auto; order: 0; text-align: left; }
+  .intro .cta .arrow { grid-column: 2; grid-row: 1 / span 2; width: 20px; height: 20px; }
+  .nf-bar .micro-end { grid-column: 2; }
+  .name { display: block; font-size: calc(22.6 * var(--u)); line-height: 0.86; margin-bottom: calc(0.3em + 16px); white-space: normal; }
   .w2 { text-align: right; }
   .foot { grid-template-columns: 1fr; justify-items: start; gap: var(--s1); }
   .also { flex-wrap: wrap; justify-content: flex-start; margin-left: calc(-1 * var(--s1)); }
   .also-label { margin-left: var(--s1); margin-right: 0; }
   .cue { display: none; }
-  .bar { grid-template-columns: 1fr 1fr; }
-  .bar .micro-end { grid-column: 2; }
+  /* The end group (motion control and clock) takes what it needs; the name of the site takes the rest. */
+  .bar { grid-template-columns: minmax(0, 1fr) auto; }
+  .bar-end { grid-column: 2; gap: var(--s2); }
+  /* On phones the motion control is its icon in a 32 px square; its label stays its name, visually hidden. */
+  .motion-toggle { justify-content: center; width: 32px; padding: 0; }
+  .motion-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  /* Review fix 2: at 41vw / -500px the far screen sat under the top scrim band and never showed; now it is deeper
+     and further left, in the open strip between the CTA and the Portfolio screen (the top band ends a little higher). */
+  .scr-f { left: 22vw; top: 12%; width: 84vw; transform: translateZ(-900px) rotateY(-6deg); opacity: 0.45; }
 
   .ch { grid-template-columns: minmax(0, 1fr); }
-  .ch-num { font-size: 18vw; }
+  .ch-num { font-size: 11vw; }
   .ch-media { order: 2; margin: var(--s4) calc(-1 * var(--m)) 0; }
   .ch-text { order: 3; margin-top: var(--s4); }
   .ch2 .ch-clip { aspect-ratio: 780 / 366; }
@@ -537,11 +851,37 @@ html[data-tour="running"], html[data-tour="skipping"] { scroll-behavior: auto; }
   .close-row { flex-direction: column; gap: var(--s1); }
   .close-row .micro-end { text-align: left; }
 }
+@media (max-width: 379px) {
+  :root { --foot-h: 92px; }
+}
 /* Short phones: the name sits higher in the frame, so the lower scrim band starts higher too. */
 @media (max-width: 759px) and (max-height: 700px) {
-  .screen { top: 34%; }
+  /* Round 3: a smaller screen here (150vw, was 170vw), so the phone plate's face ends above the name (no plate line or
+     figure under the name's box; at 170vw the smile sat behind "Abhinesh" at 320 x 640). Ship review: its top is at
+     least 134 px + 22.9vw down, below the CTA (on a 553 px view 33% put it on the CTA; the top edge rises to the right,
+     so a wider phone needs it lower: 414 x 640 had 3.6 px under the CTA's right end), and --u is the largest (up to
+     1vw) that leaves about 15 px between the screen (48.2u plus its frame and turn) and the name (38.87u, its 16 px
+     margin, the foot and the padding). */
+  :root { --scr-top: max(33 * var(--vh), 134px + 22.9vw); --u: clamp(2.4px, calc((100 * var(--vh) - 58px - var(--foot-h) - var(--scr-top)) / 87.07), 1vw); }
+  .scr-p { top: var(--scr-top); width: calc(150 * var(--u)); }
+  /* b3: the text block sits higher, so the CTA clears the screen's top edge (it lay on it at 320 x 640; the screen
+     cannot move down without its smile going under the name). */
+  .intro { margin-top: var(--s4); gap: var(--s3); }
+  /* Ship fix: the name sits lower, closer to the foot, so its top clears the screen's bezel (at 320 x 640 the top of
+     "Abhinesh" lay on the bezel's bottom edge; now 16 px clear, measured in the browser checks). The screen, its smile
+     and the CTA stay. */
+  .name { margin-bottom: var(--s3); }
+  /* The name and the foot take the lower half here, so the intro scrim's foot band starts where the rest scrim's does
+     (the nearer wide shot puts ExecFlow's lit node behind the foot line, and the name lands during the handover). */
+  .set-veil {
+    background:
+      linear-gradient(180deg, rgba(10, 10, 10, 0.97) 0%, rgba(10, 10, 10, 0.9) 20%, rgba(10, 10, 10, 0) 29%, rgba(10, 10, 10, 0) 48%, rgba(10, 10, 10, 0.7) 58%, rgba(10, 10, 10, 0.92) 70%, var(--ink) 86%),
+      radial-gradient(85% 85% at 55% 52%, rgba(10, 10, 10, 0) 55%, rgba(10, 10, 10, 0.5) 100%);
+  }
+  .rig { transform-origin: calc(10% + 90vw - 19.4 * var(--u)) calc(var(--scr-top) + 24.1 * var(--u)) 0; }
   .set-light {
     background:
+      radial-gradient(70% 22% at 56% 43%, var(--bloom) 0%, var(--bloom-0) 72%),
       linear-gradient(180deg, rgba(10, 10, 10, 0.97) 0%, rgba(10, 10, 10, 0.92) 30%, rgba(10, 10, 10, 0) 40%, rgba(10, 10, 10, 0) 48%, rgba(10, 10, 10, 0.7) 58%, rgba(10, 10, 10, 0.92) 70%, var(--ink) 86%),
       radial-gradient(90% 70% at 60% 55%, rgba(10, 10, 10, 0.08) 30%, rgba(10, 10, 10, 0.6) 100%),
       rgba(10, 10, 10, calc(var(--dim, 0) * 0.55));
@@ -555,13 +895,107 @@ html[data-tour="running"], html[data-tour="skipping"] { scroll-behavior: auto; }
 /* ---------- Motion (only when the visitor allows it) ---------- */
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
-  .screen { animation: settle 1800ms var(--ease-out) both; }
-  .set-power { animation: power-on 1300ms var(--ease-out) 120ms both; }
-  .glass::after { animation: sheen 1700ms var(--ease-out) 420ms both; }
-  .w1 { animation: rise 1000ms var(--ease-out) 180ms both; }
-  .w2 { animation: rise 1000ms var(--ease-out) 300ms both; }
 
-  html[data-motion="on"] .screen { will-change: transform; }
+  /* ----- The intro: one camera move (intro.js sets html[data-intro="running"] in <head>, once per tab session) -----
+     Times are from first paint; the table is in DESIGN.md (Motion).
+     What it says: Abhinesh ships real products (three pass the camera, each lit in the order of its link, and the
+     link answers), the camera settles on the one screen that holds his record, its grid fills in and says HELLO, his
+     name signs it, and the light ends on "Open the portfolio". The camera (.rig) moves from the first frame for
+     3400 ms on one evenly paced curve (--ease-cam): already moving at the first frame, no fast middle, a soft landing
+     (owner, 2026-12-12: "it goes static after first 500ms"). The grid fills 1500-2700 ms (1150-2700 on phones), the name lands
+     2600-3550 ms, the CTA's light crosses 3150-3950 ms and the intro is "done" at 3950. The CTA is clickable from the first frame
+     and in by 900 ms. The ambient loop (below) runs from the first frame too, so the landing hands over to a camera
+     that is still moving. Every element ends on its rest value, so removing the attribute (done, skipped) never
+     jumps. */
+  html[data-intro="running"] .rig { animation: cam 3400ms var(--ease-cam) both; will-change: transform; }
+  html[data-intro="running"] .set-power { animation: power-on 800ms var(--ease-out) both; }
+  /* The scrim handover is one cross-dissolve: the intro scrim's exit and the rest scrim's arrival (now carrying the
+     screen's bloom) share one window and one curve, so their combined darkness stays about level. It starts as the
+     grid is filling: the finished screen lights the room. */
+  html[data-intro="running"] .set-veil { animation: veil 1200ms var(--ease-in) 1750ms both; }
+  html[data-intro="running"] .set-light { animation: fade-in 1200ms var(--ease-in) 1750ms both; }
+  html[data-intro="running"] .scr-r, html[data-intro="running"] .scr-l, html[data-intro="running"] .scr-e { visibility: visible; }
+  html[data-intro="running"] .scr-e { animation: pass 2600ms var(--ease-in) both; }
+  /* Phones: RevLens passes behind the text block on its way out, so it fades sooner (from 760 px it holds like the
+     others: the rule after "cam-ms" below). */
+  html[data-intro="running"] .scr-r { animation: pass-early 2930ms var(--ease-in) both; }
+  html[data-intro="running"] .scr-l { animation: pass 3000ms var(--ease-in) both; }
+  html[data-intro="running"] .scr-e .soft { animation: defocus 940ms var(--ease-out) 1400ms both; }
+  /* Round 4 (review fix 5): RevLens goes soft from 1250 ms, before it reaches the frame's left edge (from 1500 ms its
+     sharp text was cut by the edge at 1600 ms). */
+  html[data-intro="running"] .scr-r .soft { animation: defocus 800ms var(--ease-out) 1250ms both; }
+  html[data-intro="running"] .scr-l .soft { animation: defocus 960ms var(--ease-out) 1900ms both; }
+  html[data-intro="running"] .scr-e .bezel { animation: focus-off 940ms var(--ease-out) 1400ms both; }
+  html[data-intro="running"] .scr-r .bezel { animation: focus-off 800ms var(--ease-out) 1250ms both; }
+  html[data-intro="running"] .scr-l .bezel { animation: focus-off 960ms var(--ease-out) 1900ms both; }
+  /* The three products are lit in the order of their links (RevLens, Lumiback, ExecFlow), 220 ms apart: each screen's
+     picture and its spill switch on from dark (screen-on), its sweep crosses it, and its link's tick (below) lights at
+     the same moment. Round 4 (review fix 1): before, all three came up together with the power-on fade, the sweeps
+     only read on the empty Portfolio glass, and each tick fired with the next screen. */
+  html[data-intro="running"] .scr-r .glass img, html[data-intro="running"] .scr-r .spill { animation: screen-on 420ms var(--ease-out) 300ms both; }
+  html[data-intro="running"] .scr-l .glass img, html[data-intro="running"] .scr-l .spill { animation: screen-on 420ms var(--ease-out) 520ms both; }
+  html[data-intro="running"] .scr-e .glass img, html[data-intro="running"] .scr-e .spill { animation: screen-on 420ms var(--ease-out) 740ms both; }
+  html[data-intro="running"] .scr-r .glass::after { animation: sheen 1100ms var(--ease-out) 300ms both; }
+  html[data-intro="running"] .scr-l .glass::after { animation: sheen 1100ms var(--ease-out) 520ms both; }
+  html[data-intro="running"] .scr-e .glass::after { animation: sheen 1100ms var(--ease-out) 740ms both; }
+  html[data-intro="running"] .scr-p .glass::after { animation: sheen-twice 3000ms 300ms both; }
+  /* The grid fills in week by week (45 columns, one per 26.7 ms) and spells HELLO (the smiley on phones). */
+  html[data-intro="running"] .scr-p .glass picture::after { animation: fill 1200ms steps(45, end) 1500ms both; }
+  html[data-intro="running"] .scr-f { animation: far-in 1200ms var(--ease-out) 2000ms both; }
+  /* The text the intro moves fills "backwards", not "both": each element lets go of its animation (and its layer)
+     as its own move ends, on its rest value, instead of all of them re-rasterising at "done" (round 4, review fix 4:
+     a sub-pixel twitch of the name and the CTA label, 1.3% of pixels at 1440, in an otherwise still frame). */
+  html[data-intro="running"] .bar, html[data-intro="running"] .foot { animation: fade-in 700ms var(--ease-out) 150ms backwards; }
+  html[data-intro="running"] .intro-line { animation: lift-in 700ms var(--ease-out) 250ms backwards; }
+  html[data-intro="running"] .cta { animation: lift-in 600ms var(--ease-out) 300ms backwards; }
+  html[data-intro="running"] .also [href*="revlens"]::after { animation: tick 900ms var(--ease-out) 300ms both; }
+  html[data-intro="running"] .also [href*="lumiback"]::after { animation: tick 900ms var(--ease-out) 520ms both; }
+  html[data-intro="running"] .also [href*="execflow"]::after { animation: tick 900ms var(--ease-out) 740ms both; }
+  html[data-intro="running"] .w1 { animation: land 800ms var(--ease-land) 2600ms backwards; }
+  html[data-intro="running"] .w2 { animation: land-2 800ms var(--ease-land) 2750ms backwards; }
+  /* The last beat: the same light ends on the button (intro.js ends the intro on its animationend). Round 4 (review
+     fix 3): 800 ms on --ease-sweep from 3150 ms, so it is on the label at about 3550 ms and on the arrow at 3650,
+     right after "Gangwar" lands ("done" stays at 3950). */
+  html[data-intro="running"] .cta::after { animation: cta-sheen 800ms var(--ease-sweep) 3150ms both; }
+  /* The Skip control stays out of the opening shot: it enters at 900 ms, in the free slot under the top bar that
+     tour.js picks while the intro runs (review fix 5). Any input already ends the intro, so nothing waits on it. */
+  html[data-intro="running"] .tour-skip { animation-delay: 900ms; }
+  /* A tab opened in the background: the intro waits, frozen, until it is seen (intro.js sets data-intro-paused),
+     pseudo-elements included. */
+  html[data-intro-paused] .hero, html[data-intro-paused] .hero *, html[data-intro-paused] .hero *::before, html[data-intro-paused] .hero *::after { animation-play-state: paused !important; }
+  /* Round 3: the set (and everything timed to the camera) holds at its first frame until its glass pictures have
+     decoded, for at most 1.2 s (intro.js, data-set-wait); the bar, the intro line and the CTA itself are not held.
+     b3: pseudo-elements included (".set *" never matched the sweeps), with the CTA's light and the ticks. */
+  html[data-set-wait] .set, html[data-set-wait] .set *, html[data-set-wait] .set *::before, html[data-set-wait] .set *::after,
+  html[data-set-wait] .name .w, html[data-set-wait] .cta::after, html[data-set-wait] .also .micro-link::after { animation-play-state: paused !important; }
+  /* Hover: the light crosses the button once. Leaving resets it at once (no transition on the base rule). */
+  .cta:hover::after { transform: translateX(101%); transition: transform 650ms var(--ease-sweep); }
+
+  /* ----- The ambient loop: the hero never becomes a still picture (owner, 2026-12-12) -----
+     Three slow loops with unrelated periods, from the first frame and for as long as the hero is on screen:
+     - orbit (.drift, 20 s): the camera circles in the picture plane (a 22 px radius, 6.9 px/s at every moment),
+       breathes in and out (30 px of dolly) and tilts 0.8 deg. The Portfolio screen and the far screen sit 2400 px
+       apart in depth, so they part and cross (parallax: 2.5 px/s at the least, 4.4 px/s typical at 1440).
+     - glow (20 s, with the orbit): the reflection on the Portfolio glass carries the orbit's inverse, so it holds
+       still in the room while the screen slides under it (round 3; round 2 turned it about the glass's centre).
+     - pan (29 s): the Portfolio capture pushes in 3% and drifts up inside its glass, like a page being read.
+     Review fix 1: the first loop had out-and-back paths whose stops lined up (every 10 s or so the hero crawled at
+     about B's drift speed). Now the orbit is a circle and the glow a steady turn, neither slows; only the small pan has turning
+     points, and it rides on the orbit. Measured in the browser checks over a minute of loop time (minimum on-screen
+     speed of the capture and of the far screen, and their parallax) and over 60 s in real time.
+     Every path starts at identity, so frame 0 equals the static rest frame (no JS, reduced motion, paused).
+     Compositor-only (transform). intro.js writes html[data-ambient]: "on", "idle" (tab hidden or hero off screen)
+     or "paused" (the visitor pressed "Pause motion"; kept in localStorage "hub-motion"). */
+  html[data-ambient] .drift { animation: orbit 20000ms linear infinite; }
+  html[data-ambient] .glow { animation: glow 20000ms linear infinite; }
+  html[data-ambient] .scr-p .glass img { animation: pan 29000ms linear infinite; }
+  html[data-ambient]:not([data-ambient="on"]) .drift,
+  html[data-ambient]:not([data-ambient="on"]) .glow,
+  html[data-ambient]:not([data-ambient="on"]) .scr-p .glass img { animation-play-state: paused; }
+
+  .ch-clip img { transition: filter 600ms var(--ease-out), scale 900ms var(--ease-out); }
+  .ch:hover .ch-clip img, .ch:has(.ch-link:focus-visible) .ch-clip img { scale: 1.025; }
+  html[data-motion="on"] .cam { will-change: transform; }
   html[data-motion="on"] .ch:not([data-in]) .ch-clip { clip-path: inset(12% 9% 12% 9%); }
   html[data-motion="on"] .ch1:not([data-in]) .ch-clip { clip-path: inset(0 100% 0 0); }
   html[data-motion="on"] .ch:not([data-in]) .ch-clip img { scale: 1.14; }
@@ -571,16 +1005,96 @@ html[data-tour="running"], html[data-tour="skipping"] { scroll-behavior: auto; }
   html[data-motion="on"] .ch-num span { transition: transform 1100ms var(--ease-out) 120ms; }
   html[data-motion="on"] .ch[data-in] .ch-clip img { transition: filter 600ms var(--ease-out), scale 1600ms var(--ease-out); }
   /* The statement lights word by word with the scroll (chapters.js writes --w per word, 0 to 1). */
-  html[data-motion="on"] .wd { opacity: calc(0.16 + 0.84 * var(--w, 1)); filter: blur(calc((1 - var(--w, 1)) * 6px)); }
-  html[data-motion="on"] .wd[data-lit] { opacity: 1; filter: none; }
+  /* Round 3 (quality review 2): an unlit word keeps 3:1 against the ink (opacity 0.4 is 3.45:1; large text needs 3),
+     with at most 1 px of blur (was 0.16 and 6 px: 1.47:1, an axe failure whenever the statement sat low in the view).
+     With motion paused, every word is lit: the reveal is motion too. */
+  html[data-motion="on"] .wd { opacity: calc(0.4 + 0.6 * var(--w, 1)); filter: blur(calc((1 - var(--w, 1)) * 1px)); }
+  html[data-motion="on"] .wd[data-lit], html[data-ambient="paused"] .wd { opacity: 1; filter: none; }
   /* backwards, not both: once in, the animation lets go, so the exit transition on [data-out] can run */
   .tour-skip { animation: tour-in 520ms var(--ease-out) backwards; }
 }
 @keyframes tour-in {
   from { opacity: 0; translate: 10px 0; }
 }
-@keyframes settle {
-  from { transform: translate3d(0, calc(4% + var(--py, 0px)), 0) rotateX(16deg) rotateY(-24deg) scale(1.05); }
+/* The camera: from the wide shot (pulled far back, turned and lifted) to rest (no transform). One segment, so the push,
+   the arc and the tilt share one curve and the move never changes pace mid-way. */
+@keyframes cam {
+  from { transform: translate3d(2vw, 10vh, -1200px) rotateX(-4deg) rotateY(22deg); }
+  to { transform: translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg); }
+}
+@keyframes cam-m {
+  from { transform: translate3d(-36vw, -2vh, -800px) rotateX(-6deg) rotateY(26deg); }
+  to { transform: translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg); }
+}
+/* Short phones: the wide shot sits lower and a little further back, clear of the CTA. */
+@keyframes cam-ms {
+  from { transform: translate3d(-36vw, 7vh, -1300px) rotateX(-6deg) rotateY(26deg); }
+  to { transform: translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg); }
+}
+@media (max-width: 759px) and (prefers-reduced-motion: no-preference) {
+  html[data-intro="running"] .rig { animation-name: cam-m; }
+  /* Round 4 (review fix 2): RevLens fades at an even pace (with ease-in it held full and then left the frame as an
+     empty panel for about 500 ms), and the smiley starts filling at 1150 ms, over 1550 ms, so the frame always holds
+     content; the fill still ends at 2700 ms. */
+  html[data-intro="running"] .scr-r { animation-timing-function: linear; }
+  /* Verify defect 2: here RevLens reaches the left edge by about 900 ms, so it softens from 650 ms and no sharp text
+     is cut by the frame. */
+  html[data-intro="running"] .scr-r .soft { animation: defocus 700ms var(--ease-out) 650ms both; }
+  html[data-intro="running"] .scr-r .bezel { animation: focus-off 700ms var(--ease-out) 650ms both; }
+  html[data-intro="running"] .scr-p .glass picture::after { animation: fill 1550ms steps(45, end) 1150ms both; }
+}
+@media (max-width: 759px) and (max-height: 700px) and (prefers-reduced-motion: no-preference) {
+  html[data-intro="running"] .rig { animation-name: cam-ms; }
+}
+@media (min-width: 760px) and (prefers-reduced-motion: no-preference) {
+  /* Wider views (b3): RevLens no longer passes under the CTA, so it holds full until 1320 ms like the others. */
+  html[data-intro="running"] .scr-r { animation: pass 2400ms var(--ease-in) both; }
+}
+/* b3: the grid cover steps off the grid (steps(45, end) on the rule: one column per step). */
+@keyframes fill {
+  from { transform: translateX(0); }
+  to { transform: translateX(100%); }
+}
+/* Round 4: a product's screen switching on from dark (its picture and spill; no "to": it ends on its rest opacity). */
+@keyframes screen-on {
+  from { opacity: 0; }
+}
+/* b3: the light crossing the CTA, the intro's last beat. */
+@keyframes cta-sheen {
+  from { transform: translateX(-101%); }
+  to { transform: translateX(101%); }
+}
+/* b3: a foot link's tick, shown while its product's screen is lit. */
+@keyframes tick {
+  0% { opacity: 0; }
+  25%, 60% { opacity: 1; }
+  100% { opacity: 0; }
+}
+/* A screen the camera passes: lit in the wide shot, gone by the time it leaves the frame (exit: ease-in). */
+@keyframes pass {
+  0%, 55% { opacity: 1; }
+  100% { opacity: 0; }
+}
+/* RevLens (review fix 5): full until 800 ms, 0.35 at 1435 ms and gone by 2233 ms, while its card passes under
+   the CTA (an ease-in from 40% still left it near full at 1300-1600 ms). */
+@keyframes pass-early {
+  0%, 25% { opacity: 1; }
+  45% { opacity: 0.35; }
+  70%, 100% { opacity: 0; }
+}
+/* Depth of field: the soft plate fades in over the sharp screen, which fades out behind it once the plate mostly
+   covers it, so the screen never thins out mid-way (opacity only). */
+/* The far screen comes up to its rest opacity (no "to": it ends on the value of its own rule). */
+@keyframes far-in {
+  from { opacity: 0; }
+}
+@keyframes defocus {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes focus-off {
+  0%, 45% { opacity: 1; }
+  100% { opacity: 0; }
 }
 @keyframes power-on {
   from { opacity: 1; }
@@ -590,16 +1104,127 @@ html[data-tour="running"], html[data-tour="skipping"] { scroll-behavior: auto; }
   from { transform: translateX(-101%); }
   to { transform: translateX(101%); }
 }
-/* The name rises out of a slit: the clip opens from the baseline up, so the letters' feet show first as one line,
-   never stray i-dots and crowns; a quick fade hides the first sliver. */
-@keyframes rise {
-  0% { transform: translateY(32%); clip-path: inset(100% -12% -40% -12%); opacity: 0; }
-  30% { opacity: 1; }
+/* The Portfolio screen's sweep runs twice: as the set lights up, and again as the camera arrives. Between the two it
+   waits off the glass (the jump back happens where nothing shows). */
+@keyframes sheen-twice {
+  0% { transform: translateX(-101%); animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
+  31% { transform: translateX(101%); animation-timing-function: step-end; }
+  66% { transform: translateX(-101%); animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
+  100% { transform: translateX(101%); }
+}
+/* The intro scrim holds while the screens pass (its delay, fill both), then hands over to the rest scrim (exit:
+   ease-in, the same window and curve as the rest scrim's fade-in). */
+@keyframes veil {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+}
+@keyframes lift-in {
+  from { opacity: 0; translate: 0 14px; }
+}
+/* The name lands: it rises from behind a still edge on its own line, as if the camera's push carried on into the type,
+   settling from a touch larger. The clip's foot moves up by exactly what the word rises (50% of its box, both on one
+   curve), so the edge stays put on screen: the letters' tops lead and are never sliced, the feet come up through the
+   line. The two words come from opposite sides and meet. */
+@keyframes land {
+  0% { transform: translate3d(-2%, 50%, 0) scale(1.04); clip-path: inset(-30% -12% 10% -12%); opacity: 0; }
+  35% { opacity: 1; }
   100% { transform: none; clip-path: inset(-30% -12% -40% -12%); opacity: 1; }
 }
-@media (max-width: 759px) and (prefers-reduced-motion: no-preference) {
-  .screen { animation-name: settle-m; }
+@keyframes land-2 {
+  0% { transform: translate3d(2%, 50%, 0) scale(1.04); clip-path: inset(-30% -12% 10% -12%); opacity: 0; }
+  35% { opacity: 1; }
+  100% { transform: none; clip-path: inset(-30% -12% -40% -12%); opacity: 1; }
 }
-@keyframes settle-m {
-  from { transform: translate3d(0, calc(4% + var(--py, 0px)), 0) rotateX(14deg) rotateY(-27deg) scale(1.05); }
+/* The ambient loop's paths (see "The ambient loop" above), generated from sin/cos at 24 points per turn.
+   orbit: x = -22 sin, y = -22 (1 - cos), a circle in the picture plane, so the camera's sideways speed never drops
+   (6.9 px/s); the 30 px dolly in and out and the 0.8 deg tilt ride on top of it. */
+@keyframes orbit {
+  0% { transform: translate3d(0px, 0px, 0px) rotateX(0deg); }
+  4.167% { transform: translate3d(-5.69px, -0.75px, 0.51px) rotateX(-0.014deg); }
+  8.333% { transform: translate3d(-11px, -2.95px, 2.01px) rotateX(-0.054deg); }
+  12.5% { transform: translate3d(-15.56px, -6.44px, 4.39px) rotateX(-0.117deg); }
+  16.667% { transform: translate3d(-19.05px, -11px, 7.5px) rotateX(-0.2deg); }
+  20.833% { transform: translate3d(-21.25px, -16.31px, 11.12px) rotateX(-0.296deg); }
+  25% { transform: translate3d(-22px, -22px, 15px) rotateX(-0.4deg); }
+  29.167% { transform: translate3d(-21.25px, -27.69px, 18.88px) rotateX(-0.504deg); }
+  33.333% { transform: translate3d(-19.05px, -33px, 22.5px) rotateX(-0.6deg); }
+  37.5% { transform: translate3d(-15.56px, -37.56px, 25.61px) rotateX(-0.683deg); }
+  41.667% { transform: translate3d(-11px, -41.05px, 27.99px) rotateX(-0.746deg); }
+  45.833% { transform: translate3d(-5.69px, -43.25px, 29.49px) rotateX(-0.786deg); }
+  50% { transform: translate3d(0px, -44px, 30px) rotateX(-0.8deg); }
+  54.167% { transform: translate3d(5.69px, -43.25px, 29.49px) rotateX(-0.786deg); }
+  58.333% { transform: translate3d(11px, -41.05px, 27.99px) rotateX(-0.746deg); }
+  62.5% { transform: translate3d(15.56px, -37.56px, 25.61px) rotateX(-0.683deg); }
+  66.667% { transform: translate3d(19.05px, -33px, 22.5px) rotateX(-0.6deg); }
+  70.833% { transform: translate3d(21.25px, -27.69px, 18.88px) rotateX(-0.504deg); }
+  75% { transform: translate3d(22px, -22px, 15px) rotateX(-0.4deg); }
+  79.167% { transform: translate3d(21.25px, -16.31px, 11.12px) rotateX(-0.296deg); }
+  83.333% { transform: translate3d(19.05px, -11px, 7.5px) rotateX(-0.2deg); }
+  87.5% { transform: translate3d(15.56px, -6.44px, 4.39px) rotateX(-0.117deg); }
+  91.667% { transform: translate3d(11px, -2.95px, 2.01px) rotateX(-0.054deg); }
+  95.833% { transform: translate3d(5.69px, -0.75px, 0.51px) rotateX(-0.014deg); }
+  100% { transform: translate3d(0px, 0px, 0px) rotateX(0deg); }
+}
+/* glow (round 3): the orbit's inverse in the glass's plane (x = 22 sin, y = 22 (1 - cos), the same 24 points and
+   20 s as "orbit", which starts with it), at the streak's fixed -30 deg, so on screen the streak holds still while the
+   screen slides under it (measured in the browser checks: its centre never faster than 1.5 px/s). Frame 0 is the rest frame. */
+@keyframes glow {
+  0% { transform: translate3d(0px, 0px, 0) rotate(-30deg); }
+  4.167% { transform: translate3d(5.69px, 0.75px, 0) rotate(-30deg); }
+  8.333% { transform: translate3d(11px, 2.95px, 0) rotate(-30deg); }
+  12.5% { transform: translate3d(15.56px, 6.44px, 0) rotate(-30deg); }
+  16.667% { transform: translate3d(19.05px, 11px, 0) rotate(-30deg); }
+  20.833% { transform: translate3d(21.25px, 16.31px, 0) rotate(-30deg); }
+  25% { transform: translate3d(22px, 22px, 0) rotate(-30deg); }
+  29.167% { transform: translate3d(21.25px, 27.69px, 0) rotate(-30deg); }
+  33.333% { transform: translate3d(19.05px, 33px, 0) rotate(-30deg); }
+  37.5% { transform: translate3d(15.56px, 37.56px, 0) rotate(-30deg); }
+  41.667% { transform: translate3d(11px, 41.05px, 0) rotate(-30deg); }
+  45.833% { transform: translate3d(5.69px, 43.25px, 0) rotate(-30deg); }
+  50% { transform: translate3d(0px, 44px, 0) rotate(-30deg); }
+  54.167% { transform: translate3d(-5.69px, 43.25px, 0) rotate(-30deg); }
+  58.333% { transform: translate3d(-11px, 41.05px, 0) rotate(-30deg); }
+  62.5% { transform: translate3d(-15.56px, 37.56px, 0) rotate(-30deg); }
+  66.667% { transform: translate3d(-19.05px, 33px, 0) rotate(-30deg); }
+  70.833% { transform: translate3d(-21.25px, 27.69px, 0) rotate(-30deg); }
+  75% { transform: translate3d(-22px, 22px, 0) rotate(-30deg); }
+  79.167% { transform: translate3d(-21.25px, 16.31px, 0) rotate(-30deg); }
+  83.333% { transform: translate3d(-19.05px, 11px, 0) rotate(-30deg); }
+  87.5% { transform: translate3d(-15.56px, 6.44px, 0) rotate(-30deg); }
+  91.667% { transform: translate3d(-11px, 2.95px, 0) rotate(-30deg); }
+  95.833% { transform: translate3d(-5.69px, 0.75px, 0) rotate(-30deg); }
+  100% { transform: translate3d(0px, 0px, 0) rotate(-30deg); }
+}
+/* pan: out and back (0.6% across, 1.2% up, 3% push), so it does slow at its two ends, but it is a small move that
+   rides on the orbit, which never slows: the capture's own speed on screen stays 6.9-9.4 px/s (measured in the browser checks). An
+   ellipse would need the rest frame pre-zoomed, or the capture's left edge would show in its first frames. */
+@keyframes pan {
+  0% { transform: translate3d(0%, 0%, 0) scale(1); }
+  4.167% { transform: translate3d(0.01%, -0.02%, 0) scale(1.0005); }
+  8.333% { transform: translate3d(0.04%, -0.08%, 0) scale(1.002); }
+  12.5% { transform: translate3d(0.088%, -0.176%, 0) scale(1.0044); }
+  16.667% { transform: translate3d(0.15%, -0.3%, 0) scale(1.0075); }
+  20.833% { transform: translate3d(0.222%, -0.445%, 0) scale(1.0111); }
+  25% { transform: translate3d(0.3%, -0.6%, 0) scale(1.015); }
+  29.167% { transform: translate3d(0.378%, -0.755%, 0) scale(1.0189); }
+  33.333% { transform: translate3d(0.45%, -0.9%, 0) scale(1.0225); }
+  37.5% { transform: translate3d(0.512%, -1.024%, 0) scale(1.0256); }
+  41.667% { transform: translate3d(0.56%, -1.12%, 0) scale(1.028); }
+  45.833% { transform: translate3d(0.59%, -1.18%, 0) scale(1.0295); }
+  50% { transform: translate3d(0.6%, -1.2%, 0) scale(1.03); }
+  54.167% { transform: translate3d(0.59%, -1.18%, 0) scale(1.0295); }
+  58.333% { transform: translate3d(0.56%, -1.12%, 0) scale(1.028); }
+  62.5% { transform: translate3d(0.512%, -1.024%, 0) scale(1.0256); }
+  66.667% { transform: translate3d(0.45%, -0.9%, 0) scale(1.0225); }
+  70.833% { transform: translate3d(0.378%, -0.755%, 0) scale(1.0189); }
+  75% { transform: translate3d(0.3%, -0.6%, 0) scale(1.015); }
+  79.167% { transform: translate3d(0.222%, -0.445%, 0) scale(1.0111); }
+  83.333% { transform: translate3d(0.15%, -0.3%, 0) scale(1.0075); }
+  87.5% { transform: translate3d(0.088%, -0.176%, 0) scale(1.0044); }
+  91.667% { transform: translate3d(0.04%, -0.08%, 0) scale(1.002); }
+  95.833% { transform: translate3d(0.01%, -0.02%, 0) scale(1.0005); }
+  100% { transform: translate3d(0%, 0%, 0) scale(1); }
 }

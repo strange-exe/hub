@@ -6,6 +6,11 @@
 // allowed, and this browser session has not had the tour yet (sessionStorage; if storage throws, once per page load).
 // It starts about a second after the hero's entrance settles. Links stay clickable the whole time.
 //
+// With the intro (v8 B, intro.js in <head>): intro.js makes the once-per-tab decision for both and sets the shared
+// flag; the tour follows html[data-intro]. The entrance settles when the intro's last animation ends, so the 1 s beat
+// starts after the intro, and a fallback start never runs while the intro still plays. The Skip control appears with
+// the intro: Skip or Esc during the intro ends the intro at its rest frame and skips the tour too.
+//
 // WCAG 2.2.2 (Pause, Stop, Hide): the movement starts on its own and lasts more than 5 s, so it can be stopped at any
 // moment. The "Skip tour" button (first in the tab order while it shows) and the Esc key stop it and glide back to the
 // top. Any other input (wheel, touch, a press, a key, Shift+Tab or a Tab that does not land on Skip, a link getting
@@ -28,10 +33,17 @@
   const hero = document.querySelector("[data-hero]");
   const statement = document.querySelector("[data-statement]");
   const chapters = [...document.querySelectorAll("[data-ch]")];
+  // intro.js (in <head>) owns the once-per-tab decision when it is present: it plays the intro on the first view in a
+  // tab and sets the shared flag as it starts, so here "off" means seen (or not allowed) and "running" means a fresh
+  // visit. An intro already ended before this file ran was ended by the visitor's input: no tour then either.
+  const intro = root.dataset.intro;
   let seen = false;
-  try {
-    seen = sessionStorage.getItem(KEY) === "1";
-  } catch { /* storage blocked: the tour runs once per page load instead */ }
+  if (intro) seen = intro !== "running" && intro !== "done";
+  else {
+    try {
+      seen = sessionStorage.getItem(KEY) === "1";
+    } catch { /* storage blocked: the tour runs once per page load instead */ }
+  }
   if (seen || reduce.matches || location.hash || window.scrollY !== 0 || (nav && nav.type === "back_forward") ||
     !hero || !chapters.length || !window.requestAnimationFrame) {
     setState("off");
@@ -83,7 +95,8 @@
       range.selectNodeContents(n);
       for (const r of range.getClientRects()) if (r.width > 0) add(r.left, r.right, box ? box.top : r.top, box ? box.bottom : r.bottom);
     }
-    for (const a of document.querySelectorAll("a")) {
+    // Links, and the motion control (intro.js) in the top bar: Skip never sits on it.
+    for (const a of document.querySelectorAll("a, .motion-toggle")) {
       const r = a.getBoundingClientRect();
       if (r.width > 0) add(r.left, r.right, r.top, r.bottom);
     }
@@ -93,7 +106,9 @@
   // change), so a hold never drifts. The control keeps its slot if the page can be nudged (8 px steps, up to a quarter
   // of the view, within lo..hi) so that nothing sits under it; otherwise it moves to the nearest free slot along the
   // right edge (short, landscape and zoomed views have no spot that is free on every screen).
-  function fit(f) {
+  // `near` is the slot to stay closest to: the current one, except while the intro plays (just under the top bar, out
+  // of the shot) and when the tour takes over from it (back to the middle of the view, as without the intro).
+  function fit(f, near = slot) {
     if (!btn) return { y: clampY(f.y), slot };
     const x0 = btn.offsetLeft;
     const x1 = x0 + btn.offsetWidth;
@@ -101,8 +116,8 @@
     const boxes = keepClear();
     const slots = [];
     for (let s = 8; s <= vh() - bh - 16; s += 8) slots.push(s);
-    slots.sort((a, b) => Math.abs(a - slot) - Math.abs(b - slot));
-    slots.unshift(slot);
+    slots.sort((a, b) => Math.abs(a - near) - Math.abs(b - near));
+    slots.unshift(near);
     for (const m of [12, 4]) {
       const near = boxes.filter((x) => x.l < x1 + m && x0 - m < x.r);
       const hits = (y, s) => near.some((x) => x.t < y + s + bh + m && y + s - m < x.b);
@@ -118,11 +133,23 @@
     }
     return { y: clampY(f.y), slot };
   }
-  // A slot is the control's distance from the top of the view (CSSOM, so the CSP needs no inline style).
+  // A slot is the control's distance from the top of the view (CSSOM, so the CSP needs no inline style). Once the
+  // control is in (data-moves), it changes slot by hopping: it fades out where it is, moves while unseen, and fades in
+  // at the new slot (chapters.css, [data-hop]). B slid "top" across the view, over the CTA and text on the way (review
+  // fix, quality 1 and 2), and "top" is a layout property.
+  let hopTimer = 0;
+  const HOP_OUT = 140;
   const place = (s) => {
     if (!btn || s === slot) return;
     slot = s;
-    btn.style.setProperty("--skip-top", s + "px");
+    if (!("moves" in btn.dataset)) { btn.style.setProperty("--skip-top", s + "px"); return; }
+    btn.dataset.hop = "";
+    clearTimeout(hopTimer);
+    hopTimer = setTimeout(() => {
+      if (!btn) return;
+      btn.style.setProperty("--skip-top", slot + "px");
+      requestAnimationFrame(() => requestAnimationFrame(() => { if (btn) delete btn.dataset.hop; }));
+    }, HOP_OUT);
   };
   const layout = () => window.innerWidth + "x" + window.innerHeight + ":" + root.scrollHeight;
 
@@ -150,15 +177,16 @@
   };
   const onKey = (e) => {
     if (e.key === "Escape" || e.key === "Esc") {
-      if (mode === "running") skip();
+      if (mode === "running" || (mode === "pending" && btn)) skip();
       else if (mode === "pending") stop("cancelled");
       return;
     }
     if (e.key === "Shift" || e.key === "Control" || e.key === "Alt" || e.key === "Meta") return;
-    // Tab: only a forward Tab onto the Skip control (the first stop in the tab order) keeps the tour. Shift+Tab, a Tab
-    // from the control, or a Tab before it exists hands control back wherever focus goes: Safari does not Tab to links
-    // and a Tab can leave the page for the browser's own UI, so where focus lands cannot be the only judge.
-    if (e.key === "Tab" && mode === "running" && btn && !e.shiftKey && document.activeElement !== btn) return;
+    // Tab: only a forward Tab onto the Skip control (the first stop in the tab order) keeps the tour, during the intro
+    // too (the intro itself ends on that key, at its rest frame). Shift+Tab, a Tab from the control, or a Tab before it
+    // exists hands control back wherever focus goes: Safari does not Tab to links and a Tab can leave the page for the
+    // browser's own UI, so where focus lands cannot be the only judge.
+    if (e.key === "Tab" && (mode === "running" || mode === "pending") && btn && !e.shiftKey && document.activeElement !== btn) return;
     if (btn && e.target === btn && (e.key === "Enter" || e.key === " ")) return;
     takeOver();
   };
@@ -204,6 +232,17 @@
     clearTimeout(startTimer);
     startTimer = setTimeout(start, 1000);
   }
+  // While the intro plays, the Skip control is already there: it ends the intro and the tour together. It sits in the
+  // first free slot under the top bar, over the dark top scrim and out of the shot, and enters late (chapters.css).
+  const midSlot = () => Math.round((vh() - (btn ? btn.offsetHeight : 44)) / 2);
+  let fromIntro = false;
+  if (root.dataset.intro === "running") {
+    makeButton();
+    const topBar = document.querySelector(".bar");
+    const under = topBar ? Math.ceil((topBar.getBoundingClientRect().bottom + 8) / 8) * 8 : 8;
+    place(fit(homeFrame(), under).slot);
+    fromIntro = true;
+  }
   if (root.dataset.entrance === "done") begin();
   else {
     mo = new MutationObserver(() => {
@@ -218,6 +257,17 @@
   function start() {
     if (mode !== "pending") return;
     if (mo) mo.disconnect();
+    // The intro is still playing (the 10 s fallback fired, e.g. after the intro sat frozen in a hidden tab): the beat
+    // starts again when it ends, so the tour never moves the page under the intro.
+    if (root.dataset.intro === "running") {
+      mo = new MutationObserver(() => {
+        if (root.dataset.intro === "running") return;
+        mo.disconnect();
+        begin();
+      });
+      mo.observe(root, { attributes: true, attributeFilter: ["data-intro"] });
+      return;
+    }
     if (document.hidden) { waitingToShow = true; return; } // opened in a background tab: wait to be seen
     if (window.scrollY !== 0) return stop("off"); // the page came back scrolled (a restored position)
     if (maxY() < 40) return stop("off"); // nothing below the first view to show
@@ -231,8 +281,8 @@
     stops.push({ frame: homeFrame, dur: (d) => clamp(1600 + d * 0.45, 2400, 3600), hold: 0, home: true });
     mode = "running";
     setState("running");
-    makeButton();
-    place(fit(homeFrame()).slot); // a slot that covers nothing in the first view
+    if (!btn) makeButton();
+    place(fit(homeFrame(), fromIntro ? midSlot() : slot).slot); // a slot that covers nothing in the first view
     last = performance.now();
     lastY = window.scrollY;
     next();
@@ -314,6 +364,11 @@
   }
 
   function skip() {
+    // Skip during the intro: the intro jumps to its rest frame (intro.js) and the tour never starts.
+    if (mode === "pending") {
+      document.dispatchEvent(new Event("hub:intro-skip"));
+      return stop("skipped");
+    }
     if (mode !== "running") return;
     const from = window.scrollY;
     if (from < 1) return stop("skipped");
@@ -363,7 +418,7 @@
     btn.addEventListener("click", skip);
     document.body.prepend(btn);
     slot = btn.offsetTop;
-    // Its first slot is set at once; later moves between slots ease (chapters.css, html .tour-skip[data-moves]).
+    // Its first slot is set at once; later moves between slots hop (place() above, chapters.css .tour-skip[data-hop]).
     requestAnimationFrame(() => requestAnimationFrame(() => { if (btn) btn.dataset.moves = ""; }));
   }
 
@@ -386,6 +441,7 @@
     const b = btn;
     btn = null;
     bar = null;
+    clearTimeout(hopTimer);
     if (document.activeElement === b) {
       // Never leave focus on a control that is going away, and never move the page for it. Home (done, skipped):
       // focus rests on the hero, so the next Tab reaches the portfolio link. Taken over in place (cancelled, off): it

@@ -1,10 +1,11 @@
 ---
 name: abhinesh.codes
-description: Abhinesh Gangwar's landing page, set like a short film ("Chapters") - a lit close-up of the portfolio behind a giant name, then one chapter per project.
+description: Abhinesh Gangwar's landing page, set like a short film ("Chapters") - an intro that lights the projects in link order and settles on the portfolio's screen, whose grid fills in behind a giant name, then one chapter per project.
 colors:
   ink: "#0a0a0a"
   ink-2: "#151513"
   bezel: "#1b1a18"
+  bezel-hi: "#262421"
   line: "#2b2a28"
   paper: "#f2f0eb"
   paper-2: "#d6d3cc"
@@ -12,59 +13,120 @@ colors:
   accent: "#ff5a1f"
   accent-hi: "#ff7b4a"
   on-accent: "#0a0a0a"
+  key-light: "rgba(255, 244, 226, 0.07)"
+  glass-sheen: "rgba(255, 252, 245, 0.16)"
+  reflection: "rgba(255, 244, 228, 0.1)"
+  bezel-edge: "rgba(242, 240, 235, 0.18)"
+  bezel-edge-shade: "rgba(0, 0, 0, 0.6)"
+  bloom: "rgba(46, 204, 143, 0.075)"
+  cta-light: "rgba(255, 255, 255, 0.4)"
 typography:
   name:
-    fontFamily: "Geist, system-ui, -apple-system, Segoe UI, sans-serif"
+    fontFamily: "Archivo, Archivo Fallback, Arial, system-ui, -apple-system, Segoe UI, sans-serif"
     fontSize: "clamp(64px, 11.9vw, 230px)"
     fontWeight: 400
     lineHeight: 0.84
-    letterSpacing: "-0.05em"
+    letterSpacing: "-0.04em"
   name-serif:
-    fontFamily: "Instrument Serif (italic), Georgia, serif"
-    fontSize: "1.1em"
+    fontFamily: "Gloock, Gloock Fallback, Georgia, serif"
+    fontSize: "0.9em"
     fontWeight: 400
     letterSpacing: "-0.012em"
   statement:
-    fontFamily: "Geist, system-ui, -apple-system, Segoe UI, sans-serif"
+    fontFamily: "Archivo, Archivo Fallback, Arial, system-ui, -apple-system, Segoe UI, sans-serif"
     fontSize: "clamp(30px, 4.4vw, 64px)"
     fontWeight: 400
-    lineHeight: 1.08
-    letterSpacing: "-0.035em"
+    lineHeight: 1.12
+    letterSpacing: "-0.028em"
   chapter-title:
-    fontFamily: "Geist, system-ui, -apple-system, Segoe UI, sans-serif"
+    fontFamily: "Archivo, Archivo Fallback, Arial, system-ui, -apple-system, Segoe UI, sans-serif"
     fontSize: "clamp(48px, 6.4vw, 104px)"
     fontWeight: 500
     lineHeight: 0.95
     letterSpacing: "-0.04em"
+  chapter-title-01:
+    fontFamily: "Archivo, Archivo Fallback, Arial, system-ui, -apple-system, Segoe UI, sans-serif"
+    fontSize: "clamp(56px, 11vw, 190px)"
+    fontWeight: 500
+    lineHeight: 0.95
+    letterSpacing: "-0.04em"
   chapter-numeral:
-    fontFamily: "Geist, system-ui, -apple-system, Segoe UI, sans-serif"
-    fontSize: "clamp(64px, 11.4vw, 180px)"
+    fontFamily: "Archivo, Archivo Fallback, Arial, system-ui, -apple-system, Segoe UI, sans-serif"
+    fontSize: "clamp(36px, 4.4vw, 64px)"
     fontWeight: 400
-    lineHeight: 0.8
+    lineHeight: 0.9
+    letterSpacing: "-0.03em"
+  chapter-open:
+    fontFamily: "Archivo, Archivo Fallback, Arial, system-ui, -apple-system, Segoe UI, sans-serif"
+    fontSize: "14px"
+    fontWeight: 500
+  close-mark:
+    fontFamily: "Archivo, Archivo Fallback, Arial, system-ui, -apple-system, Segoe UI, sans-serif"
+    fontSize: "clamp(36px, 13.8vw, 268px)"
+    fontWeight: 400
+    lineHeight: 0.95
+    letterSpacing: "-0.04em"
   intro:
-    fontFamily: "Geist, system-ui, -apple-system, Segoe UI, sans-serif"
+    fontFamily: "Archivo, Archivo Fallback, Arial, system-ui, -apple-system, Segoe UI, sans-serif"
     fontSize: "clamp(21px, 2vw, 28px)"
     fontWeight: 400
-    lineHeight: 1.2
-    letterSpacing: "-0.02em"
+    lineHeight: 1.3
+    letterSpacing: "-0.01em"
+  intro-small:
+    fontFamily: "Archivo, Archivo Fallback, Arial, system-ui, -apple-system, Segoe UI, sans-serif"
+    fontSize: "19px"
+    fontWeight: 400
+    lineHeight: 1.3
+    letterSpacing: "-0.01em"
   body:
-    fontFamily: "Geist, system-ui, -apple-system, Segoe UI, sans-serif"
+    fontFamily: "Archivo, Archivo Fallback, Arial, system-ui, -apple-system, Segoe UI, sans-serif"
     fontSize: "17px"
     fontWeight: 400
     lineHeight: 1.5
   cta:
-    fontFamily: "Geist, system-ui, -apple-system, Segoe UI, sans-serif"
+    fontFamily: "Archivo, Archivo Fallback, Arial, system-ui, -apple-system, Segoe UI, sans-serif"
     fontSize: "16px"
     fontWeight: 500
     lineHeight: 1.2
+    letterSpacing: "-0.005em"
+  cta-host:
+    fontFamily: "Archivo, Archivo Fallback, Arial, system-ui, -apple-system, Segoe UI, sans-serif"
+    fontSize: "13px"
+    fontWeight: 400
+    lineHeight: 1.2
+    letterSpacing: "0"
+  cta-small:
+    fontFamily: "Archivo, Archivo Fallback, Arial, system-ui, -apple-system, Segoe UI, sans-serif"
+    fontSize: "15px"
+    fontWeight: 500
+    lineHeight: 1.2
   micro:
-    fontFamily: "Geist, system-ui, -apple-system, Segoe UI, sans-serif"
+    fontFamily: "Archivo, Archivo Fallback, Arial, system-ui, -apple-system, Segoe UI, sans-serif"
     fontSize: "13px"
     fontWeight: 500
     lineHeight: 1.35
+  not-found-path:
+    fontFamily: "Archivo, Archivo Fallback, Arial, system-ui, -apple-system, Segoe UI, sans-serif"
+    fontSize: "clamp(56px, 12vw, 200px)"
+    fontWeight: 400
+    lineHeight: 0.9
+    letterSpacing: "-0.04em"
+  not-found-title:
+    fontFamily: "Archivo, Archivo Fallback, Arial, system-ui, -apple-system, Segoe UI, sans-serif"
+    fontSize: "clamp(26px, 3.4vw, 48px)"
+    fontWeight: 400
+    lineHeight: 1.1
+    letterSpacing: "-0.03em"
 rounded:
   control: "2px"
   screen: "22px"
+  bezel: "18px"
+  glass: "11px"
+  frame: "9px"
+  screen-phone: "16px"
+  bezel-phone: "12px"
+  glass-phone: "8px"
+  frame-phone: "7px"
 spacing:
   page-margin: "clamp(20px, 4.4vw, 64px)"
   gutter: "clamp(16px, 2vw, 28px)"
@@ -82,14 +144,20 @@ components:
     textColor: "{colors.on-accent}"
     typography: "{typography.cta}"
     rounded: "{rounded.control}"
-    padding: "0 18px 0 22px"
-    height: "52px"
+    padding: "0 20px 0 24px"
+    height: "56px"
   cta-hover:
     backgroundColor: "{colors.accent-hi}"
   micro-link:
     textColor: "{colors.paper}"
     typography: "{typography.micro}"
     padding: "0 8px"
+    height: "32px"
+  motion-toggle:
+    textColor: "{colors.paper}"
+    typography: "{typography.micro}"
+    rounded: "{rounded.control}"
+    padding: "0 10px"
     height: "32px"
   tour-skip:
     backgroundColor: "{colors.ink}"
@@ -106,23 +174,36 @@ components:
 
 **Creative North Star: "Chapters"**
 
-The bare domain is a short film about one person. It opens on a lit close-up of the portfolio's terminal card on a
-screen in a dark set, with his name set giant across the bottom of the frame (Geist upright, then Instrument Serif
-italic). The orange "Open the portfolio" button is the loudest thing on the page. Below the hero, one statement lights
-word by word as it scrolls up, then four chapters follow in the owner's order: Portfolio, Revlens AI, Lumiback and
-ExecFlow. Each chapter is told through one real detail of that site. The close repeats the domain as a mark.
+The bare domain is a short film about one person. It opens on one camera move with a purpose: in four seconds it shows
+real products, one place to go, a signature and the one action. From a wide shot of four real screens in a dark set,
+the three project screens switch on one by one in the order of their links (each link in the foot lights a tick as its
+screen comes on), then the camera pushes and arcs in to the portfolio's screen while the others swing past and fall
+out of focus. That screen's contributions grid fills in week by week and spells HELLO (a smiley on phones), the name
+lands giant across the bottom of the frame (Archivo upright, then Gloock) as if signing it, and a light crosses the
+orange "Open the portfolio" button last. After the intro the set keeps living: a slow ambient loop moves the camera,
+the light and the capture until the visitor pauses it. The orange button is the loudest thing on the page. Below the
+hero, one statement lights word by word as it scrolls up, then four chapters follow in the owner's order: Portfolio,
+Revlens AI, Lumiback and ExecFlow. Each chapter is told through one real detail of that site. The close repeats the
+domain as a mark.
 
 The owner picked this direction (v7 B) on 2026-12-11, replacing the Kinetic design, and asked for an opening tour:
-"make it scroll automatically on start of visit with optional skip button and then revert back to top". The page is
-about Abhinesh and his work, never about how many sites or subdomains there are (see PRODUCT.md).
+"make it scroll automatically on start of visit with optional skip button and then revert back to top". The owner then
+asked for the title screen to play "like an intro or launch reel" (v8 B, one camera move) that never goes static after
+it (2026-12-12, v8 B2), and on 2026-12-15 for a more professional, art-directed intro whose motion has a purpose
+(v9 b3, approved: "B3 is good"). The page is about Abhinesh and the work, never about how many sites or subdomains there
+are (see PRODUCT.md).
 
 **Key Characteristics:**
-- One authored moment, the power-on: ink fades away, a sheen crosses the screen, the screen settles and the name
-  rises. After that, motion follows the scroll.
+- One authored moment, the intro: one camera move of 3.4s onto the Portfolio screen, with the products lit in link
+  order, the grid filling in, the name landing and the light ending on the CTA (done at 3950ms). After that, a slow
+  ambient loop keeps the hero alive, and motion follows the scroll.
+- A visible "Pause motion" control in the top bar stops the loop, and the choice is remembered (WCAG 2.2.2).
 - One accent (#ff5a1f) on warm black. The orange CTA leads; everything else is paper, warm greys and imagery.
 - Real captures only: every image is a graded crop of a project's own public screen (`public/img/`).
-- Once per browser session, the opening tour glides through the page and back to the top (`public/assets/tour.js`).
-- Complete without JavaScript: every link works, the statement is plain text, and nothing moves.
+- Once per browser tab session, the intro plays and the opening tour glides through the page and back to the top
+  (`public/assets/intro.js`, `public/assets/tour.js`).
+- Complete without JavaScript: every link works, the hero shows its rest frame, the statement is plain text, and
+  nothing moves.
 
 ## Colors
 
@@ -130,13 +211,27 @@ Every colour is a token in the `:root` block of `public/assets/chapters.css`; `t
 
 - **Ink** (#0a0a0a, `--ink`): the ground, the Skip control's fill, and text on the accent (`--on-accent`).
 - **Ink 2** (#151513, `--ink-2`): the empty ground of a chapter frame before its image loads.
-- **Bezel** (#1b1a18, `--bezel`): the hero screen's frame.
+- **Bezel** (#1b1a18, `--bezel`): the hero screens' frames.
 - **Line** (#2b2a28, `--line`): hairlines (the close's rule, the "Also" separator). Decorative only.
-- **Paper** (#f2f0eb, `--paper`): the name, headings, the statement, micro labels.
+- **Paper** (#f2f0eb, `--paper`): the name, headings, the statement, micro labels, the motion control.
 - **Paper 2** (#d6d3cc, `--paper-2`): chapter descriptions.
 - **Muted** (#a9a59e, `--muted`): the "Also" label, the cue, the numerals, the footer note.
 - **Accent** (#ff5a1f, `--accent`): the CTA fill, focus rings, `::selection`, the tour's progress hairline.
-- **Accent Hi** (#ff7b4a, `--accent-hi`): hover and focus colour of links and the Skip label; the CTA's hover fill.
+- **Accent Hi** (#ff7b4a, `--accent-hi`): hover colour of the micro links, the motion control and the Skip label
+  (keyboard focus shows the focus ring instead), hover and focus colour of a chapter's "Open <host>" line; the CTA's
+  hover fill.
+
+The set's own light, used only inside the hero set and never on interface elements:
+- **Bezel highlight** (#262421): the lit top edge of each bezel's gradient.
+- **Key light** (rgba(255, 244, 226, 0.07)): a soft warm pool on the Portfolio panel's heading.
+- **Glass sheen** (rgba(255, 252, 245, 0.16)): the sweep that crosses each screen's glass as the set lights up.
+- **Reflection** (rgba(255, 244, 228, 0.1) at its core): the streak lying across the Portfolio glass.
+- **Bezel edge** (rgba(242, 240, 235, 0.18) on top, 0.08 on the left, and rgba(0, 0, 0, 0.6) at the foot): the
+  Portfolio screen's inset edge, lit from above.
+- **Bloom** (`--bloom`, rgba(46, 204, 143, 0.075), the plate's lit green, low): the screen's own light on the room, a
+  static radial layer in the rest scrim that arrives as the grid finishes.
+- **CTA light** (rgba(255, 255, 255, 0.4) at the band's core): the band that crosses the CTA at the end of the intro
+  and on hover. It is a sweep across the button, not a glow around it.
 
 ### Contrast (WCAG 2.2 AA)
 
@@ -144,97 +239,205 @@ Solid pairs, from v7 B's `verify/contrast.log`:
 
 | Pair | Use | Ratio | Needs |
 |---|---|---|---|
-| paper on ink | headings, statement, micro labels, Skip label | 17.38:1 | 4.5:1 |
+| paper on ink | headings, statement, micro labels, Skip label, motion control | 17.38:1 | 4.5:1 |
 | paper-2 on ink | chapter descriptions | 13.24:1 | 4.5:1 |
 | muted on ink | Also label, cue, footer note | 8.07:1 | 4.5:1 |
-| accent-hi on ink | hover and focus links, Skip hover | 7.72:1 | 4.5:1 |
+| accent-hi on ink | links on hover (chapter links also on focus), Skip hover | 7.72:1 | 4.5:1 |
 | on-accent on accent | CTA label | 6.35:1 | 4.5:1 |
 | on-accent on accent-hi | CTA hover | 7.72:1 | 4.5:1 |
+| paper at 0.4 opacity on ink | unlit statement words (large text, 30px and up) | 3.45:1 | 3:1 |
 | accent on ink / ink-2 | focus rings, progress hairline (non-text) | 6.35:1 / 5.86:1 | 3:1 |
 
-Text over imagery is measured against the brightest pixel behind it with the text hidden (ship-b `check.cjs`, five
-widths): lowest 8.07:1 for small text and 6.75:1 for large text. Scrim bands in `.set-light` sit only where text does.
+Text over imagery is measured against the brightest pixel behind it with the text hidden (the comp's `check.cjs`,
+five widths): every 150ms of the intro and at many phases of the ambient loop, lowest 7.97:1 (b3). Scrim bands in
+`.set-light` sit only where text does; during the intro, `.set-veil` darkens a pool behind the intro text (top left),
+a thin top edge and the foot from 760px (phones keep bands at the top and the foot), so the products stay lit and no
+product screen passes behind the intro line or the CTA.
 
 ### Named Rules
 **The One Accent Rule.** #ff5a1f marks the one action, focus, selection and the tour's progress. Nothing decorative
 gets it, and there is no second accent.
 
-**The Real Capture Rule.** Imagery is the projects' own public screens, graded together (warm whites, light falloff,
-fine grain). No stock, no mock data, and no screen that shows the owner's name behind the giant name.
+**The Real Capture Rule.** Imagery is the projects' own public screens, graded together (warm whites, light falloff).
+No stock, no mock data, and no screen that shows the owner's name behind the giant name. One owner-approved exception
+(2026-12-13): on the hub's own Portfolio plate the contributions grid is repainted from copies of its real cells to
+spell "HELLO" (a smiley on phones). It is art, not data; the heading and the count line stay as captured, and chapter
+01 shows the real calendar. Nothing the site serves names it as a hidden extra.
 
 ## Typography
 
-**Sans:** Geist (variable, 100-900), latin subset, self-hosted (`public/fonts/`, OFL).
-**Serif:** Instrument Serif Italic, latin subset, self-hosted (OFL). It appears in three places only: "Gangwar",
-"AI tools" and ".codes". A size-adjusted Georgia fallback keeps the name from moving when the font swaps.
+**Sans:** Archivo (variable, wght 400-500), latin subset, self-hosted (`public/fonts/`, OFL), in every role.
+**Display serif:** Gloock 400, upright, latin subset, self-hosted (OFL), at display sizes only: "Gangwar" and
+".codes", at 0.9em of the line. "AI tools" in the intro line and the 404's said path are Archivo 500, and "Abhinesh"
+is Archivo 400. Both fonts are preloaded with `font-display: swap`.
+
+Metric-matched local fallbacks keep the swap from moving text. "Gloock Fallback" is Georgia Bold (size-adjust 89.45%,
+ascent 109%, descent 25.15%). "Archivo Fallback" is four faces on Arial: 400 at 101.25% (ascent 86.72%, descent
+20.74%), 500 at 103.47% (84.86%, 20.3%), and per weight a face for the space alone (75.22%: 116.73% / 27.92%;
+73.79%: 118.99% / 28.46%), all line-gap 0. The stack is `"Archivo", "Archivo Fallback", Arial, system-ui, ...`, so a
+browser that skips the local faces while the web font loads still draws Arial, not a taller system face.
 
 ### Hierarchy
-- **Name** (Geist 400, `clamp(64px, 11.9vw, 230px)`, line-height 0.84, -0.05em): one line edge to edge from 760px;
-  two lines (22.6vw) on phones, the serif line set right.
-- **Chapter title** (Geist 500, `clamp(48px, 6.4vw, 104px)`); chapter 01's title is larger (`clamp(56px, 11vw, 190px)`)
-  and cut across the foot of its full-bleed band.
-- **Numerals** (Geist 400, `clamp(64px, 11.4vw, 180px)`, muted): a measured step below the titles.
-- **Statement** (Geist 400, `clamp(30px, 4.4vw, 64px)`, line-height 1.08, balanced).
-- **Intro** (Geist 400, `clamp(21px, 2vw, 28px)`), **body** (17px / 1.5), **CTA** (16px 500, host 13px 400),
-  **micro** (13px 500) for the bar, the foot, the "Also" row and the Skip control.
+- **Name** (Archivo 400, `clamp(64px, 11.9vw, 230px)`, line-height 0.84, -0.04em; "Gangwar" Gloock 0.9em): one line
+  edge to edge from 760px; two lines (22.6vw, or 22.6 `--u` on short phones: see Layout) on phones, the serif line
+  set right.
+- **Chapter title** (Archivo 500, `clamp(48px, 6.4vw, 104px)`, 15vw on phones); chapter 01's title is larger (Archivo
+  500, `clamp(56px, 11vw, 190px)`, 17vw on phones) and cut across the foot of its full-bleed band.
+- **Numerals** (Archivo 400, `clamp(36px, 4.4vw, 64px)`, line-height 0.9, -0.03em, 11vw on phones, muted): the same
+  step as the statement, a clear step below the titles (63px over a 92px title at 1440).
+- **Statement** (Archivo 400, `clamp(30px, 4.4vw, 64px)`, line-height 1.12, -0.028em, balanced).
+- **Intro** (Archivo 400, `clamp(21px, 2vw, 28px)`, line-height 1.3, -0.01em, max-width 13.75em; 19px under 360px),
+  **body** (17px / 1.5; chapter descriptions `text-wrap: pretty`), **CTA** (16px 500, -0.005em, 15px under 360px;
+  host 13px 400, tracking 0), **chapter link** "Open <host>" (14px 500), **micro** (13px 500) for the bar, the foot,
+  the "Also" row, the motion control and the Skip control.
+- **Close mark** (Archivo 400, `clamp(36px, 13.8vw, 268px)`, line-height 0.95; ".codes" Gloock 0.9em).
+- **404 path** (Archivo 400, `clamp(56px, 12vw, 200px)`, line-height 0.9, `overflow-wrap: anywhere`) and **404 title**
+  (Archivo 400, `clamp(26px, 3.4vw, 48px)`, line-height 1.1).
+- Tracking floor -0.04em (name, chapter titles and numbers, close mark, 404 path).
 
 ## Layout
 
-The hero fills the first view (`min-height: 100svh`) on a five-row grid: the bar (abhinesh.codes, the Dehradun clock),
-the intro and CTA hanging from the left margin over the dark side of the set, open space for the lit screen, the
-name, and the foot (degree line, the "Also" row: Revlens AI, Lumiback, ExecFlow, then Resume after a hairline, and the
-"Projects below" cue). The page margin is `clamp(20px, 4.4vw, 64px)`, the gutter `clamp(16px, 2vw, 28px)`.
+The hero fills the first view (`min-height: 100svh`) on a five-row grid: the bar (abhinesh.codes, then the "Pause
+motion" control and the Dehradun clock), the intro and CTA hanging from the left margin over the dark side of the set,
+open space for the lit screen, the name, and the foot (degree line, the "Also" row: Revlens AI, Lumiback, ExecFlow,
+then Resume after a hairline, and the "Projects below" cue). The page margin is `clamp(20px, 4.4vw, 64px)`, the gutter
+`clamp(16px, 2vw, 28px)`.
+
+The CTA never touches the Portfolio screen at rest (16px clear from 760px and 8px on phones; between 760 and 1199px
+the screen starts at 30% of the hero instead of 21% for this), and the name never comes within 8px of the screen's
+bezel. On short phones (under 760px wide and up to 700px tall) the screen is 150 `--u` wide with its top at 33% (at
+least 134px + 22.9vw down, since its top edge rises to the right toward the CTA's end), the
+intro block sits higher (margin 24px, gap 16px) and the name sits 16px above the foot, so the CTA clears the screen's
+top edge and the name its bottom edge while the smiley stays above the name.
+
+**Short views.** The Portfolio screen (its width, position and turn) is sized in `--u`, which is 1vw wherever the
+view is tall enough and shrinks on shorter views (a 16:9 laptop, a phone with its browser bars showing), so the
+screen always ends 15-20px above the name. One formula per layout, from the screen's top, its height and the name's
+block: from 1200px `(79svh - 14.28vw - 75px) / 22.17`; 760-1199px `(70svh - 14.28vw - 93.5px) / 20.57`; phones
+`(62svh - 61px - foot) / 100.29`; short phones `(100svh - 58px - foot - top) / 87.07`, where the foot is 58px, or
+92px below 380px wide (its link row wraps). From 760px the name keeps its size (it still runs edge to edge) and the
+screen keeps its right edge, so the same part of the plate meets the view's edge; on phones the name scales with the
+screen (22.6 `--u`). At the five reference sizes `--u` is 1vw, so those frames are unchanged. Checked in Chromium at
+16 more sizes from 320x568 to 1920x950 (the comp's `check.cjs` fit sizes); landscape phones under 760px wide are
+not covered.
+
+On phones the hero's CTA spans the column: label and host stacked at the left, the arrow at the right edge. On the 404 page "Not
+found" sits at the end of the bar.
 
 Chapters sit on a 12-column grid with `clamp(140px, 22vh, 260px)` between them. Chapter 01 (Portfolio) is a full-bleed
 band; 02 to 04 zigzag a boxed frame against their text. Under 760px everything is one column. No horizontal scroll at
-320px; targets are at least 24px (micro links 32px, the CTA 52px, the Skip control 44px).
+320px; targets are at least 24px (micro links and the motion control 32px, the CTA 56px, the Skip control 44px).
 
 ## Elevation & Depth
 
-Depth lives in the hero set only: a perspective screen (rotateX/rotateY) with a back plate, a radial mask that keeps
-the plate sharp where the key light falls, and a warm light pool. Chapter frames are flat with a 1px inner hairline
-and a fine grain. No drop shadows or glows on interface elements.
+Depth lives in the hero set only: four real screens in one 3D space (perspective 1500px, 1100px on phones). The
+Portfolio screen tilts (rotateX/rotateY) on a back plate set 26px deeper, with an inset edge lit from above (bezel
+edge), its glass falls off toward the far edge, a key light sits on the panel's heading, and its own green light
+(bloom) lies faintly on the room once the intro's scrim hands over to the rest scrim. A far, out-of-focus screen (a pre-blurred real capture, dim) sits 2400px
+behind it, so the ambient loop shows real parallax. The Portfolio glass carries a reflection streak, 20% of the glass
+wide, lying at -30deg and centred 58% across; it carries the orbit's exact inverse (20s, 24 points), so it holds still
+in the room while the screen slides under it, and it never turns by itself. Focus is faked by cross-fading each
+passing screen to its pre-blurred plate; nothing animates a blur. Chapter frames are flat with a 1px inner hairline.
+No drop shadows or glows on interface elements.
 
 ## Shapes
 
-Controls have a 2px radius (the CTA, the Skip control); the hero screen 22px, its glass 11px. Icons are Lucide's
-arrow-up-right and arrow-down, drawn inline and `aria-hidden` (ISC; notice in `public/assets/ICONS-LICENSE.txt`).
+Controls have a 2px radius (the CTA, the motion control, the Skip control). In the hero set the Portfolio screen is
+22px with an 11px glass; the passing screens' bezels are 18px with 9px glass. On phones: the Portfolio screen 16px
+(glass 8px), the other bezels 12px (glass 7px). Icons are Lucide's arrow-up-right and arrow-down, drawn inline and
+`aria-hidden` (ISC; notice in `public/assets/ICONS-LICENSE.txt`); the motion control's pause and play marks are plain
+paths.
+
+## Imagery
+
+The hero's Portfolio plate is a 28:9 strip of the portfolio's GitHub contributions panel (its heading, the count line
+and the grid), cropped just under the grid, with the grid repainted from real cells: "HELLO" from 760px, a smiley in
+the grid's left third on phones, which see only the plate's left half (`<picture>` art direction: `reel-portfolio-m`
+under 760px, `reel-portfolio` from 760px, AVIF and WebP). The painted figures are tested like text: no cut and nothing
+under the name, at every width through the intro and the loop. The other screens (Revlens AI, Lumiback, ExecFlow) are
+real captures at 960px (16:9) with pre-blurred soft plates and light spill plates. No plate edge cuts a line of text:
+the Revlens AI plate is cropped to end in the review card's padding, above its result row. The Lumiback ticker's ends,
+cut by the frame, are accepted.
 
 ## Motion
 
-Owner's brief: entrances ease out, exits ease in, interface springs with a slight overshoot, nothing linear.
+Owner's brief: entrances ease out, exits ease in, nothing overshoots. Linear timing exists only between the sampled
+points of the ambient loop's closed paths, which have no start or end to ease, and in one opacity fade: on phones the
+Revlens AI screen leaves the wide shot at an even pace (with ease-in it held full, then left the frame as an empty
+panel). Stepped timing, `steps(45, end)`, is used once: the grid fill, one grid column per step.
 
 | Token | Value | Used for |
 |---|---|---|
-| `--ease-out` | cubic-bezier(0.16, 1, 0.3, 1) | entrances: power-on, settle, the name rising, chapter reveals, the Skip control arriving and moving |
-| `--ease-in` | cubic-bezier(0.7, 0, 0.84, 0) | exits: arrows easing back, the Skip control leaving |
-| `--spring` | cubic-bezier(0.34, 1.56, 0.64, 1) | interface: arrows nudging out on hover and focus |
+| `--ease-out` | cubic-bezier(0.16, 1, 0.3, 1) | entrances: power-on, screens switching on, sweeps, chapter reveals, the bar, intro line and CTA arriving, the Skip control arriving |
+| `--ease-in` | cubic-bezier(0.7, 0, 0.84, 0) | exits: arrows easing back, passing screens leaving, the intro scrim handing over, the Skip control leaving |
+| `--ease-out-expo` | cubic-bezier(0.19, 1, 0.22, 1) | interface: arrows nudging up-right on hover and focus |
+| `--ease-cam` | cubic-bezier(0.32, 0.12, 0.3, 1) | the camera's one move: already moving at the first frame, no fast middle, a soft landing |
+| `--ease-land` | cubic-bezier(0.22, 1, 0.36, 1) | the name's two words landing |
+| `--ease-sweep` | cubic-bezier(0.45, 0, 0.2, 1) | the light crossing the CTA (intro and hover): slow in, even across the label, soft out |
 
-- **Entrance (CSS, once):** ink fades away (1300ms), a sheen crosses the glass (1700ms), the screen settles (1800ms),
-  the name rises (1000ms, 180/300ms delays). Links are never hidden or delayed. `chapters.js` sets
-  `html[data-entrance="done"]` when every entrance animation has finished.
+- **The intro (CSS; `intro.js` in `<head>` sets `html[data-intro]` before the first paint).** Its purpose, in about
+  four seconds: three real products, lit in the order of their links; the one screen to open; its grid saying hello;
+  the name; the one action. Times from the first frame:
+
+  | ms | What | Animation |
+  |---|---|---|
+  | 0-800 | the power-on layer fades off the set | `power-on`, `--ease-out` |
+  | 0-3400 | the camera (`.rig`) moves from the wide shot to rest (`cam`; `cam-m` on phones, `cam-ms` on short phones) | `--ease-cam` |
+  | 150-850, 250-950, 300-900 | the bar and foot fade in; the intro line, then the CTA, lift in (14px); never held, clickable throughout | `fade-in`, `lift-in`, `--ease-out` |
+  | 300, 520, 740 | Revlens AI, Lumiback, ExecFlow switch on from dark (420ms), each with a sweep across its glass (1100ms) and a 2px tick under its link in the foot (900ms) | `screen-on`, `sheen`, `tick` |
+  | 300-3300 | the Portfolio screen's sweep, twice: as the set lights up and as the camera arrives | `sheen-twice` |
+  | 1250 (650 on phones), 1400, 1900 | Revlens AI, ExecFlow, Lumiback defocus (cross-fade to their pre-blurred plates) as they pass and fade out | `defocus`, `focus-off`, `pass`, `pass-early` |
+  | 1500-2700 (1150-2700 on phones) | the Portfolio grid fills in, one column per step, and spells HELLO (the smiley on phones) | `fill`, `steps(45, end)` |
+  | 1750-2950 | the intro scrim hands over to the rest scrim, which carries the bloom | `veil`, `fade-in`, `--ease-in` |
+  | 2000-3200 | the far screen fades in to its rest opacity | `far-in` |
+  | 2600-3400, 2750-3550 | "Abhinesh", then "Gangwar", land on their lines | `land`, `land-2`, `--ease-land` |
+  | 3150-3950 | a light crosses the CTA; its end sets `done` at 3950ms (if an engine drops it, the name's landing ends the intro 900ms later) | `cta-sheen`, `--ease-sweep` |
+
+  The text the intro moves (bar, foot, intro line, CTA, both words) fills `backwards`, so each lets go of its animation
+  on its rest value as its own move ends; nothing re-rasterises at `done`. The rest frame is complete without any of
+  it: the grid's cover rests off the glass, the CTA's light off the button, the ticks at opacity 0. The set (sweeps,
+  grid fill, ticks, the CTA's light and the name included) waits for its four glass pictures to decode, at most 1.2s
+  from the first frame; past that the intro ends at the rest frame and the pictures arrive in place. The bar, the intro
+  line and the CTA are never held. Any input (wheel, touch, a press, a key, a scroll) or Skip ends it at once on its
+  rest frame (`skipped`); a hidden tab freezes it, pseudo-elements included. States: `running`, `done`, `skipped`,
+  `off`.
+- **The ambient loop (CSS):** three closed paths with unrelated periods, from the first frame for as long as the hero
+  is on screen: `orbit` (20s, the camera circles 22px in the picture plane, breathes 30px of dolly, tilts 0.8deg),
+  `glow` (20s, the reflection's inverse orbit) and `pan` (29s, the capture pushes in 3% and drifts up). Each starts at
+  identity, so frame 0 is the static rest frame. Transforms only; no script frames. `intro.js` writes
+  `html[data-ambient]`: `on`, `idle` (tab hidden, or the hero off screen) or `paused`; CSS pauses all three unless it
+  is `on`.
+- **The "Pause motion" control (`intro.js`):** a real button, first in the top bar's end group and first in the tab
+  order once the tour's Skip control is gone (Skip comes first while it exists), named for its action ("Pause motion" / "Play motion", no `aria-pressed`). The choice persists in
+  `localStorage` `hub-motion`; a stored pause also skips the intro and the tour on later visits, and with motion paused
+  every statement word is lit. Hidden with reduced motion and absent without JS.
 - **Scroll (`chapters.js`):** each chapter reveals once (clip-path inset and an image scale, ease-out); the statement
-  lights word by word between 92% and 58% of the view; light parallax on the hero set and the chapter images. Work
-  happens only on scroll and resize; at rest there are no frames and no running animations.
+  lights word by word between 92% and 58% of the view (an unlit word keeps opacity 0.4 and at most 1px of blur);
+  light parallax on the hero set and the chapter images. Script work happens only on scroll and resize; at rest the
+  page asks for no frames, and only the three loops run. `chapters.js` sets `html[data-entrance="done"]` when every
+  finite entrance animation has finished.
 - **The opening tour (`tour.js`):** see below.
-- **Reduced motion:** no entrance, no reveals, no parallax, the statement is not split, anchors jump, and the tour
-  never runs (it stops in place if reduced motion turns on mid-tour).
+- **Reduced motion:** no intro, no loop, no motion control, no reveals, no parallax, the statement is not split,
+  anchors jump, and the tour never runs (it stops in place if reduced motion turns on mid-tour; the loop and the
+  control go too).
 
 ### The opening tour
-- Runs once per browser session (`sessionStorage`; once per page load if storage throws), only when the visit starts
-  at scrollY 0 with no #hash and no history restore, about a second after the entrance settles. Never with reduced
-  motion, never without JS.
+- Runs once per browser tab session, with the intro (`sessionStorage` `hub-tour`, shared with `intro.js`; once per
+  page load if storage throws), only when the visit starts at scrollY 0 with no #hash and no history restore, about a
+  second after the intro ends. Never with reduced motion, never after a stored pause, never without JS.
 - `requestAnimationFrame` + `window.scrollTo`, sine in-out per glide, so the scroll reveals and parallax run as they do
   for a visitor's own scroll: one glide to the statement while its words light (hold 0.8s), a glide to each chapter
   (hold 1.2s), then one glide home. About 17s in all. Stops are measured from live positions, so late images, a resize
   or a rotation move the targets.
-- The **Skip control** ("Skip tour"; below 1100px "Skip", with "tour" visually hidden but in the name) exists only while
-  the tour runs: first in the tab order, 44px tall, ink fill with a paper label, a hairline border and the accent
-  progress hairline. It sits at the right edge in the nearest free slot: `tour.js` places it, and nudges each hold,
-  so it never covers the name, the CTA, a link or a line of text, on any view size.
-- Skip (click, Enter, Space) and Esc glide home quickly (cubic in-out, 0.55-1s) and end `skipped`. Any other input
-  (wheel, touch, a press, a key, Shift+Tab or a Tab that does not land on Skip, a link getting focus, leaving the page)
-  ends it `cancelled`, where the visitor is. Hidden tabs pause it. WCAG 2.2.2 is met by Skip and Esc.
+- The **Skip control** ("Skip tour"; below 1100px "Skip", with "tour" visually hidden but in the name) appears with the
+  intro (from 900ms, under the top bar, out of the shot) and stays while the tour runs: first in the tab order, 44px
+  tall, ink fill with a paper label, a hairline border and the accent progress hairline. It sits at the right edge in
+  the nearest free slot: `tour.js` places it, and nudges each hold, so it never covers the name, the CTA, the motion
+  control, a link or a line of text, on any view size. It changes slot by hopping (fade out, move unseen, fade in).
+- Skip (click, Enter, Space) and Esc during the intro end the intro at its rest frame and skip the tour; during the
+  tour they glide home quickly (cubic in-out, 0.55-1s) and end `skipped`. Any other input (wheel, touch, a press, a
+  key, Shift+Tab or a Tab that does not land on Skip, a link getting focus, leaving the page) ends it `cancelled`,
+  where the visitor is. Hidden tabs pause it. WCAG 2.2.2 is met by Skip and Esc.
 - Focus is never taken on start and never left on the removed control: after `done`/`skipped` it rests on the hero,
   after `cancelled`/`off` on the section in view (`tabindex=-1`, `preventScroll`), so the next Tab continues there.
 - State for tests: `html[data-tour]` (`pending`, `running`, `skipping`, `done`, `skipped`, `cancelled`, `off`) and
@@ -242,11 +445,17 @@ Owner's brief: entrances ease out, exits ease in, interface springs with a sligh
 
 ## Components
 
-- **CTA ("Open the portfolio"):** accent fill, ink text, 2px radius, 52px tall; the label, then the host after a
-  hairline, then an arrow that springs up-right on hover and focus. Focus ring 2px paper, 4px offset. On phones the
-  host wraps under the label. The 404 page uses the same button for "Try the same path on portfolio.abhinesh.codes".
-- **Micro links (the "Also" row, Resume, the close):** 13px, underlined at 40% paper, 32px tall; hover and focus turn
-  accent-hi.
+- **CTA ("Open the portfolio"):** accent fill, ink text, 2px radius, 56px tall, an inset edge (a 24% white line on
+  top, an 18% ink line at the foot: an edge, not a glow); the label, then the host after a hairline, then an arrow that
+  nudges up-right on hover and focus. Hover: accent-hi fill and the CTA light crosses once (650ms, `--ease-sweep`);
+  leaving resets it at once. Press: scale 0.98. Focus ring 2px paper, 4px offset. On phones the hero's CTA spans the
+  column, label and host stacked at the left and the arrow at the right edge. The 404 page uses the same button for
+  "Try the same path on portfolio.abhinesh.codes", with the host and the arrow kept together on one line.
+- **Motion control ("Pause motion"):** 32px tall, 13px 500 paper label after a pause (or play) mark, a hairline
+  outline at 20% paper, 2px radius, transparent ground; hover turns it accent-hi. A 32px icon on phones, its name
+  visually hidden. Negative margins keep the bar's row at its text height, so adding it moves nothing.
+- **Micro links (the "Also" row, Resume, the close):** 13px, underlined at 40% paper, 32px tall; hover turns them
+  accent-hi (keyboard focus shows the focus ring). In the intro, each project link shows a 2px accent-hi tick under its label while its screen is lit.
 - **Chapters:** a whole-chapter link (the title link's `::after` covers the chapter), numeral, frame, title, one
   sentence and "Open <host>". Hover and focus brighten the image and nudge the arrow.
 - **Focus:** `:focus-visible` is a 2px accent outline, 3px offset; the chapter link draws it around the whole chapter.
@@ -258,14 +467,18 @@ Owner's brief: entrances ease out, exits ease in, interface springs with a sligh
 ### Do:
 - **Do** keep the portfolio first and the orange CTA the loudest element in the first view.
 - **Do** keep every link working and the page complete without JavaScript and with reduced motion.
-- **Do** keep the tour stoppable at any moment (Skip, Esc, any input) and out of the visitor's way.
+- **Do** keep the intro and the tour stoppable at any moment (Skip, Esc, any input) and out of the visitor's way.
+- **Do** keep a visible "Pause motion" control for as long as anything loops, and honour a stored pause.
 - **Do** write animation state through CSS custom properties (`style.setProperty`) and data attributes; the CSP
   refuses inline styles.
 - **Do** use real, graded captures of the projects' own screens, with AVIF and WebP and explicit dimensions.
 
 ### Don't:
 - **Don't** add copy that counts sites or frames the page as a domain (PRODUCT.md, owner, 2026-12-11).
-- **Don't** add a second accent, glows, or a loop that runs at rest.
-- **Don't** use linear easing, or let motion hide or delay a link.
+- **Don't** add a second accent, or glows on interface elements.
+- **Don't** add a loop beyond the hero's three, or run them with reduced motion, off screen, in a hidden tab or once
+  paused.
+- **Don't** use overshooting (bounce or spring) curves, linear timing outside the loop's sampled paths (and the one
+  phone fade above), stepped timing outside the grid fill, or let motion hide or delay a link.
 - **Don't** let the tour take focus, announce itself, or run again in the same session.
 - **Don't** show the owner's name inside the hero plate (it doubles behind the giant name).

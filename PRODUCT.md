@@ -71,6 +71,40 @@ It is the root of one person's own domain: every site it lists is something Abhi
   visible Skip button (and Esc) stops it and returns to the top; any scroll, touch, key or click by the visitor hands
   control back where they are; links stay clickable throughout; pauses while the tab is hidden. Deploy needs a
   separate yes.
+- 2026-12-11: Chapters + tour deployed (07db067) on the owner's "deploy it". Then the owner: "can the title screen or
+  background image be animated or styled better way? make it like an intro or launch reel styled". Three rendered
+  intro directions in .claude/design/v8/ for the owner to pick; the live site stays as is until a pick is built,
+  checked and approved for deploy.
+- 2026-12-12: Owner on v8: "i liked B but it goes static after first 500ms which was the initial improvementi
+  requeted". B (one camera move) is the pick, but the hero must stay alive: the camera move reads as one quick
+  lunge and then a still frame. Revision in .claude/design/v8/b2-living/: a longer, evenly paced camera move and a
+  slow ambient loop on the hero background (screens drift, light moves) that keeps running after the intro, with a
+  visible pause control (WCAG 2.2.2), no loop under reduced motion, paused when the hero is off screen or the tab is
+  hidden. Deploy still needs a separate yes.
+- 2026-12-12: Owner on b2-living, with a screenshot of the Portfolio screen's whoami terminal capture (huge,
+  tilted, text cut mid-word at "Grap"): "fix those issues, change the image it looks bad". "Those issues" are the
+  design detector findings reported for b2 (overused fonts Geist and Instrument Serif, the grain raster at 0.05
+  opacity, 1.2 line height on the intro line, the glow loop flagged as a marquee; plus the bounce easing advisory).
+  The Portfolio screen gets a different real capture; the fixes land in b2-living (comp only, deploy needs a yes).
+- 2026-12-13: Owner on the new Portfolio plate (the GitHub contributions panel), with a screenshot of it: "make a
+  smily or "HELLO" from contributions on this image only not the actual portfolio one". The hub's plate image gets
+  its grid cells repainted to spell HELLO (deliberate art, not data); the portfolio site itself is
+  untouched. The heading, the count line and the date range stay as captured. Review found HELLO cut mid-word on
+  phones (they see only the left ~50% of the plate), so phones get the owner's other option, a smiley, in the
+  left third of the grid; HELLO stays from 760 px up.
+- 2026-12-13: Shown b2-living round 3 (HELLO / smiley plate, Archivo + Gloock, all checks passing) with three open
+  choices (chapter 1 repeats the calendar; Firefox moves "Gangwar" ~27 px when Gloock swaps in; the bounded WebKit
+  intro-cut exception in check.cjs). Owner: "do what you think would be better". Decided: (1) chapter 1 keeps the real
+  calendar: the hero's grid is now art (HELLO), so chapter 1 is where the real year shows; (2) Gloock stays
+  `font-display: swap`: the swap only shows when the intro does not run (reduced motion, stored pause) on a cold,
+  slow first visit, while `optional` would drop the display face on many first visits; (3) the WebKit exception stays,
+  bounded (WebKit only, phones, first 1.2 s, at most 26 cuts). Next: build b2-living into public/ with tests first and
+  the DESIGN.md typography changes; the deploy still needs a separate yes.
+- 2026-12-15: Owner asked for a more professional, designer-grade intro whose animation has a clear purpose. Chosen
+  direction, "Elevate B2": keep B2's idea (lit screen, camera move, HELLO / smiley) and art-direct the intro as one
+  story: the products switch on in link order, HELLO fills in, the name signs it, the light ends on the CTA (B3).
+- 2026-12-15: Shown B3 beside B2. Owner: "B3 is good". Decided: ship B3, with tests first; fix the cut text inside
+  the RevLens plate and the name touching the screen on short views; keep the 1199x700 name size.
 
 ## Evidence on Hand
 

@@ -33,7 +33,11 @@
   const done = () => { root.dataset.entrance = "done"; };
   // Asked two frames in, when the CSS animations certainly exist, so nothing forces style before the first paint.
   requestAnimationFrame(() => requestAnimationFrame(() => {
-    const running = document.getAnimations ? document.getAnimations() : [];
+    // The ambient loop (chapters.css) never finishes: only animations with an end count toward the entrance.
+    const running = (document.getAnimations ? document.getAnimations() : []).filter((a) => {
+      const t = a.effect && a.effect.getComputedTiming ? a.effect.getComputedTiming() : null;
+      return !t || t.iterations !== Infinity;
+    });
     Promise.all(running.map((a) => a.finished)).then(done, done);
   }));
 
