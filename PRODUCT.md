@@ -117,6 +117,10 @@ It is the root of one person's own domain: every site it lists is something Abhi
   setting is not followed. The choice is stored per site, with no cookie. Before shipping: soften the far screen,
   remove the hard intro strip edges, even out the two faint control outlines, and stop the chapter images reading grey
   in light. Pages with their own styles (resume, pick) stay dark and have no toggle.
+- 2026-12-18: Owner: "update the hello plate to 1,628 contributions and make it fetch latest count". The count line
+  leaves the plate images and becomes live text on the plate's screen, read from portfolio.abhinesh.codes/calendar.json
+  (the Portfolio's own daily-rebuilt figure; 1,742 on 2026-12-18, so 1,628 was already out of date). The HTML carries
+  the latest known count as its fallback; the CSP allows connect-src to that one origin.
 
 ## Evidence on Hand
 

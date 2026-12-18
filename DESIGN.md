@@ -319,8 +319,9 @@ gets it, and there is no second accent.
 **The Real Capture Rule.** Imagery is the projects' own public screens, graded together (warm whites, light falloff).
 No stock, no mock data, and no screen that shows the owner's name behind the giant name. One owner-approved exception
 (2026-12-13): on the hub's own Portfolio plate the contributions grid is repainted from copies of its real cells to
-spell "HELLO" (a smiley on phones). It is art, not data; the heading and the count line stay as captured, and chapter
-01 shows the real calendar. Nothing the site serves names it as a hidden extra.
+spell "HELLO" (a smiley on phones). It is art, not data; the heading stays as captured, the count line is live text
+with the real total (Imagery), and chapter 01 shows the real calendar. Nothing the site serves names it as a hidden
+extra.
 
 ## Typography
 
@@ -408,14 +409,34 @@ are plain paths.
 
 ## Imagery
 
-The hero's Portfolio plate is a 28:9 strip of the portfolio's GitHub contributions panel (its heading, the count line
-and the grid), cropped just under the grid, with the grid repainted from real cells: "HELLO" from 760px, a smiley in
-the grid's left third on phones, which see only the plate's left half (`<picture>` art direction: `reel-portfolio-m`
-under 760px, `reel-portfolio` from 760px, AVIF and WebP). The painted figures are tested like text: no cut and nothing
-under the name, at every width through the intro and the loop. The other screens (Revlens AI, Lumiback, ExecFlow) are
-real captures at 960px (16:9) with pre-blurred soft plates and light spill plates. No plate edge cuts a line of text:
-the Revlens AI plate is cropped to end in the review card's padding, above its result row. The Lumiback ticker's ends,
-cut by the frame, are accepted.
+The hero's Portfolio plate is a 28:9 strip of the portfolio's GitHub contributions panel (its heading and the grid),
+cropped just under the grid, with the grid repainted from real cells: "HELLO" from 760px, a smiley in the grid's left
+third on phones, which see only the plate's left half (`<picture>` art direction: `reel-portfolio-m` under 760px,
+`reel-portfolio` from 760px, AVIF and WebP). The painted figures are tested like text: no cut and nothing under the
+name, at every width through the intro and the loop.
+
+The plate's count line ("1,742 contributions in the past year.") is not in the image: it is text on the screen
+(`.plate-count`), inside the plate's box (`.plate`) with the picture, so it takes the screen's 3D turn and the intro's
+camera move with the art. The line's layer is the plate's own size (`inset: 0`) and the loop's `pan` runs on it and on
+the img with the same keyframes, so they move as one surface; the plate's box itself never animates (image and text in
+one moving layer drew the plate softer on dense phone screens). It is set where the captured line was, its ink box
+within 1.5px of the capture's: Archivo 400 at 2.17cqw of the plate's width (the plate is its size container), opened
+up by 0.028em to the capture's line length, in the capture's #f4f4f5 at 85% (`--plate-text`, the same in both themes,
+as the plate is dark in both), tabular figures. Archivo has no lighter weight, and at full colour it drew 1.2-1.3x the
+capture's ink; at 85% it draws 0.90-1.0x from 320 to 1920px at the screens' own densities.
+
+The page carries the latest known total as its fallback; `count.js` (deferred) reads
+`https://portfolio.abhinesh.codes/calendar.json`, the Portfolio's own daily rebuild, once per load (credentials
+omitted, a 3s timeout) and writes the total with `textContent`, en-US with a thousands separator, only if it is a
+whole number from 0 to 1,000,000 (not -0). Any failure keeps the fallback; nothing animates. The CSP's `connect-src`
+allows that one origin. The figure is inline at the label's edge, as in the capture: with tabular figures a total
+with as many digits takes the same width and the words after it stay put, and a total that gains or loses a digit
+moves them once, when it arrives. Keep the fallback current. Like the plate, the line is decorative (inside the
+`aria-hidden` set); the real record is chapter 01 and the portfolio. Without container units the line is left out.
+
+The other screens (Revlens AI, Lumiback, ExecFlow) are real captures at 960px (16:9) with pre-blurred soft plates and
+light spill plates. No plate edge cuts a line of text: the Revlens AI plate is cropped to end in the review card's
+padding, above its result row. The Lumiback ticker's ends, cut by the frame, are accepted.
 
 ## Motion
 
@@ -463,10 +484,10 @@ the grid fill, one grid column per step.
   `off`.
 - **The ambient loop (CSS):** three closed paths with unrelated periods, from the first frame for as long as the hero
   is on screen: `orbit` (20s, the camera circles 22px in the picture plane, breathes 30px of dolly, tilts 0.8deg),
-  `glow` (20s, the reflection's inverse orbit) and `pan` (29s, the capture pushes in 3% and drifts up). Each starts at
-  identity, so frame 0 is the static rest frame. Transforms only; no script frames. `intro.js` writes
-  `html[data-ambient]`: `on`, `idle` (tab hidden, or the hero off screen) or `paused`; CSS pauses all three unless it
-  is `on`.
+  `glow` (20s, the reflection's inverse orbit) and `pan` (29s, the Portfolio capture and its count line's layer push
+  in 3% and drift up, with the same keyframes). Each starts at identity, so frame 0 is the static rest frame.
+  Transforms only; no script frames. `intro.js` writes `html[data-ambient]`: `on`, `idle` (tab hidden, or the hero
+  off screen) or `paused`; CSS pauses all three unless it is `on`.
 - **The "Pause motion" control (`intro.js`):** a real button, first in the top bar's end group and first in the tab
   order once the tour's Skip control is gone (Skip comes first while it exists), named for its action ("Pause motion" / "Play motion", no `aria-pressed`). The choice persists in
   `localStorage` `hub-motion`; a stored pause also skips the intro and the tour on later visits, and with motion paused

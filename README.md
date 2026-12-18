@@ -29,9 +29,10 @@ Plain HTML, CSS and a little JavaScript, with no build step, served as
 - `public/assets/chapters.css` styles both pages and holds the intro and the ambient loop (CSS animations);
   `intro.js` (in `<head>`) decides whether the intro plays, ends it, and builds the "Pause motion" control;
   `chapters.js` runs the scroll reveals, the statement's word lighting and the clock; `tour.js` is the opening tour;
-  `404.js` shows the requested path on the not-found page. `theme.js` (in `<head>`, before the stylesheets) sets the
-  dark or light theme and runs the theme control's circular wipe; `theme-light.css` holds the light theme. Dark is
-  the default; the choice is kept in `localStorage` (`theme`).
+  `404.js` shows the requested path on the not-found page. `count.js` updates the contribution count on the hero's
+  Portfolio screen from the Portfolio's `calendar.json` (the page's own figure stays if that fails). `theme.js` (in
+  `<head>`, before the stylesheets) sets the dark or light theme and runs the theme control's circular wipe;
+  `theme-light.css` holds the light theme. Dark is the default; the choice is kept in `localStorage` (`theme`).
 - `wrangler.jsonc`: no Worker script, so requests are free static asset requests. Until the domain switch-over it
   deploys to workers.dev only; the apex Custom Domain route is noted in a comment there.
 - Fonts: Archivo and Gloock (latin subsets), self-hosted under the SIL Open Font License; the licences sit beside

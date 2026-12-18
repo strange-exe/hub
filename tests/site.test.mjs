@@ -30,6 +30,7 @@ const tour = maybe("public/assets/tour.js");
 const intro = maybe("public/assets/intro.js");
 const themeJs = maybe("public/assets/theme.js");
 const light = maybe("public/assets/theme-light.css");
+const countJs = maybe("public/assets/count.js");
 const headers = read("public/_headers");
 const redirects = read("public/_redirects");
 
@@ -145,7 +146,8 @@ test("strict CSP and security headers on every path", () => {
   // https://developers.cloudflare.com/web-analytics/faq/
   assert.match(csp, /script-src 'self' https:\/\/static\.cloudflareinsights\.com\/beacon\.min\.js https:\/\/static\.cloudflareinsights\.com\/beacon\.min\.js\/;/);
   assert.doesNotMatch(csp, /static\.cloudflareinsights\.com(?!\/beacon\.min\.js)/);
-  assert.match(csp, /connect-src 'self';/);
+  // connect-src: the site itself, and the Portfolio's origin for count.js (the HELLO plate's count line)
+  assert.match(csp, /connect-src 'self' https:\/\/portfolio\.abhinesh\.codes;/);
   // One hash and no nonce: no page has an inline <style> or style attribute and no script inserts one (the scripts set
   // CSSOM properties only, which style-src does not govern). The one hash is icon.svg's own <style> block (its light
   // and dark variants), which applies when the icon is opened directly; it has to match the file it names (ship
@@ -158,6 +160,32 @@ test("strict CSP and security headers on every path", () => {
   assert.equal([...csp.matchAll(/'(sha256|sha384|sha512|nonce)-/g)].length, 1, "exactly one hash, no nonce");
   assert.match(rule, /X-Content-Type-Options: nosniff/);
   assert.match(rule, /Referrer-Policy: strict-origin-when-cross-origin/);
+});
+
+// The live count line (owner, 2026-12-18: "make it fetch latest count") reads the Portfolio's calendar.json. The CSP
+// grows by that one origin in connect-src and by nothing else.
+test("CSP: connect-src adds the Portfolio's origin and nothing else", () => {
+  const rule = headers.split(/\n(?=\S)/).find((b) => b.startsWith("/*\n"));
+  const csp = rule.match(/Content-Security-Policy: (.+)/)[1].trim();
+  const dirs = csp.split(/;\s*/).map((d) => d.trim().split(/\s+/));
+  assert.deepEqual(dirs.map((d) => d[0]), ["default-src", "script-src", "style-src", "img-src", "font-src", "connect-src",
+    "manifest-src", "base-uri", "form-action", "frame-ancestors", "object-src"]);
+  const get = (name) => dirs.find((d) => d[0] === name).slice(1);
+  assert.deepEqual(get("connect-src"), ["'self'", PORTFOLIO], "an origin, no path and no wildcard");
+  for (const [name, want] of [["default-src", ["'none'"]], ["img-src", ["'self'", "data:"]], ["font-src", ["'self'"]],
+    ["manifest-src", ["'self'"]], ["base-uri", ["'none'"]], ["form-action", ["'none'"]], ["frame-ancestors", ["'none'"]],
+    ["object-src", ["'none'"]]]) {
+    assert.deepEqual(get(name), want, name);
+  }
+  // every remote source in the policy: the analytics beacon's two paths (script-src) and the Portfolio (connect-src)
+  const remote = dirs.flatMap((d) => d.slice(1).map((s) => `${d[0]} ${s}`)).filter((s) => /\shttps?:/.test(s));
+  assert.deepEqual(remote, ["script-src https://static.cloudflareinsights.com/beacon.min.js",
+    "script-src https://static.cloudflareinsights.com/beacon.min.js/", `connect-src ${PORTFOLIO}`]);
+  assert.doesNotMatch(csp, /\*/);
+  // and the script asks for that origin only
+  assert.ok(countJs, "public/assets/count.js ships");
+  const urls = [...countJs.matchAll(/https?:\/\/[^\s"'`]+/g)].map((m) => m[0]);
+  assert.deepEqual(urls, [`${PORTFOLIO}/calendar.json`]);
 });
 
 test("no inline script, inline style, style attribute or handler attribute in the pages (CSP would block them)", () => {
@@ -256,6 +284,22 @@ test("DESIGN.md describes the light theme, its control and the wipe", () => {
     /startViewTransition/, /#e6e3dd/, /#9c2f06/, /localStorage` `theme`/, /Daylight studio/]) {
     assert.match(design, now, `DESIGN.md does not describe the light theme: ${now}`);
   }
+});
+
+// The live count line (owner, 2026-12-18): DESIGN.md says where the figure comes from, that the plate no longer
+// carries it, and what happens on a failure; README lists the script.
+test("DESIGN.md and README describe the live count line", () => {
+  const design = read("DESIGN.md");
+  for (const now of [/count\.js/, /calendar\.json/, /portfolio\.abhinesh\.codes\/calendar\.json/, /fallback/i, /connect-src/,
+    /\.plate-count/, /tabular/]) {
+    assert.match(design, now, `DESIGN.md does not describe the count line: ${now}`);
+  }
+  assert.doesNotMatch(design, /the heading and the count line stay as captured/);
+  assert.doesNotMatch(design, /its heading, the count line\s+and the grid\)/);
+  // the figure is inline at the label's edge; the pan moves the capture and the line's layer, not one box
+  assert.doesNotMatch(design, /slot as wide as the fallback|grows\s+to the left|in the same box as the picture/);
+  assert.match(design, /tabular figures/);
+  assert.match(read("README.md"), /count\.js/);
 });
 
 // The b3 intro (owner, 2026-12-15): the products switch on in the order of their links, the Portfolio grid fills in
@@ -410,12 +454,13 @@ test("no orphans: every file in img/, fonts/ and assets/ is referenced, and the 
   assert.doesNotMatch(code, /Geist|Instrument Serif|grain\.png|set-grain|hero-terminal/);
 });
 
-test("the page's scripts: theme.js and intro.js blocking in <head> before the stylesheets, then chapters.js and tour.js deferred", () => {
+test("the page's scripts: theme.js and intro.js blocking in <head> before the stylesheets, then chapters.js, tour.js and count.js deferred", () => {
   // theme.js sets html[data-theme] and intro.js sets html[data-intro] and html[data-ambient] before the first paint, so
-  // they are the two scripts that do not defer; both are small and do no layout work.
+  // they are the two scripts that do not defer; both are small and do no layout work. count.js comes last: its request
+  // starts after parsing and nothing waits on it (Principle 4).
   const scripts = [...html.matchAll(/<script ([^>]*)><\/script>/g)].map((m) => m[1]);
   assert.deepEqual(scripts, [`src="${asset("assets/theme.js")}"`, `src="${asset("assets/intro.js")}"`,
-    `src="${asset("assets/chapters.js")}" defer`, `src="${asset("assets/tour.js")}" defer`]);
+    `src="${asset("assets/chapters.js")}" defer`, `src="${asset("assets/tour.js")}" defer`, `src="${asset("assets/count.js")}" defer`]);
   const head = html.slice(0, html.indexOf("</head>"));
   const at = (s) => head.indexOf(s);
   const themeTag = `<script src="${asset("assets/theme.js")}">`;
@@ -528,7 +573,8 @@ test("motion: CSS animations only with motion allowed; the only loops are the th
   // only linear timing), each under html[data-ambient], and all three paused unless it is "on" (idle, paused).
   const loops = [...css.matchAll(/^\s*(.+?) \{ animation: ([a-z-]+) (\d+)ms linear infinite; \}$/gm)].map((m) => [m[1], m[2]]);
   assert.deepEqual(loops.map((l) => l[1]).sort(), ["glow", "orbit", "pan"]);
-  for (const [sel] of loops) {
+  // a rule may list several selectors (the pan moves the Portfolio capture and its count line): each one is checked
+  for (const sel of loops.flatMap((l) => l[0].split(", "))) {
     assert.match(sel, /^html\[data-ambient\] /, sel);
     assert.ok(css.includes(`html[data-ambient]:not([data-ambient="on"]) ${sel.replace("html[data-ambient] ", "")}`), `${sel} pauses unless on`);
   }
@@ -1065,8 +1111,216 @@ test("the Portfolio plate: <picture> art direction, the smiley plate under 760px
   assert.match(css, /@media \(max-width: 759px\)/);
 });
 
+// sha256 of the plates without the baked count line (2026-12-18): the line is live text on the screen now, so a plate
+// that still says "1,714 contributions" under it would show two counts. The art (heading, grid, HELLO, smiley) is the
+// same capture and repaint; only the line's band is filled with the panel's ground. Each AVIF is at the lowest quality
+// whose error against its lossless source, over the heading and the grid, is no worse than the plate it replaced.
+const PLATES_NO_COUNT = {
+  "reel-portfolio-2480.avif": "3166d4918069575ea02514b56798e9a992aea3bfa694aed90c9ba375e96b4689",
+  "reel-portfolio-2480.webp": "4daaf1926b35c3e870811f1bb92292248c43492bb59959b21ed4bc68fe84d7dc",
+  "reel-portfolio-1240.avif": "d272713bf6dc89f49d9220036657691d7c712ce88892849bd4ee30fa9c9b39e1",
+  "reel-portfolio-1240.webp": "e16e176b05461939b75cad9222f4ccd24990cfcef4d3d51f8e771201304ca113",
+  "reel-portfolio-840.avif": "bfa24dd87af5a765acb53e883dbea609f45acd1753401e507d6f7b30d4d1bb19",
+  "reel-portfolio-840.webp": "73f56c7d61210c38ddb8a644b2d44b6f89afa88afbb9951f3c592c88aa2d3788",
+  "reel-portfolio-m-2480.avif": "e0b7942311325d6a30f2b8c31362187e2838e55b2f8f8e29867095d5153720df",
+  "reel-portfolio-m-2480.webp": "4a5bdd672544b2b2d2523e82b3cd580893bb025ad0ec4f3aef91b5bbf7e7fdb5",
+  "reel-portfolio-m-1860.avif": "0d4b683fd52a5b8db930972e6d1541af0b3e03ae1e5d9222bb3bee8127909af9",
+  "reel-portfolio-m-1860.webp": "529025ff9b356cb76294f158545b61b3d13e3f5ad12c2e4c6bf47ac94821ed2f",
+  "reel-portfolio-m-1240.avif": "2c93eae91a00a032d645355d595b79df0013e113786ea7cad48df9688bd6cfab",
+  "reel-portfolio-m-1240.webp": "a130b490cc143500ea91d7ca76c5ef738c06ca85b0397b817051ac32cf130a47",
+  "reel-portfolio-m-840.avif": "0ef874b3db53b76d46e019f6a5f79f25778f46d41475a9bd8891bb5ba7caf1f9",
+  "reel-portfolio-m-840.webp": "f0824cf5010902eea39df07f1af51d297c4ad5cec088e68e9322f12a12949bb2",
+};
+test("the Portfolio plates carry no baked count line (it is live text on the screen)", () => {
+  const sha = (f) => createHash("sha256").update(readFileSync(join(PUBLIC, f))).digest("hex");
+  assert.deepEqual(files.filter((f) => /^img\/reel-portfolio-/.test(f)).map((f) => f.slice(4)).sort(), Object.keys(PLATES_NO_COUNT).sort());
+  for (const [f, want] of Object.entries(PLATES_NO_COUNT)) assert.equal(sha(`img/${f}`), want, f);
+});
+
+// The count line (owner, 2026-12-18): real text on the Portfolio screen, in the plate's own box, so it takes the 3D
+// transform, the intro's camera move and the loop's pan with the art. The page carries the latest known figure.
+const FALLBACK = "1,742";
+test("the count line: text inside the plate's box, the fallback figure in the HTML, set like the captured line", () => {
+  const glass = html.match(/<div class="scr scr-p bezel">\s*<div class="glass">([\s\S]*?)<span class="glow"><\/span>\s*<\/div>/)?.[1] ?? "";
+  assert.ok(glass, "the Portfolio screen's glass");
+  // one box holds the plate's picture and its count line
+  const plate = glass.match(/<div class="plate">([\s\S]*)<\/div>\s*$/)?.[1] ?? "";
+  assert.match(plate, /^\s*(<!--[\s\S]*?-->\s*)?<picture>[\s\S]*<\/picture>\s*(<!--[\s\S]*?-->\s*)?<p class="plate-count">/);
+  const line = plate.match(/<p class="plate-count">([\s\S]*?)<\/p>/)?.[1] ?? "";
+  // the figure starts at the label's edge, as in the capture, at any length (no slot: a slot as wide as the fallback
+  // left a gap before a shorter figure and pushed a longer one past the label's edge, or off the glass)
+  assert.equal(line, `<span data-count>${FALLBACK}</span> <span data-count-noun>contributions</span> in the past year.`);
+  assert.doesNotMatch(html, /data-slot|plate-n\b/);
+  assert.equal([...html.matchAll(/data-count>/g)].length, 1, "one figure");
+  // the figure is en-US with a thousands separator, like the script writes it
+  assert.equal(Number(FALLBACK.replace(/,/g, "")).toLocaleString("en-US"), FALLBACK);
+  // decorative like the plate it sits on: inside the set, which is aria-hidden; no live region, no role
+  const set = html.slice(html.indexOf('<div class="set" aria-hidden="true">'), html.indexOf('<div class="set-veil">'));
+  assert.ok(set.includes('<p class="plate-count">'), "inside the aria-hidden set");
+  assert.doesNotMatch(line, /aria-|role=/);
+  // the script is versioned by content and only on the home page
+  assert.ok(html.includes(`<script src="${asset("assets/count.js")}" defer></script>`));
+  assert.doesNotMatch(notFound, /count\.js|data-count/);
+});
+
+test("the count line's styles: a layer the plate's size that pans with the capture, cqw sizes, the capture's colour, tabular figures", () => {
+  const code = css.replace(/\/\*[\s\S]*?\*\//g, "");
+  // The loop's pan moves the capture (the img, as before the count line) and the line's layer with the same keyframes.
+  // The img keeps its own animation: a box holding the image and text is drawn softer on dense phone screens.
+  assert.match(css, /^ {2}html\[data-ambient\] \.scr-p \.glass img, html\[data-ambient\] \.scr-p \.plate-count \{ animation: pan 29000ms linear infinite; \}$/m);
+  for (const sel of [".scr-p .glass img", ".scr-p .plate-count"]) {
+    assert.ok(css.includes(`html[data-ambient]:not([data-ambient="on"]) ${sel}`), `${sel} pauses unless on`);
+  }
+  assert.doesNotMatch(code, /\.plate\s*\{[^}]*animation|\.plate,[^{]*\{[^}]*animation/, "the plate's box itself does not move");
+  const box = block(css, ".scr-p .plate {");
+  assert.match(box, /position: relative;/);
+  assert.match(box, /container-type: inline-size;/);
+  const line = block(css, ".plate-count {");
+  for (const d of ["position: absolute;", "inset: 0;", "margin: 0;", "white-space: nowrap;", "color: var(--plate-text);",
+    "font-variant-numeric: tabular-nums;", "pointer-events: none;", "user-select: none;"]) {
+    assert.ok(line.includes(d), d);
+  }
+  // The layer is the plate's own box (inset: 0), so the pan's percentages and its centre are the img's: they move as
+  // one surface. The text sits by padding, which is a share of the plate's width: left 4.04%, and top 33.6% of the
+  // plate's height, which is 9/28 of its width (the img's aspect-ratio): the baseline of the captured line.
+  assert.match(css, /\.scr-p \.glass img \{ aspect-ratio: 28 \/ 9; \}/);
+  const pad = line.match(/padding: ([\d.]+)% 0 0 ([\d.]+)%;/);
+  assert.ok(pad, "padding: top 0 0 left");
+  assert.ok(Math.abs(Number(pad[1]) - 33.6 * 9 / 28) < 0.01, `top padding ${pad[1]}% is 33.6% of the height`);
+  assert.equal(Number(pad[2]), 4.04);
+  assert.doesNotMatch(line, /\b(left|top|transform|transform-origin):/);
+  assert.match(line, /font: 400 [\d.]+cqw\/[\d.]+ var\(--sans\);/, "Archivo 400, sized by the plate's width");
+  assert.match(line, /letter-spacing: [\d.]+em;/, "opened up to the capture's colour and line length");
+  // the capture's text colour, at a lower alpha (Archivo 400 at this size draws more ink than the capture's Inter),
+  // fixed: the plate is a dark object in both themes
+  assert.match(css.match(/:root \{[\s\S]*?\n\}/)[0], /--plate-text: rgb\(244 244 245 \/ 0\.\d+\);/);
+  assert.doesNotMatch(light, /--plate-text|plate-count/);
+  // no slot: the figure is inline text at the label's edge
+  assert.doesNotMatch(code, /plate-n\b|data-slot|direction: rtl/);
+  // without container units the line is not drawn (its size would be wrong); the plate stays whole
+  assert.match(block(css, "@supports not (container-type: inline-size) {"), /\.plate-count \{ display: none; \}/);
+  // the pan is the line's only motion: no transition or will-change, and no animation but the shared loop
+  assert.doesNotMatch(code, /\.plate-count[^{]*\{[^}]*(transition|will-change)/);
+  const animated = [...code.matchAll(/([^{}]*\.plate-count[^{]*)\{([^}]*)\}/g)].filter((m) => /\banimation:/.test(m[2]));
+  assert.deepEqual(animated.map((m) => m[2].trim()), ["animation: pan 29000ms linear infinite;"]);
+});
+
+// count.js run in a stand-in page: a document with the figure and its noun, a fetch that answers as told, and timers
+// held by the test (so the 3 s timeout can be fired at will).
+function countPage(source, respond) {
+  const sets = [];
+  const el = (name, text) => new Proxy({ textContent: text }, { set(t, k, v) { sets.push([name, k, v]); t[k] = v; return true; } });
+  const value = el("value", FALLBACK);
+  const noun = el("noun", "contributions");
+  const document = { querySelector: (s) => (s === "[data-count]" ? value : s === "[data-count-noun]" ? noun : null) };
+  const calls = [], timers = [];
+  let cleared = 0;
+  const fetch = (url, init) => { calls.push([url, init]); return respond(init); };
+  const setTimeout = (fn, ms) => { timers.push([fn, ms]); return timers.length; };
+  const clearTimeout = () => { cleared++; };
+  vm.runInNewContext(source, { document, fetch, AbortController, setTimeout, clearTimeout });
+  return { value, noun, sets, calls, timers, cleared: () => cleared };
+}
+const settled = () => new Promise((r) => setImmediate(r));
+const answer = (body, { ok = true, status = 200 } = {}) => () =>
+  Promise.resolve({ ok, status, text: () => Promise.resolve(typeof body === "string" ? body : JSON.stringify(body)) });
+
+test("count.js run: one credential-free request with a 3 s timeout; a valid total replaces the figure, en-US", async () => {
+  assert.ok(countJs, "public/assets/count.js ships");
+  for (const [total, want, noun] of [[1742, "1,742", "contributions"], [98765, "98,765", "contributions"], [0, "0", "contributions"],
+    [1, "1", "contribution"], [1000000, "1,000,000", "contributions"], [999, "999", "contributions"]]) {
+    const p = countPage(countJs, answer({ total, start: "2025-12-14", days: [] }));
+    await settled();
+    assert.equal(p.value.textContent, want, `total ${total}`);
+    assert.equal(p.noun.textContent, noun, `total ${total}: noun`);
+    assert.equal(p.calls.length, 1, "one request a load");
+    const [url, init] = p.calls[0];
+    assert.equal(url, "https://portfolio.abhinesh.codes/calendar.json");
+    assert.equal(init.credentials, "omit");
+    assert.ok(init.signal instanceof AbortSignal, "an abort signal");
+    assert.equal(p.timers.length, 1);
+    assert.equal(p.timers[0][1], 3000, "the timeout is 3 s");
+    assert.equal(p.cleared(), 1, "the timer is cleared once the answer is in");
+    assert.ok(p.sets.every(([, k]) => k === "textContent"), `writes text only: ${JSON.stringify(p.sets)}`);
+  }
+});
+
+test("count.js run: anything but a safe whole total in 0..1,000,000 keeps the page's figure", async () => {
+  assert.ok(countJs, "public/assets/count.js ships");
+  const keeps = [
+    ["a string total", answer({ total: "1742" })],
+    ["a fraction", answer({ total: 1742.5 })],
+    ["a negative total", answer({ total: -5 })],
+    // a safe integer, and not below 0, yet it would print "-0"
+    ["negative zero", answer('{"total": -0}')],
+    ["over a million", answer({ total: 1000001 })],
+    ["over the safe range", answer({ total: 2 ** 53 })],
+    ["Infinity (as a huge literal)", answer('{"total": 1e400}')],
+    ["no total", answer({ start: "2025-12-14", days: [] })],
+    ["a null total", answer({ total: null })],
+    ["a total of true", answer({ total: true })],
+    ["an array", answer([1742])],
+    ["JSON null", answer("null")],
+    ["not JSON", answer("<!doctype html><title>404</title>")],
+    ["an oversized body", answer(`{"total": 1742, "pad": "${"x".repeat(70000)}"}`)],
+    ["a 404", answer({ total: 1742 }, { ok: false, status: 404 })],
+    ["a 503", answer({ total: 1742 }, { ok: false, status: 503 })],
+    ["a network error", () => Promise.reject(new TypeError("Failed to fetch"))],
+    ["a CSP refusal", () => Promise.reject(new TypeError("Failed to fetch"))],
+    ["a body that fails to read", () => Promise.resolve({ ok: true, status: 200, text: () => Promise.reject(new TypeError("network")) })],
+  ];
+  for (const [name, respond] of keeps) {
+    const p = countPage(countJs, respond);
+    await settled();
+    assert.equal(p.value.textContent, FALLBACK, name);
+    assert.equal(p.noun.textContent, "contributions", name);
+    assert.deepEqual(p.sets, [], `${name}: nothing written`);
+  }
+});
+
+test("count.js run: a request that outlasts 3 s is aborted and the figure stays; no figure, no request", async () => {
+  // the answer never comes; the timeout aborts it
+  const p = countPage(countJs, (init) => new Promise((_, reject) => {
+    init.signal.addEventListener("abort", () => reject(new DOMException("aborted", "AbortError")));
+  }));
+  await settled();
+  assert.equal(p.timers.length, 1);
+  assert.equal(p.calls[0][1].signal.aborted, false);
+  p.timers[0][0]();
+  assert.equal(p.calls[0][1].signal.aborted, true, "the timer aborts the request");
+  await settled();
+  assert.equal(p.value.textContent, FALLBACK);
+  assert.deepEqual(p.sets, []);
+  // a body that still arrives after the timeout is dropped (the figure never changes after 3 s, even where an engine
+  // finishes the read regardless of the abort)
+  let late;
+  const q = countPage(countJs, () => Promise.resolve({ ok: true, status: 200, text: () => new Promise((res) => { late = () => res('{"total": 5}'); }) }));
+  await settled();
+  q.timers[0][0]();
+  late();
+  await settled();
+  assert.equal(q.value.textContent, FALLBACK, "a body read past the timeout is dropped");
+  assert.deepEqual(q.sets, []);
+  // a page without the figure (or without fetch) asks for nothing
+  const calls = [];
+  vm.runInNewContext(countJs, { document: { querySelector: () => null }, fetch: (...a) => { calls.push(a); return Promise.resolve(); },
+    AbortController, setTimeout, clearTimeout });
+  assert.equal(calls.length, 0);
+  vm.runInNewContext(countJs, { document: { querySelector: () => ({ textContent: FALLBACK }) }, AbortController, setTimeout, clearTimeout });
+});
+
+test("count.js: plain text writes, no timers that step or retry, no storage, no cookies", () => {
+  assert.doesNotMatch(countJs, /innerHTML|insertAdjacentHTML|outerHTML|document\.write|eval\(|new Function/);
+  assert.doesNotMatch(countJs, /setInterval|localStorage|sessionStorage|document\.cookie|requestAnimationFrame/);
+  assert.equal([...countJs.matchAll(/\bfetch\(/g)].length, 1, "one request");
+  assert.match(countJs, /credentials: "omit"/);
+  assert.match(countJs, /Number\.isSafeInteger\(total\)/);
+  assert.match(countJs, /toLocaleString\("en-US"\)/);
+});
+
 test("payload: the page's JavaScript stays under 30 KB gzip", () => {
-  const size = ["public/assets/theme.js", "public/assets/intro.js", "public/assets/chapters.js", "public/assets/tour.js"]
+  const size = ["public/assets/theme.js", "public/assets/intro.js", "public/assets/chapters.js", "public/assets/tour.js",
+    "public/assets/count.js"]
     .map((f) => gzipSync(readFileSync(join(ROOT, f)), { level: 9 }).length)
     .reduce((a, b) => a + b, 0);
   assert.ok(size < 30 * 1024, `${size} bytes gzip`);

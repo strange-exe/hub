@@ -140,6 +140,9 @@
   --back-plate: #050505;
   --back-edge: #2c2a27;
   --scrollbar-thumb: #3b3a37;
+  /* The count line on the Portfolio plate: the captured panel's own text colour (#f4f4f5) at 85%, as Archivo draws
+     more ink than the capture's Inter (.plate-count). The plate is dark in both themes. */
+  --plate-text: rgb(244 244 245 / 0.85);
 
   /* The hero's unit (ship review): the Portfolio screen and its turn are sized in --u, which is 1vw wherever the view
      is tall enough, and shrinks on shorter views (a laptop or a phone with its browser bars showing), so the screen
@@ -256,13 +259,14 @@ svg { display: block; }
 .spill img { width: 100%; height: 100%; max-width: none; }
 
 /* The Portfolio screen at rest: a close-up that starts right of centre and runs off the right edge. The plate (round
-   2) is the portfolio's GitHub contributions panel: its heading, the count line and two thirds of the year's grid, at
-   4x; round 3 crops it just under the grid (28:9; the date range sat under the name on phones) and repaints the grid
-   from copies of its own cells: HELLO from 760 px up, a smiley in the left third on phones (index.html, art
-   direction). All its text and each figure sit where the edge of the view (it crosses the plate at 47-57% on phones,
-   87-98% on desktops, and sweeps across it in the intro) only ever cuts grid squares, and nothing of it shows under the
-   name (measured in the browser checks at every width, through the intro and the loop). On a short view the screen
-   is smaller (--u) and keeps its right edge where it was, so the same part of the plate meets the view's edge. */
+   2) is the portfolio's GitHub contributions panel: its heading and two thirds of the year's grid, at 4x (its count
+   line is live text since 2026-12-18, .plate-count below); round 3 crops it just under the grid (28:9; the date
+   range sat under the name on phones) and repaints the grid from copies of its own cells: HELLO from 760 px up, a
+   smiley in the left third on phones (index.html, art direction). All its text and each figure sit where the edge of
+   the view (it crosses the plate at 47-57% on phones, 87-98% on desktops, and sweeps across it in the intro) only
+   ever cuts grid squares, and nothing of it shows under the name (measured in the browser checks at every width,
+   through the intro and the loop). On a short view the screen is smaller (--u) and keeps its right edge where it
+   was, so the same part of the plate meets the view's edge. */
 .scr-p {
   left: calc(36% + 64 * (1vw - var(--u)));
   top: 21%;
@@ -280,6 +284,39 @@ svg { display: block; }
    pitch is 60 px, 45 columns (2700 px = 96.4286%). The count line ends at 41.3% of the height and the grid starts at
    49.1%, so the cover starts at 45%. At rest it is off the glass, which clips it. */
 .scr-p .glass picture { display: block; position: relative; }
+/* The plate's box: its picture and its count line, which take the screen's transforms together. It is the count
+   line's size container: 1cqw is 1% of the plate's width at every breakpoint. The box itself never animates: with
+   the loop's pan on it (image and text in one layer) the plate drew softer on dense phone screens (edge energy 0.92
+   of the image-only layer at 320 px and 2x), so the pan stays on the img and the line's layer gets the same one. */
+.scr-p .plate { position: relative; container-type: inline-size; }
+/* The count line (2026-12-18): live text where the capture's line was (it is no longer in the image), set to match it.
+   The capture drew it in the portfolio's Inter at 15.2 px on a 700 px panel. In Archivo 400, the face this page
+   ships (it has no lighter weight), the same size drew 1.2-1.3x the capture's ink, so it is set a little smaller,
+   opened up to the same line length, and at 85% of the capture's colour (--plate-text): ink 0.90-1.0x the capture's
+   from 320 to 1920 px at the screens' own densities, and its ink box within 1.5 px of the capture's (measured in the
+   browser checks). The layer is the plate's own box (inset: 0), so the pan's percentages and its centre are the
+   img's and the two move as one surface; the text sits by padding, a share of the plate's width: 4.04% from the
+   left, and 33.6% of the plate's height (9/28 of its width) from the top. The figure is inline at the
+   label's edge, as in the capture; tabular figures, so a total with as many digits takes the same width and the words
+   after it stay put (a total that gains a digit moves them once; keep the page's figure current). Decorative, inside
+   the aria-hidden set; never selected or hit by the pointer. */
+.plate-count {
+  position: absolute;
+  inset: 0;
+  padding: 10.8% 0 0 4.04%;
+  margin: 0;
+  font: 400 2.17cqw/1.25 var(--sans);
+  letter-spacing: 0.028em;
+  color: var(--plate-text);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+  user-select: none;
+}
+/* Without container units its size would be wrong: the line is left out and the plate stays whole. */
+@supports not (container-type: inline-size) {
+  .plate-count { display: none; }
+}
 .scr-p .glass picture::after {
   content: "";
   position: absolute;
@@ -1073,7 +1110,8 @@ html[data-tour="running"], html[data-tour="skipping"] { scroll-behavior: auto; }
        apart in depth, so they part and cross (parallax: 2.5 px/s at the least, 4.4 px/s typical at 1440).
      - glow (20 s, with the orbit): the reflection on the Portfolio glass carries the orbit's inverse, so it holds
        still in the room while the screen slides under it (round 3; round 2 turned it about the glass's centre).
-     - pan (29 s): the Portfolio capture pushes in 3% and drifts up inside its glass, like a page being read.
+     - pan (29 s): the Portfolio capture and its count line's layer (the same box, the same keyframes) push in 3% and
+       drift up inside the glass, like a page being read.
      Review fix 1: the first loop had out-and-back paths whose stops lined up (every 10 s or so the hero crawled at
      about B's drift speed). Now the orbit is a circle and the glow a steady turn, neither slows; only the small pan has turning
      points, and it rides on the orbit. Measured in the browser checks over a minute of loop time (minimum on-screen
@@ -1083,10 +1121,11 @@ html[data-tour="running"], html[data-tour="skipping"] { scroll-behavior: auto; }
      or "paused" (the visitor pressed "Pause motion"; kept in localStorage "hub-motion"). */
   html[data-ambient] .drift { animation: orbit 20000ms linear infinite; }
   html[data-ambient] .glow { animation: glow 20000ms linear infinite; }
-  html[data-ambient] .scr-p .glass img { animation: pan 29000ms linear infinite; }
+  html[data-ambient] .scr-p .glass img, html[data-ambient] .scr-p .plate-count { animation: pan 29000ms linear infinite; }
   html[data-ambient]:not([data-ambient="on"]) .drift,
   html[data-ambient]:not([data-ambient="on"]) .glow,
-  html[data-ambient]:not([data-ambient="on"]) .scr-p .glass img { animation-play-state: paused; }
+  html[data-ambient]:not([data-ambient="on"]) .scr-p .glass img,
+  html[data-ambient]:not([data-ambient="on"]) .scr-p .plate-count { animation-play-state: paused; }
 
   .ch-clip img { transition: filter 600ms var(--ease-out), scale 900ms var(--ease-out); }
   .ch:hover .ch-clip img, .ch:has(.ch-link:focus-visible) .ch-clip img { scale: 1.025; }
