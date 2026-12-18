@@ -7,7 +7,7 @@
 <meta name="description" content="Abhinesh Gangwar, B.Tech CSE (AI &amp; ML) at Graphic Era University. He builds AI tools, automation systems and full-stack apps.">
 <link rel="canonical" href="https://abhinesh.codes/">
 <meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#0a0a0a">
+<meta name="theme-color" content="#0a0a0a" data-dark="#0a0a0a" data-light="#e6e3dd">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://abhinesh.codes/">
 <meta property="og:title" content="Abhinesh Gangwar: abhinesh.codes">
@@ -17,10 +17,12 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/gloock-latin.woff2" as="font" type="font/woff2" crossorigin>
+<script src="/assets/theme.js?v=2d09d9f4"></script>
 <script src="/assets/intro.js?v=3849de4c"></script>
-<link rel="stylesheet" href="/assets/chapters.css?v=b4b204d8">
-<script src="/assets/chapters.js?v=a9030c58" defer></script>
-<script src="/assets/tour.js?v=42531787" defer></script>
+<link rel="stylesheet" href="/assets/chapters.css?v=3d313e47">
+<link rel="stylesheet" href="/assets/theme-light.css?v=d314f742">
+<script src="/assets/chapters.js?v=2c2f3ce2" defer></script>
+<script src="/assets/tour.js?v=885fa749" defer></script>
 </head>
 <body>
 <header class="hero" data-hero>
@@ -117,7 +119,15 @@
     <p class="micro">abhinesh.codes</p>
     <!-- intro.js puts the "Pause motion" control first in here (only with JS and without reduced motion). -->
     <div class="bar-end">
-      <p class="micro micro-end">Dehradun <time class="clock" data-clock>India</time></p>
+      <!-- The theme control (theme.js). Shown only when html[data-theme] is set, so never without JS. The icon is the
+           theme a press switches to; the name is the action (the span that does not apply is display: none). -->
+      <button class="theme-toggle" type="button" data-theme-toggle>
+        <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
+        <span class="theme-name to-light">Switch to light theme</span>
+        <span class="theme-name to-dark">Switch to dark theme</span>
+      </button>
+      <p class="micro micro-end"><span class="clock-city">Dehradun</span> <time class="clock" data-clock>India</time></p>
     </div>
   </div>
 

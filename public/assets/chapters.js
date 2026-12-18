@@ -115,7 +115,9 @@
     }
     for (const { m, r } of reads) {
       const t = (r.top + r.height / 2 - vh / 2) / (vh / 2 + r.height / 2);
-      m.img.style.setProperty("--p", (Math.max(-1, Math.min(1, t)) * -5.5).toFixed(2) + "%");
+      // On the media box, not the image: the image inherits it, and so does the light theme's layer over chapters
+      // 03 and 04 (theme-light.css), which has to move with the image.
+      m.box.style.setProperty("--p", (Math.max(-1, Math.min(1, t)) * -5.5).toFixed(2) + "%");
     }
   };
   const queue = () => { if (!queued) { queued = true; requestAnimationFrame(frame); } };

@@ -1,0 +1,160 @@
+/* The light theme, "Daylight studio" (owner, 2026-12-18). Loaded after chapters.css; theme.js sets html[data-theme].
+   The room turns light and the objects stay what they are: the screens, their frames and every plate are the same dark
+   hardware, standing on a warm-grey studio sweep. Shadow appears only in the set, where an object rests on a surface.
+   Nothing light is laid over dark glass in the middle of the frame: a light veil over a dark screen reads as milky
+   haze, so the scrims that protect text in the dark theme are cut back to the text.
+   Every rule here is scoped to html[data-theme="light"]; the dark theme is chapters.css alone. */
+html[data-theme="light"] {
+  color-scheme: light;
+  --ink: #e6e3dd;
+  --ink-2: #dad6cf;
+  --line: #c6c2ba;
+  --paper: #0a0a0a;          /* 15.46:1 on the ground */
+  --paper-2: #2b2927;        /* 11.31:1 */
+  --muted: #55514a;          /* 6.16:1 on the ground, 5.45:1 on ground 2 */
+  --ground-rgb: 230 227 221;
+  --figure-rgb: 10 10 10;
+  --accent-text: #9c2f06;    /* 5.81:1 on the ground; the orange fill is under 3:1 here, so it never carries text */
+  --focus: #9c2f06;          /* 5.81:1 on the ground, 5.14:1 on ground 2 */
+  --unlit: 0.52;             /* an unlit statement word, 3.74:1 (large text) */
+  --outline-a: 0.3;
+  --set-pool: #f6f4f0;
+  --bloom: rgba(46, 204, 143, 0);
+  --scrollbar-thumb: #a9a59e;
+  /* The set's one shadow colour: warm, from the sweep, never black. */
+  --shade-rgb: 38 30 22;
+}
+
+/* ---------- The set ---------- */
+/* The room: a seamless sweep, lighter where the key light falls (behind the screen, upper right), a shade deeper at
+   the foot where the floor turns into the wall. */
+html[data-theme="light"] .set {
+  background:
+    radial-gradient(70% 60% at 66% 34%, #f6f4f0 0%, rgb(246 244 240 / 0) 70%),
+    linear-gradient(180deg, #e9e6e0 0%, #e6e3dd 58%, #dedad3 100%);
+}
+/* Daylight has no falloff to hide in: the rest scrim keeps only the scroll dim (the set fades to the ground as the
+   page leaves the hero). No text sits over a screen at rest, so the dark theme's bands are not needed. */
+html[data-theme="light"] .set-light { background: rgb(var(--ground-rgb) / calc(var(--dim, 0) * 0.7)); }
+/* The floor behind the name. As the hero scrolls away the parallax holds the screen back, so it slides down behind the
+   name: ink on dark glass fell to 2:1 on phones (review, 2026-12-18), and the sweep's deeper foot met the page at the
+   hero's bottom edge in a straight line. The floor is the ground, from a clear edge --floor-feather above the name to
+   the hero's foot (the hero clips it, and its isolation keeps z-index -1 above the set and under the text): the screen
+   sinks into it before it reaches the name, and the set ends on the page's own colour. It moves with the name, so it
+   holds at every size. At rest it is off (the screen and its shadow are untouched); chapters.js writes --dim (scroll
+   over the view's height, motion allowed only), and the floor is up by a sixteenth of the view, before the screen's
+   lower edge reaches the name. */
+html[data-theme="light"] .name { position: relative; }
+html[data-theme="light"] .name::before {
+  --floor-feather: 0.45em;
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: calc(-1 * var(--floor-feather));
+  left: -50vw;
+  right: -50vw;
+  bottom: -100vh;
+  background: linear-gradient(180deg, rgb(var(--ground-rgb) / 0) 0%, rgb(var(--ground-rgb) / 0.5) calc(0.45 * var(--floor-feather)), rgb(var(--ground-rgb) / 0.88) calc(0.75 * var(--floor-feather)), var(--ink) var(--floor-feather));
+  opacity: min(1, calc(var(--dim, 0) * 16));
+  pointer-events: none;
+}
+
+/* The Portfolio screen is an object on the sweep: a contact shadow close under its lower left edge and a longer soft
+   one, both cast down and to the left, away from the key light. The inset edges stay (the frame is still dark).
+   No filter, blend mode or mask anywhere in the 3D rig (a blend mode there flattened its space): box-shadow only. */
+html[data-theme="light"] .scr-p {
+  box-shadow:
+    inset 0 1px 0 rgb(var(--edge-rgb) / 0.18), inset 1px 0 0 rgb(var(--edge-rgb) / 0.08), inset 0 -1px 0 rgba(0, 0, 0, 0.6),
+    -18px 26px 34px -14px rgb(var(--shade-rgb) / 0.38),
+    -46px 78px 110px -30px rgb(var(--shade-rgb) / 0.34);
+}
+/* The far screen is a second dark object, out of focus, kept quiet beside the CTA: at 0.82 it was a heavy smudge
+   there (review, 2026-12-18), at 0.6 it still reads as a screen deep in the room. */
+html[data-theme="light"] .scr-f { opacity: 0.6; }
+/* The spill plates are each screen's light on the haze of a dark room. A lit room has no haze to catch it. */
+html[data-theme="light"] .spill { visibility: hidden; }
+
+/* The intro's scrim. In the dark it is a band of ground at the top, a pool behind the text, a band at the foot and a
+   vignette; in light each of those laid milky haze over the passing screens. What it has to protect is the foot row
+   (ExecFlow passes under its labels in the wide shot) and the bar (Lumiback rises behind the clock late in the wide
+   shot), so in light it is two strips of the room's own sweep, invisible where they cover nothing: a floor the height
+   of the foot row and a ceiling the height of the bar. Each is opaque behind its text and feathers out over the next
+   --feather of the frame, so a passing screen sinks into the floor or the ceiling instead of being cut by a straight
+   edge (review, 2026-12-18: hard edges at 1.7 to 3.2 s and a pale box beside "Skip tour"). The mask is on the scrim,
+   outside the 3D rig. */
+html[data-theme="light"] .set-veil {
+  --floor: calc(var(--foot-h, 32px) + 2 * var(--s3));
+  --ceiling: 44px;
+  --feather: 96px;
+  background:
+    radial-gradient(70% 60% at 66% 34%, #f6f4f0 0%, rgb(246 244 240 / 0) 70%),
+    linear-gradient(180deg, #e9e6e0 0%, #e6e3dd 58%, #dedad3 100%);
+  -webkit-mask-image:
+    linear-gradient(0deg, #000 var(--floor), rgb(0 0 0 / 0.55) calc(var(--floor) + 0.3 * var(--feather)), transparent calc(var(--floor) + var(--feather))),
+    linear-gradient(180deg, #000 var(--ceiling), rgb(0 0 0 / 0.55) calc(var(--ceiling) + 0.3 * var(--feather)), transparent calc(var(--ceiling) + var(--feather)));
+  mask-image:
+    linear-gradient(0deg, #000 var(--floor), rgb(0 0 0 / 0.55) calc(var(--floor) + 0.3 * var(--feather)), transparent calc(var(--floor) + var(--feather))),
+    linear-gradient(180deg, #000 var(--ceiling), rgb(0 0 0 / 0.55) calc(var(--ceiling) + 0.3 * var(--feather)), transparent calc(var(--ceiling) + var(--feather)));
+}
+/* The dark scrim dissolves into the rest scrim from 1750 ms; half dissolved, the floor turned translucent over the
+   out-of-focus ExecFlow while it still sat behind the first label. In light the strips hold until the last passing
+   screen has left (Lumiback's pass ends at 3000 ms) and then leave in 200 ms, an exit, so it eases in. */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-theme="light"][data-intro="running"] .set-veil { animation: veil 200ms var(--ease-in) 3000ms both; }
+}
+/* From 760 px RevLens leaves the frame past the intro text's lower left; its out-of-focus halo reached up under
+   "systems and full-stack apps." at about 2 s (2.89:1 at its darkest), where the dark theme has its pool. In light it
+   fades at an even pace instead of holding and then dropping (the phones' curve, chapters.css), so it is mostly gone
+   by then. */
+@media (min-width: 760px) and (prefers-reduced-motion: no-preference) {
+  html[data-theme="light"][data-intro="running"] .scr-r { animation-timing-function: linear; }
+}
+
+/* The CTA keeps the brand orange and its ink label (6.35:1). The fill against this ground is 2.43:1, so a 1 px
+   keyline in the deeper orange (5.81:1 on the ground) draws the button's edge at 3:1 or more (WCAG 1.4.11), without
+   changing the fill. The two inset edges are the base rule's. */
+html[data-theme="light"] .cta {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), inset 0 -1px 0 rgb(var(--on-accent-rgb) / 0.18), 0 0 0 1px var(--accent-text);
+}
+
+/* ---------- Chapters ---------- */
+/* Chapter 01's band is the Portfolio's real (dark) contributions calendar. In the dark theme it fades into the ink
+   under the title; into a light ground the same fade went grey and muddy behind the ink title. In light the band is a
+   dark object like the screens: it ends on a clean edge, and the title sits wholly below it on the ground. */
+html[data-theme="light"] .ch1 .ch-clip::after { background: none; }
+html[data-theme="light"] .ch1 .ch-text { margin-top: var(--s5); }
+@media (max-width: 759px) {
+  html[data-theme="light"] .ch1 .ch-text { margin-top: var(--s4); }
+}
+
+/* Chapters 03 and 04 are captures of light pages, graded for the dark page: a falloff to dark baked into the files
+   (multiplied by 1 - 0.58 x smoothstep((r - 0.55) / 0.45), r = 0 at the centre and 1 at the corners) and a 0.9
+   brightness on top, so their edges sink into the ink. On the light page that read as grey cards (review,
+   2026-12-18). In light the brightness is left alone, and a color-dodge layer divides the falloff back out: dodge
+   gives base / (1 - s), so s = 0.58 x smoothstep(...) returns each pixel to its capture. The layer takes the image's
+   box (inset, height, the parallax --p, the reveal and hover scale) and the image's cover crop (background-size and
+   position, from the image's 1240:484 and 840:1068 and the frames' aspect ratios). */
+html[data-theme="light"] :is(.ch3, .ch4) .ch-clip img { filter: none; }
+html[data-theme="light"] :is(.ch3, .ch4) .ch-clip::before {
+  content: "";
+  position: absolute;
+  top: -6%;
+  left: 0;
+  z-index: 1;
+  width: 100%;
+  height: 112%;
+  background: radial-gradient(ellipse farthest-corner at 50% 50%, rgb(0 0 0) 55%, rgb(5 5 5) 60%, rgb(19 19 19) 65%, rgb(38 38 38) 70%, rgb(62 62 62) 75%, rgb(86 86 86) 80%, rgb(110 110 110) 85%, rgb(129 129 129) 90%, rgb(143 143 143) 95%, rgb(148 148 148) 100%) 50% 50% / 112% 100% no-repeat;
+  mix-blend-mode: color-dodge;
+  transform: translate3d(0, var(--p, 0%), 0);
+  pointer-events: none;
+}
+@media (max-width: 759px) {
+  /* Phones: chapter 03's frame is 4:3, so its cover crop is 215.2% of the box wide, at the image's 8% position. */
+  html[data-theme="light"] .ch3 .ch-clip::before { background-position: 8% 50%; background-size: 215.2% 100%; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-theme="light"] :is(.ch3, .ch4) .ch-clip::before { transition: scale 900ms var(--ease-out); }
+  html[data-theme="light"] :is(.ch3, .ch4):hover .ch-clip::before, html[data-theme="light"] :is(.ch3, .ch4):has(.ch-link:focus-visible) .ch-clip::before { scale: 1.025; }
+  html[data-theme="light"][data-motion="on"] :is(.ch3, .ch4):not([data-in]) .ch-clip::before { scale: 1.14; }
+  html[data-theme="light"][data-motion="on"] :is(.ch3, .ch4)[data-in] .ch-clip::before { transition: scale 1600ms var(--ease-out); }
+}

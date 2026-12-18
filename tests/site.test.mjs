@@ -6,6 +6,7 @@ import { readFileSync, existsSync, statSync, readdirSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { gzipSync } from "node:zlib";
 import { execFileSync } from "node:child_process";
+import vm from "node:vm";
 import { dirname, join, posix } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -27,6 +28,8 @@ const css = maybe("public/assets/chapters.css");
 const js = maybe("public/assets/chapters.js");
 const tour = maybe("public/assets/tour.js");
 const intro = maybe("public/assets/intro.js");
+const themeJs = maybe("public/assets/theme.js");
+const light = maybe("public/assets/theme-light.css");
 const headers = read("public/_headers");
 const redirects = read("public/_redirects");
 
@@ -246,6 +249,15 @@ test("the package description, README and DESIGN.md use none of the banned phras
   }
 });
 
+// The light theme ship (owner, 2026-12-18): DESIGN.md describes the control, the wipe and the light tokens.
+test("DESIGN.md describes the light theme, its control and the wipe", () => {
+  const design = read("DESIGN.md");
+  for (const now of [/theme\.js/, /theme-light\.css/, /Switch to light theme/, /Switch to dark theme/, /data-wipe/,
+    /startViewTransition/, /#e6e3dd/, /#9c2f06/, /localStorage` `theme`/, /Daylight studio/]) {
+    assert.match(design, now, `DESIGN.md does not describe the light theme: ${now}`);
+  }
+});
+
 // The b3 intro (owner, 2026-12-15): the products switch on in the order of their links, the Portfolio grid fills in
 // and says HELLO, the name signs it, and the light ends on the CTA. Timing and frames are checked in a browser by the
 // comp's check.cjs; these keep the contract that would break silently.
@@ -398,18 +410,30 @@ test("no orphans: every file in img/, fonts/ and assets/ is referenced, and the 
   assert.doesNotMatch(code, /Geist|Instrument Serif|grain\.png|set-grain|hero-terminal/);
 });
 
-test("the page's scripts: intro.js blocking in <head> before the stylesheet, then chapters.js and tour.js deferred", () => {
-  // intro.js sets html[data-intro] and html[data-ambient] before the first paint, so it is the one script that does
-  // not defer; it is small and does no layout work.
+test("the page's scripts: theme.js and intro.js blocking in <head> before the stylesheets, then chapters.js and tour.js deferred", () => {
+  // theme.js sets html[data-theme] and intro.js sets html[data-intro] and html[data-ambient] before the first paint, so
+  // they are the two scripts that do not defer; both are small and do no layout work.
   const scripts = [...html.matchAll(/<script ([^>]*)><\/script>/g)].map((m) => m[1]);
-  assert.deepEqual(scripts, [`src="${asset("assets/intro.js")}"`, `src="${asset("assets/chapters.js")}" defer`,
-    `src="${asset("assets/tour.js")}" defer`]);
+  assert.deepEqual(scripts, [`src="${asset("assets/theme.js")}"`, `src="${asset("assets/intro.js")}"`,
+    `src="${asset("assets/chapters.js")}" defer`, `src="${asset("assets/tour.js")}" defer`]);
   const head = html.slice(0, html.indexOf("</head>"));
-  assert.ok(head.indexOf(`<script src="${asset("assets/intro.js")}">`) >= 0, "intro.js sits in <head>");
-  assert.ok(head.indexOf(`<link rel="stylesheet" href="${asset("assets/chapters.css")}">`) >= 0, "the stylesheet sits in <head>");
-  assert.ok(head.indexOf(`<script src="${asset("assets/intro.js")}">`) < head.indexOf(`<link rel="stylesheet" href="${asset("assets/chapters.css")}">`),
-    "intro.js runs before the stylesheet so the first frame already has its state");
-  assert.deepEqual([...notFound.matchAll(/<script ([^>]*)><\/script>/g)].map((m) => m[1]), [`src="${asset("assets/404.js")}" defer`]);
+  const at = (s) => head.indexOf(s);
+  const themeTag = `<script src="${asset("assets/theme.js")}">`;
+  const introTag = `<script src="${asset("assets/intro.js")}">`;
+  const sheet = `<link rel="stylesheet" href="${asset("assets/chapters.css")}">`;
+  const lightSheet = `<link rel="stylesheet" href="${asset("assets/theme-light.css")}">`;
+  for (const tag of [themeTag, introTag, sheet, lightSheet]) assert.ok(at(tag) >= 0, `${tag} sits in <head>`);
+  // theme-color meta, theme.js, intro.js, chapters.css, then theme-light.css: the theme is set before
+  // any stylesheet applies, so the first frame is already in the stored theme (no flash of dark before light)
+  assert.ok(at('<meta name="theme-color"') < at(themeTag), "the theme-color meta comes before theme.js, which updates it");
+  assert.ok(at(themeTag) < at(introTag) && at(introTag) < at(sheet) && at(sheet) < at(lightSheet),
+    "theme.js, then intro.js, run before the stylesheets; the light rules load after the site's stylesheet");
+  assert.ok(at(themeTag) < head.indexOf('<link rel="stylesheet"'), "theme.js runs before every stylesheet");
+  assert.deepEqual([...notFound.matchAll(/<script ([^>]*)><\/script>/g)].map((m) => m[1]),
+    [`src="${asset("assets/theme.js")}"`, `src="${asset("assets/404.js")}" defer`]);
+  const nfHead = notFound.slice(0, notFound.indexOf("</head>"));
+  assert.ok(nfHead.indexOf(themeTag) >= 0 && nfHead.indexOf(themeTag) < nfHead.indexOf('<link rel="stylesheet"'), "404.html: theme.js before every stylesheet");
+  assert.ok(nfHead.indexOf(sheet) >= 0 && nfHead.indexOf(sheet) < nfHead.indexOf(lightSheet), "404.html: the light rules after the site's stylesheet");
   // the Kinetic files are gone
   for (const f of ["assets/hub.js", "assets/hub.css", "assets/tab-icon.js", "fonts/jetbrains-mono-latin.woff2"]) {
     assert.ok(!files.includes(f), f);
@@ -574,8 +598,9 @@ test("intro.js: once per tab with the tour, a Pause motion control that persists
   assert.match(block(css, ".motion-toggle {"), /min-height: (2[4-9]|[3-9]\d)px;|height: (2[4-9]|[3-9]\d)px;/);
   assert.match(css, /\.motion-toggle\[hidden\] \{ display: none; \}/);
   assert.match(css, /html\[data-ambient="paused"\] \.wd \{ opacity: 1; filter: none; \}/);
-  // unlit statement words keep 3:1 (opacity floor 0.4) with at most 1px of blur
-  assert.match(css, /\.wd \{ opacity: calc\(0\.4 \+ 0\.6 \* var\(--w, 1\)\); filter: blur\(calc\(\(1 - var\(--w, 1\)\) \* 1px\)\); \}/);
+  // unlit statement words keep 3:1 (opacity floor --unlit: 0.4 in dark, 0.52 in light) with at most 1px of blur
+  assert.match(css, /\.wd \{ opacity: calc\(var\(--unlit\) \+ \(1 - var\(--unlit\)\) \* var\(--w, 1\)\); filter: blur\(calc\(\(1 - var\(--w, 1\)\) \* 1px\)\); \}/);
+  assert.match(css.match(/:root \{[\s\S]*?\n\}/)[0], /--unlit: 0\.4;/);
   assert.doesNotMatch(intro, /innerHTML|insertAdjacentHTML|outerHTML/);
 });
 
@@ -669,9 +694,328 @@ test("the Chapters palette lives in :root, and theme-color matches the ground", 
     ["--on-accent", "#0a0a0a"]]) {
     assert.match(root, new RegExp(`${token}: ${hex};`), token);
   }
-  for (const page of [html, notFound]) assert.match(page, /<meta name="theme-color" content="#0a0a0a">/);
+  // The first paint is dark; theme.js copies data-dark or data-light into content (the light ground).
+  for (const page of [html, notFound]) {
+    assert.match(page, /<meta name="theme-color" content="#0a0a0a" data-dark="#0a0a0a" data-light="#e6e3dd">/);
+    assert.match(page, /<meta name="color-scheme" content="dark">/);
+  }
   assert.match(css, /::selection \{ background: var\(--accent\); color: var\(--on-accent\); \}/);
-  assert.match(css, /:focus-visible \{ outline: 2px solid var\(--accent\);/);
+  // The focus ring is its own token: the CTA's orange in dark, a deeper orange on the light ground (the fill is under
+  // 3:1 there).
+  assert.match(css, /:focus-visible \{ outline: 2px solid var\(--focus\);/);
+  assert.match(root, /--focus: var\(--accent\);/);
+  assert.match(root, /--accent-text: var\(--accent-hi\);/);
+});
+
+// The light theme (owner, PRODUCT.md 2026-12-18: ship direction b "Daylight studio"; first visit dark, the system
+// setting not followed, stored per origin in localStorage "theme", no cookie). The wipe is checked in a browser
+// outside the repo (see README.md); these keep the contracts that would break silently, and run theme.js itself.
+test("theme.js: dark by default, stored in localStorage \"theme\" only, a wipe from the control, instant without motion", () => {
+  assert.ok(themeJs, "public/assets/theme.js ships");
+  assert.match(themeJs, /const KEY = "theme";/);
+  assert.match(themeJs, /localStorage\.getItem\(KEY\) === "light" \? "light" : "dark"/, "anything but a stored light is dark");
+  assert.match(themeJs, /localStorage\.setItem\(KEY, next\)/);
+  assert.match(themeJs, /catch \{ return "dark"; \}/, "blocked storage falls back to dark");
+  // first visit is dark: the system preference is never read, and nothing is kept in a cookie
+  assert.doesNotMatch(themeJs, /prefers-color-scheme|document\.cookie/);
+  assert.match(themeJs, /root\.dataset\.theme = next;/);
+  assert.match(themeJs, /meta\.content = meta\.dataset\[next\]/);
+  // the wipe: one view transition, its new layer clipped by a circle from the pressed control, 380 to 500 ms
+  // the choice is made at the press; each update callback applies the latest choice when it runs (theme.js run below)
+  assert.match(themeJs, /document\.startViewTransition\(\(\) => apply\(theme\)\)/);
+  assert.match(themeJs, /pseudoElement: "::view-transition-new\(root\)"/);
+  assert.match(themeJs, /Math\.min\(500, Math\.max\(380, radius \* 0\.3\)\)/);
+  assert.match(themeJs, /const WIPE_EASE = "cubic-bezier\(0\.45, 0, 0\.2, 1\)";/, "the wipe uses --ease-sweep");
+  // no wipe without the API, with reduced motion, or with the site's motion paused
+  assert.match(themeJs, /if \(!document\.startViewTransition \|\| lessMotion\(\)\) \{ apply\(next\); return; \}/);
+  assert.match(themeJs, /prefers-reduced-motion: reduce/);
+  assert.match(themeJs, /root\.dataset\.ambient === "paused"/);
+  // other tabs and a bfcache restore follow the stored choice
+  assert.match(themeJs, /addEventListener\("storage"/);
+  assert.match(themeJs, /addEventListener\("pageshow"/);
+  // the wipe's flag is cleared only by the transition that set it (a second press mid-wipe wins)
+  assert.match(themeJs, /if \(id === wipes\) delete root\.dataset\.wipe;/);
+});
+
+// theme.js run in a stand-in page: a document with the theme-color meta, localStorage, and a startViewTransition that,
+// like the browser, runs each update callback later (12 to 89 ms after the press in Chromium), never during the press.
+function themePage(source, { stored = null, transitions = true } = {}) {
+  const store = new Map(stored ? [["theme", stored]] : []);
+  const on = {};
+  const listen = (type, fn) => { (on[type] ||= []).push(fn); };
+  const root = { dataset: {}, animate: () => ({}) };
+  const meta = { dataset: { dark: "#0a0a0a", light: "#e6e3dd" }, content: "#0a0a0a" };
+  const events = [];
+  const pending = [];
+  class Element { closest() { return this; } getBoundingClientRect() { return { left: 1200, top: 20, width: 32, height: 32 }; } }
+  const document = {
+    documentElement: root,
+    querySelector: (s) => (s === 'meta[name="theme-color"]' ? meta : null),
+    addEventListener: listen,
+    dispatchEvent: (e) => { events.push(e.detail.theme); },
+  };
+  if (transitions) {
+    document.startViewTransition = (update) => {
+      let done;
+      const ran = new Promise((r) => { done = r; });
+      pending.push(() => { update(); done(); });
+      return { ready: ran, finished: ran };
+    };
+  }
+  const window = { matchMedia: () => ({ matches: false }), innerWidth: 1280, innerHeight: 720, addEventListener: listen };
+  const localStorage = { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => { store.set(k, String(v)); } };
+  class CustomEvent { constructor(type, o) { this.type = type; this.detail = o.detail; } }
+  vm.runInNewContext(source, { window, document, localStorage, CustomEvent, Element, Math, Promise });
+  const control = new Element();
+  return {
+    root, meta, events, store,
+    press: () => { for (const fn of on.click || []) fn({ target: control }); },
+    // Run the waiting update callbacks, in the order they were queued or reversed.
+    settle: (reverse = false) => { const q = pending.splice(0); for (const f of reverse ? q.reverse() : q) f(); },
+  };
+}
+
+// portfolio.abhinesh.codes ships the same file (theme.js at the root of its own repo, which pins the same hash). An
+// edit made here alone fails this test: change both copies together and update both pins.
+const THEME_JS_SHA256 = "2d09d9f40151336064c0bbd56ec907ceccf9fb727337beeb8fa89c5bc7a4ed21";
+test("theme.js is the file shared with the Portfolio, byte for byte (line endings aside)", () => {
+  assert.equal(createHash("sha256").update(themeJs).digest("hex"), THEME_JS_SHA256);
+});
+
+// The theme's design notes live in an ignored folder: tracked text explains itself instead of citing them. (The pattern
+// is built in pieces so this file does not match itself.)
+test("tracked text cites no design note or check script from the ignored folder", () => {
+  const cites = new RegExp(["THEME", "-SPEC|check", "-theme\\.cjs|b3 check", "\\.cjs|the par", "ent's call"].join(""), "i");
+  for (const f of ["README.md", "DESIGN.md", "PRODUCT.md", "tests/site.test.mjs", "public/assets/theme.js", "public/assets/theme-light.css"]) {
+    assert.doesNotMatch(read(f), cites, f);
+  }
+});
+
+test("theme.js run: a stored light applies at once; rapid presses always end on the last press's theme", () => {
+  assert.ok(themeJs, "public/assets/theme.js ships");
+  // first paint: the stored choice, and dark for anything else
+  assert.equal(themePage(themeJs, { stored: "light" }).root.dataset.theme, "light");
+  assert.equal(themePage(themeJs, { stored: "blue" }).root.dataset.theme, "dark");
+  const first = themePage(themeJs);
+  assert.equal(first.root.dataset.theme, "dark");
+  assert.equal(first.meta.content, "#0a0a0a");
+  // One press: the stored choice changes at once, the page when the transition's update runs.
+  const one = themePage(themeJs);
+  one.press();
+  assert.equal(one.store.get("theme"), "light");
+  one.settle();
+  assert.equal(one.root.dataset.theme, "light");
+  assert.equal(one.meta.content, "#e6e3dd");
+  // Two presses before the first update has run (one task, or a key repeat): back to dark, page and storage agree.
+  for (const reverse of [false, true]) {
+    for (const [presses, want] of [[2, "dark"], [3, "light"], [4, "dark"]]) {
+      const p = themePage(themeJs);
+      for (let i = 0; i < presses; i++) p.press();
+      assert.equal(p.store.get("theme"), want, `${presses} presses: stored`);
+      p.settle(reverse);
+      assert.equal(p.root.dataset.theme, want, `${presses} presses${reverse ? ", updates in reverse" : ""}: page`);
+      assert.equal(p.events.at(-1), want, `${presses} presses: the last themechange`);
+    }
+  }
+  // Without the API (or with less motion) the switch is instant, and presses alternate.
+  const instant = themePage(themeJs, { transitions: false });
+  instant.press();
+  assert.equal(instant.root.dataset.theme, "light");
+  instant.press();
+  assert.equal(instant.root.dataset.theme, "dark");
+  assert.equal(instant.store.get("theme"), "dark");
+});
+
+test("the theme control: a static button in the bar after Pause motion's slot, named for its action, hidden without JS", () => {
+  const end = html.match(/<div class="bar-end">([\s\S]*?)<\/div>/)?.[1] ?? "";
+  const button = end.match(/<button class="theme-toggle" type="button" data-theme-toggle>([\s\S]*?)<\/button>/);
+  assert.ok(button, "the control sits in .bar-end");
+  // intro.js prepends Pause motion to .bar-end, so the order is Pause motion, theme, clock (tab order the same)
+  assert.ok(end.indexOf("data-theme-toggle") < end.indexOf("data-clock"), "the control comes before the clock");
+  assert.equal([...html.matchAll(/data-theme-toggle/g)].length, 1, "one control");
+  // two visually hidden names, one per theme; CSS removes the one that does not apply, so the name is the action
+  assert.match(button[1], /<span class="theme-name to-light">Switch to light theme<\/span>/);
+  assert.match(button[1], /<span class="theme-name to-dark">Switch to dark theme<\/span>/);
+  assert.equal([...button[1].matchAll(/<svg [^>]*aria-hidden="true" focusable="false"/g)].length, 2, "the sun and the moon are decorative");
+  assert.doesNotMatch(button[0], /aria-pressed|aria-label|title=/, "the spans are the name; a name that changes carries no pressed state");
+  // hidden until theme.js has set html[data-theme], so without JS there is no dead control
+  assert.match(block(css, ".theme-toggle {"), /display: none;/);
+  assert.match(css, /html\[data-theme\] \.theme-toggle \{ display: inline-flex; \}/);
+  assert.match(css, /html\[data-theme="light"\] \.theme-toggle \.to-light, html:not\(\[data-theme="light"\]\) \.theme-toggle \.to-dark \{ display: none; \}/);
+  assert.match(css, /\.theme-toggle \.i-moon, html\[data-theme="light"\] \.theme-toggle \.i-sun \{ display: none; \}/);
+  // a 32 px box with a 44 px target, the same outline as Pause motion; the names are visually hidden, not removed
+  const t = block(css, ".theme-toggle {");
+  assert.match(t, /width: 32px;/);
+  assert.match(t, /height: 32px;/);
+  assert.match(css, /\.theme-toggle::before \{ content: ""; position: absolute; inset: -7px; \}/);
+  assert.match(block(css, ".theme-name {"), /clip-path: inset\(50%\);/);
+  // the tour's Skip control never sits on it
+  assert.match(tour, /document\.querySelectorAll\("a, \.motion-toggle, \.theme-toggle"\)/);
+  // the 404 page follows the stored theme (head script and light rules) but has no control (owner, 2026-12-18)
+  assert.doesNotMatch(notFound, /data-theme-toggle/);
+  // the sun and the moon are Lucide's; their licence notice ships
+  assert.match(read("public/assets/ICONS-LICENSE.txt"), /Lucide sun and moon/);
+});
+
+// Ship check (2026-12-18): with both bar controls, the bar did not fit under 360 px: at 320 x 640 "Pause motion" sat
+// 12 px over the site's name (measured in a browser, intro at 320). There the clock keeps its time and its city stays in the
+// accessible text, visually hidden, only while the motion control is shown (without JS or with reduced motion there is
+// one control and the whole clock fits).
+test("narrow phones: the bar fits its name, both controls and the clock", () => {
+  assert.match(html, /<p class="micro micro-end"><span class="clock-city">Dehradun<\/span> <time class="clock" data-clock>India<\/time><\/p>/);
+  assert.equal([...css.matchAll(/@media \(max-width: 359px\) \{/g)].length, 1, "one narrow-phone block");
+  const narrow = block(css, "@media (max-width: 359px) {");
+  const rule = narrow.match(/\.bar-end:has\(> \.motion-toggle:not\(\[hidden\]\)\) \.clock-city \{([^}]*)\}/);
+  assert.ok(rule, "the city hides only under 360 px and only while the motion control is shown");
+  for (const d of ["position: absolute;", "width: 1px;", "height: 1px;", "overflow: hidden;", "clip-path: inset(50%);", "white-space: nowrap;"]) {
+    assert.ok(rule[1].includes(d), `visually hidden, not removed: ${d}`);
+  }
+  assert.doesNotMatch(rule[1], /display: none|visibility: hidden/);
+  assert.doesNotMatch(css.replace(/@media \(max-width: 359px\) \{[\s\S]*?\n\}/g, ""), /\.clock-city \{/, "the city shows at every other width");
+});
+
+test("the wipe: only while html[data-wipe], the new theme's layer above the old, no blend, the page stays clickable", () => {
+  assert.match(css, /html\[data-wipe\]::view-transition \{ pointer-events: none; \}/);
+  assert.match(css, /html\[data-wipe\]::view-transition-image-pair\(root\) \{ isolation: auto; \}/);
+  const pair = block(css, "html[data-wipe]::view-transition-old(root),\nhtml[data-wipe]::view-transition-new(root) {");
+  assert.match(pair, /animation: none;/);
+  assert.match(pair, /mix-blend-mode: normal;/);
+  assert.match(css, /html\[data-wipe\]::view-transition-old\(root\) \{ z-index: 0; \}/);
+  assert.match(css, /html\[data-wipe\]::view-transition-new\(root\) \{ z-index: 1; \}/);
+  // nothing else touches the view transition pseudo-elements
+  assert.equal([...css.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/::view-transition/g)].length, 6);
+  assert.doesNotMatch(light, /::view-transition/);
+});
+
+// Rules of theme-light.css as [selector list, body], comments dropped, at-rule wrappers unwrapped.
+function rulesOf(source) {
+  const code = source.replace(/\/\*[\s\S]*?\*\//g, "");
+  const out = [];
+  const walk = (text) => {
+    let i = 0;
+    while (i < text.length) {
+      const open = text.indexOf("{", i);
+      if (open < 0) break;
+      const head = text.slice(i, open).trim();
+      let depth = 0, end = open;
+      for (; end < text.length; end++) {
+        if (text[end] === "{") depth++;
+        else if (text[end] === "}" && --depth === 0) break;
+      }
+      const body = text.slice(open + 1, end);
+      if (head.startsWith("@")) walk(body);
+      else out.push([head, body]);
+      i = end + 1;
+    }
+  };
+  walk(code);
+  return out;
+}
+
+test("theme-light.css: every rule scoped to the light theme, the b tokens, nothing that flattens the 3D set", () => {
+  assert.ok(light, "public/assets/theme-light.css ships");
+  const rules = rulesOf(light);
+  assert.ok(rules.length > 5);
+  for (const [sel] of rules) {
+    for (const s of sel.split(/,(?![^(]*\))/).map((x) => x.trim())) assert.match(s, /^html\[data-theme="light"\]/, s);
+  }
+  const tokens = block(light, 'html[data-theme="light"] {');
+  for (const [token, value] of [["--ink", "#e6e3dd"], ["--ink-2", "#dad6cf"], ["--line", "#c6c2ba"], ["--paper", "#0a0a0a"],
+    ["--paper-2", "#2b2927"], ["--muted", "#55514a"], ["--accent-text", "#9c2f06"], ["--focus", "#9c2f06"], ["--unlit", "0.52"],
+    ["--outline-a", "0.3"], ["--ground-rgb", "230 227 221"], ["--figure-rgb", "10 10 10"]]) {
+    assert.ok(tokens.includes(`${token}: ${value};`), token);
+  }
+  assert.match(tokens, /color-scheme: light;/);
+  // the CTA keeps the brand orange and its ink label in both themes
+  assert.doesNotMatch(tokens, /--accent:|--accent-hi:|--on-accent:/);
+  // a blend mode, filter or mask on the 3D set flattened its space in a probe
+  for (const [sel, body] of rules) {
+    if (/\.(cam|drift|rig|scr)\b|\.scr-/.test(sel)) assert.doesNotMatch(body, /mix-blend-mode|filter|mask/, sel);
+  }
+  // animations only with motion allowed, as in chapters.css
+  const moving = [...light.matchAll(/@media (?:\([^)]*\) and )*\(prefers-reduced-motion: no-preference\)/g)].map((m) => block(light, m[0]));
+  let outside = light;
+  for (const m of moving) outside = outside.replace(m, "");
+  assert.doesNotMatch(outside, /animation:\s*(?!none)[a-z]/);
+  // linked, versioned, from both pages
+  for (const page of [html, notFound]) assert.ok(page.includes(`<link rel="stylesheet" href="${asset("assets/theme-light.css")}">`));
+});
+
+// Fixes from the review of direction b (2026-12-18), Hub side.
+test("light review fixes: soft intro strips, a quieter far screen, chapters 03 and 04 without the dark grade", () => {
+  // 1. The intro's floor and ceiling strips feather into the set: no gradient in their mask has a hard stop (an
+  //    opaque and a clear stop at the same place cut the passing screens with a straight edge).
+  const veil = rulesOf(light).find(([sel]) => sel === 'html[data-theme="light"] .set-veil')?.[1] ?? "";
+  const mask = veil.match(/(?:^|\n)\s*mask-image:\s*([^;]+);/)?.[1] ?? "";
+  const grads = [...mask.matchAll(/linear-gradient\(/g)].map((m) => {
+    let depth = 1, i = m.index + m[0].length;
+    for (; depth; i++) depth += mask[i] === "(" ? 1 : mask[i] === ")" ? -1 : 0;
+    return mask.slice(m.index + m[0].length, i - 1);
+  });
+  assert.equal(grads.length, 2, "a floor and a ceiling");
+  for (const g of grads) {
+    const stops = g.split(/,(?![^(]*\))/).slice(1).map((s) => s.trim());
+    const pos = stops.map((s) => s.replace(/^(#000|transparent|rgb\([^)]*\))\s*/, ""));
+    assert.equal(new Set(pos).size, pos.length, `hard stop in ${g}`);
+    assert.match(stops.at(-1), /^transparent /, g);
+  }
+  assert.match(veil, /-webkit-mask-image:\s/);
+  // 2. The far screen at rest: about 0.6 (0.82 was a heavy smudge beside the CTA).
+  assert.match(light, /html\[data-theme="light"\] \.scr-f \{ opacity: 0\.6; \}/);
+  // The CTA's orange is 2.43:1 against the light ground: a keyline in the deeper orange (5.81:1) draws its edge,
+  // and the fill stays the brand orange.
+  assert.match(block(light, 'html[data-theme="light"] .cta {'), /, 0 0 0 1px var\(--accent-text\);/);
+  // 5. Chapters 03 and 04 are light captures with the dark page's grade baked in (a falloff to dark at the edges,
+  //    grade.py: multiply by 1 - 0.58 * smoothstep((r - 0.55) / 0.45)) and dimmed by brightness(0.9). On the light
+  //    page they read grey, so in light the dimming is off and a color-dodge layer divides the falloff back out:
+  //    dodge gives base / (1 - s), so s = 0.58 * smoothstep(...) restores the capture exactly.
+  assert.match(light, /html\[data-theme="light"\] :is\(\.ch3, \.ch4\) \.ch-clip img \{ filter: none; \}/);
+  const lift = rulesOf(light).find(([sel]) => sel === 'html[data-theme="light"] :is(.ch3, .ch4) .ch-clip::before')?.[1] ?? "";
+  assert.match(lift, /mix-blend-mode: color-dodge;/);
+  assert.match(lift, /pointer-events: none;/);
+  // the layer has the image's box and moves with it (the parallax --p is set on the chapter's media box)
+  assert.match(lift, /height: 112%;/);
+  assert.match(lift, /transform: translate3d\(0, var\(--p, 0%\), 0\);/);
+  assert.match(js, /m\.box\.style\.setProperty\("--p", /);
+  const ss = (t) => t * t * (3 - 2 * t);
+  const want = [];
+  for (let r = 55; r <= 100; r += 5) want.push([Math.round(255 * 0.58 * ss((r / 100 - 0.55) / 0.45)), r]);
+  const stops = [...lift.matchAll(/rgb\((\d+) \1 \1\) (\d+)%/g)].map((m) => [Number(m[1]), Number(m[2])]);
+  assert.deepEqual(stops, want);
+  assert.match(lift, /radial-gradient\(ellipse farthest-corner at 50% 50%, /);
+});
+
+// Second review of b (2026-12-18): while the hero scrolls away, the screen (held back by the parallax) passes behind
+// the ink name, which fell to 2:1 on phones, and the sweep's deeper foot met the page at the hero's bottom edge in a
+// straight line. In light the name carries a floor of the ground: it moves with the name, so whatever passes behind
+// the name sinks into it, and it runs to the hero's bottom edge, so the set ends on the page's own colour. At rest it
+// is off (the screen and its shadow are untouched); it comes up over the first sixteenth of the view's scroll.
+test("light: a floor of the ground behind the name while the hero scrolls away, off at rest", () => {
+  const rule = (s) => rulesOf(light).find(([sel]) => sel === s)?.[1] ?? "";
+  assert.match(rule('html[data-theme="light"] .name'), /position: relative;/);
+  const floor = rule('html[data-theme="light"] .name::before');
+  assert.ok(floor, "the floor rule");
+  for (const d of ['content: "";', "position: absolute;", "z-index: -1;", "pointer-events: none;"]) assert.ok(floor.includes(d), d);
+  // edge to edge and down past the hero's foot; the hero clips it at its own edges
+  assert.match(floor, /left: -50vw;/);
+  assert.match(floor, /right: -50vw;/);
+  assert.match(floor, /bottom: -100vh;/);
+  assert.match(block(css, ".hero {"), /overflow: clip;/);
+  assert.match(block(css, ".hero {"), /isolation: isolate;/, "z-index -1 stays inside the hero, above the set");
+  // it rises from nothing above the name to the page's ground at the name's top, with no hard stop
+  assert.match(floor, /top: calc\(-1 \* var\(--floor-feather\)\);/);
+  const grad = floor.match(/background: linear-gradient\(180deg, ([^;]+)\);/)?.[1] ?? "";
+  const stops = grad.split(/,(?![^(]*\))/).map((s) => s.trim());
+  assert.match(stops[0], /^rgb\(var\(--ground-rgb\) \/ 0\) 0%$/, "clear at the top");
+  assert.match(stops.at(-1), /^var\(--ink\) var\(--floor-feather\)$/, "the page's own ground by the name's top");
+  const pos = stops.map((s) => s.replace(/^(rgb\(var\(--ground-rgb\) \/ [\d.]+\)|var\(--ink\))\s+/, ""));
+  assert.ok(pos.every((p) => /^(0%|calc\([\d.]+ \* var\(--floor-feather\)\)|var\(--floor-feather\))$/.test(p)), pos.join(" | "));
+  assert.equal(new Set(pos).size, pos.length, `hard stop in ${grad}`);
+  // off at rest, full after a sixteenth of the view: chapters.js writes --dim (scroll / view height) on the hero
+  assert.match(floor, /opacity: min\(1, calc\(var\(--dim, 0\) \* 16\)\);/);
+  assert.match(js, /hero\.style\.setProperty\("--dim", Math\.min\(1, y \/ vh\)\.toFixed\(3\)\);/);
+  // the name, not the 3D set: nothing in the rig changes
+  assert.doesNotMatch(floor, /mix-blend-mode|filter|mask/);
 });
 
 test("icons: every inline SVG is decorative and the arrow's licence ships", () => {
@@ -722,7 +1066,7 @@ test("the Portfolio plate: <picture> art direction, the smiley plate under 760px
 });
 
 test("payload: the page's JavaScript stays under 30 KB gzip", () => {
-  const size = ["public/assets/intro.js", "public/assets/chapters.js", "public/assets/tour.js"]
+  const size = ["public/assets/theme.js", "public/assets/intro.js", "public/assets/chapters.js", "public/assets/tour.js"]
     .map((f) => gzipSync(readFileSync(join(ROOT, f)), { level: 9 }).length)
     .reduce((a, b) => a + b, 0);
   assert.ok(size < 30 * 1024, `${size} bytes gzip`);

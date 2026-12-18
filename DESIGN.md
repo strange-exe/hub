@@ -20,6 +20,14 @@ colors:
   bezel-edge-shade: "rgba(0, 0, 0, 0.6)"
   bloom: "rgba(46, 204, 143, 0.075)"
   cta-light: "rgba(255, 255, 255, 0.4)"
+  light-ink: "#e6e3dd"
+  light-ink-2: "#dad6cf"
+  light-line: "#c6c2ba"
+  light-paper: "#0a0a0a"
+  light-paper-2: "#2b2927"
+  light-muted: "#55514a"
+  light-accent-text: "#9c2f06"
+  light-shade: "rgb(38 30 22 / 0.38)"
 typography:
   name:
     fontFamily: "Archivo, Archivo Fallback, Arial, system-ui, -apple-system, Segoe UI, sans-serif"
@@ -204,10 +212,15 @@ are (see PRODUCT.md).
   (`public/assets/intro.js`, `public/assets/tour.js`).
 - Complete without JavaScript: every link works, the hero shows its rest frame, the statement is plain text, and
   nothing moves.
+- Dark by default, with a light theme ("Daylight studio", owner, 2026-12-18) one press away: the new theme grows as a
+  circle out of the control that was pressed. The choice is kept per site in `localStorage` `theme`; the system
+  setting is not followed, so a first visit is always dark.
 
 ## Colors
 
-Every colour is a token in the `:root` block of `public/assets/chapters.css`; `theme-color` is #0a0a0a on both pages.
+Every colour is a token in the `:root` block of `public/assets/chapters.css` (the dark theme, and the only theme
+without JavaScript); the light theme overrides some of them in `public/assets/theme-light.css` (below). `theme-color`
+is #0a0a0a on both pages at first paint; `theme.js` sets it to the meta's `data-light` (#e6e3dd) in light.
 
 - **Ink** (#0a0a0a, `--ink`): the ground, the Skip control's fill, and text on the accent (`--on-accent`).
 - **Ink 2** (#151513, `--ink-2`): the empty ground of a chapter frame before its image loads.
@@ -216,10 +229,11 @@ Every colour is a token in the `:root` block of `public/assets/chapters.css`; `t
 - **Paper** (#f2f0eb, `--paper`): the name, headings, the statement, micro labels, the motion control.
 - **Paper 2** (#d6d3cc, `--paper-2`): chapter descriptions.
 - **Muted** (#a9a59e, `--muted`): the "Also" label, the cue, the numerals, the footer note.
-- **Accent** (#ff5a1f, `--accent`): the CTA fill, focus rings, `::selection`, the tour's progress hairline.
-- **Accent Hi** (#ff7b4a, `--accent-hi`): hover colour of the micro links, the motion control and the Skip label
-  (keyboard focus shows the focus ring instead), hover and focus colour of a chapter's "Open <host>" line; the CTA's
-  hover fill.
+- **Accent** (#ff5a1f, `--accent`): the CTA fill, focus rings (`--focus`), `::selection`, the tour's progress
+  hairline.
+- **Accent Hi** (#ff7b4a, `--accent-hi`): hover colour of the micro links, the motion and theme controls and the Skip
+  label (keyboard focus shows the focus ring instead), hover and focus colour of a chapter's "Open <host>" line
+  (`--accent-text`); the CTA's hover fill.
 
 The set's own light, used only inside the hero set and never on interface elements:
 - **Bezel highlight** (#262421): the lit top edge of each bezel's gradient.
@@ -253,6 +267,50 @@ five widths): every 150ms of the intro and at many phases of the ambient loop, l
 `.set-light` sit only where text does; during the intro, `.set-veil` darkens a pool behind the intro text (top left),
 a thin top edge and the foot from 760px (phones keep bands at the top and the foot), so the products stay lit and no
 product screen passes behind the intro line or the CTA.
+
+### Light theme ("Daylight studio")
+
+The owner chose this direction from three rendered light themes on 2026-12-18. The room turns light and the objects stay what they are:
+the screens, their frames and every plate are the same dark hardware (the plates show the Portfolio in its default
+theme, so no new image ships), standing on a warm-grey studio sweep. Shadow appears only in the set, where an object
+rests on a surface. Every rule lives in `public/assets/theme-light.css`, scoped to `html[data-theme="light"]`.
+
+| Token | Light | Use |
+|---|---|---|
+| `--ink` / `--ink-2` | #e6e3dd / #dad6cf | the ground (the sweep's middle) and empty frames |
+| `--line` | #c6c2ba | hairlines, decorative |
+| `--paper` / `--paper-2` / `--muted` | #0a0a0a / #2b2927 / #55514a | text, as in dark |
+| `--accent-text`, `--focus` | #9c2f06 | link and control hover, the chapter "Open" line, focus rings (the orange fill is 2.43:1 on this ground, so it never carries text or focus here) |
+| `--accent`, `--accent-hi`, `--on-accent` | unchanged | the CTA keeps the brand orange and its ink label |
+| `--unlit` / `--outline-a` | 0.52 / 0.3 | unlit statement words; the bar controls' outline (decorative) |
+| `--ground-rgb` / `--figure-rgb` | 230 227 221 / 10 10 10 | scrims to the ground; hairlines in the figure colour |
+| set shadow | rgb(38 30 22 / 0.34 to 0.38) | the Portfolio screen's contact and soft shadows, down and left of the key light |
+
+| Pair (light) | Ratio | Needs |
+|---|---|---|
+| paper on ink | 15.46:1 | 4.5:1 |
+| paper-2 on ink | 11.31:1 | 4.5:1 |
+| muted on ink / ink-2 | 6.16:1 / 5.45:1 | 4.5:1 |
+| accent-text on ink | 5.81:1 | 4.5:1 |
+| on-accent on accent (CTA label) | 6.35:1 | 4.5:1 |
+| unlit statement word (paper at 0.52) | 3.74:1 | 3:1 (large text) |
+| focus ring on ink / ink-2 | 5.81:1 / 5.14:1 | 3:1 |
+| theme control icon on ink | 15.46:1 | 3:1 |
+| CTA keyline (accent-text) on ink; the orange fill itself | 5.81:1; 2.43:1 | 3:1 (the keyline draws the edge) |
+
+The hero in light: the sweep is lighter behind the screen (#f6f4f0 at 66% 34%) and a shade deeper at the foot
+(#dedad3); the rest scrim keeps only the scroll dim; the bloom and the spill plates are off; the far screen rests at
+opacity 0.6. As the hero scrolls away the parallax holds the screen back behind the ink name, so the name carries a
+floor of the ground (`.name::before`): clear 0.45em above the name, the page's ground from the name's top to the
+hero's foot. It is off at rest and up within the first sixteenth of the view's scroll (`--dim`), so the screen sinks
+into it before reaching the name (3:1 or more under the name at every size, was 2:1 on phones) and the set ends on the
+page's own colour, with no edge at the hero's foot. During the intro the scrim is two strips of the sweep, a floor behind the foot row and a ceiling behind
+the bar, each opaque behind its text and feathered over the next 96px, so a passing screen sinks into them and is
+never cut by a straight edge; they hold until 3000ms and leave in 200ms. Chapter 01's calendar band ends on a clean
+edge with the title below it. Chapters 03 and 04 are captures of light pages with the dark grade baked in (a falloff
+to dark at the edges): in light their 0.9 brightness is off and a `color-dodge` layer with the inverse falloff
+returns them to the captured paper. Its greys (`rgb(0 0 0)` at 55% to `rgb(148 148 148)` at 100%) are that falloff
+computed stop by stop, not palette colours; change them only if the captures are graded again.
 
 ### Named Rules
 **The One Accent Rule.** #ff5a1f marks the one action, focus, selection and the tour's progress. Nothing decorative
@@ -344,9 +402,9 @@ No drop shadows or glows on interface elements.
 
 Controls have a 2px radius (the CTA, the motion control, the Skip control). In the hero set the Portfolio screen is
 22px with an 11px glass; the passing screens' bezels are 18px with 9px glass. On phones: the Portfolio screen 16px
-(glass 8px), the other bezels 12px (glass 7px). Icons are Lucide's arrow-up-right and arrow-down, drawn inline and
-`aria-hidden` (ISC; notice in `public/assets/ICONS-LICENSE.txt`); the motion control's pause and play marks are plain
-paths.
+(glass 8px), the other bezels 12px (glass 7px). Icons are Lucide's arrow-up-right, arrow-down, sun and moon, drawn
+inline and `aria-hidden` (ISC; notice in `public/assets/ICONS-LICENSE.txt`); the motion control's pause and play marks
+are plain paths.
 
 ## Imagery
 
@@ -364,7 +422,9 @@ cut by the frame, are accepted.
 Owner's brief: entrances ease out, exits ease in, nothing overshoots. Linear timing exists only between the sampled
 points of the ambient loop's closed paths, which have no start or end to ease, and in one opacity fade: on phones the
 Revlens AI screen leaves the wide shot at an even pace (with ease-in it held full, then left the frame as an empty
-panel). Stepped timing, `steps(45, end)`, is used once: the grid fill, one grid column per step.
+panel); in the light theme it leaves at that pace at every width, because its out-of-focus halo would otherwise sit
+dark under the intro line, where the dark theme has its scrim pool. Stepped timing, `steps(45, end)`, is used once:
+the grid fill, one grid column per step.
 
 | Token | Value | Used for |
 |---|---|---|
@@ -417,9 +477,18 @@ panel). Stepped timing, `steps(45, end)`, is used once: the grid fill, one grid 
   page asks for no frames, and only the three loops run. `chapters.js` sets `html[data-entrance="done"]` when every
   finite entrance animation has finished.
 - **The opening tour (`tour.js`):** see below.
-- **Reduced motion:** no intro, no loop, no motion control, no reveals, no parallax, the statement is not split,
-  anchors jump, and the tour never runs (it stops in place if reduced motion turns on mid-tour; the loop and the
-  control go too).
+- **The theme wipe (`theme.js`, in `<head>` before the stylesheets):** a press of the theme control calls
+  `document.startViewTransition`; the new theme's layer (`::view-transition-new(root)`) grows as a circle from the
+  control's centre to the farthest corner plus 96px, with a hard edge, in 0.3ms per px of radius held between 380
+  and 500ms, on `--ease-sweep` (Web Animations, so no inline style). `html[data-wipe]` is set for that one transition:
+  under it the default cross-fade is off, the two layers do not blend, the old theme lies still underneath and the
+  page stays clickable. The new layer grows in both directions, so the motion always means "this theme arrives from
+  the control". No wipe, an instant switch, without the API, with reduced motion, or with motion paused by the
+  "Pause motion" control. A second press during a wipe starts a new one and the last press wins. A press during the
+  intro ends it first (any input does), then the wipe plays over the rest frame.
+- **Reduced motion:** no intro, no loop, no motion control, no reveals, no parallax, no theme wipe, the statement is
+  not split, anchors jump, and the tour never runs (it stops in place if reduced motion turns on mid-tour; the loop
+  and the control go too).
 
 ### The opening tour
 - Runs once per browser tab session, with the intro (`sessionStorage` `hub-tour`, shared with `intro.js`; once per
@@ -449,16 +518,29 @@ panel). Stepped timing, `steps(45, end)`, is used once: the grid fill, one grid 
   top, an 18% ink line at the foot: an edge, not a glow); the label, then the host after a hairline, then an arrow that
   nudges up-right on hover and focus. Hover: accent-hi fill and the CTA light crosses once (650ms, `--ease-sweep`);
   leaving resets it at once. Press: scale 0.98. Focus ring 2px paper, 4px offset. On phones the hero's CTA spans the
-  column, label and host stacked at the left and the arrow at the right edge. The 404 page uses the same button for
-  "Try the same path on portfolio.abhinesh.codes", with the host and the arrow kept together on one line.
+  column, label and host stacked at the left and the arrow at the right edge. In the light theme the fill stays the
+  brand orange (2.43:1 against the ground) and a 1px `--accent-text` keyline (5.81:1) draws the button's edge. The
+  404 page uses the same button for "Try the same path on portfolio.abhinesh.codes", with the host and the arrow kept
+  together on one line.
 - **Motion control ("Pause motion"):** 32px tall, 13px 500 paper label after a pause (or play) mark, a hairline
   outline at 20% paper, 2px radius, transparent ground; hover turns it accent-hi. A 32px icon on phones, its name
   visually hidden. Negative margins keep the bar's row at its text height, so adding it moves nothing.
+- **Theme control (`theme.js`):** a static `<button>` in the bar after "Pause motion" and before the clock (tab order
+  the same), shown only once `theme.js` has set `html[data-theme]`, so there is never a dead control without
+  JavaScript. A 32px square in the motion control's outline, with a 44px target; the icon is the theme a press
+  switches to (Lucide sun while dark, moon while light, 16px, stroke 1.7). Its name is the action,
+  "Switch to light theme" or "Switch to dark theme", from two visually hidden spans of which CSS removes the one that
+  does not apply, so the name cannot disagree with the theme; no `aria-pressed`, as with the motion control. Hover turns it
+  `--accent-text`. The choice is kept in `localStorage` `theme` per site, no cookie; other tabs follow it. The 404
+  page loads `theme.js` and the light rules, so it follows the stored theme, without a control of its own. Under
+  360px, while both controls show, the clock's city ("Dehradun") is visually hidden and stays in its accessible
+  text: at 320px the name, both controls and the whole clock do not fit (the motion control sat over the name).
 - **Micro links (the "Also" row, Resume, the close):** 13px, underlined at 40% paper, 32px tall; hover turns them
   accent-hi (keyboard focus shows the focus ring). In the intro, each project link shows a 2px accent-hi tick under its label while its screen is lit.
 - **Chapters:** a whole-chapter link (the title link's `::after` covers the chapter), numeral, frame, title, one
   sentence and "Open <host>". Hover and focus brighten the image and nudge the arrow.
-- **Focus:** `:focus-visible` is a 2px accent outline, 3px offset; the chapter link draws it around the whole chapter.
+- **Focus:** `:focus-visible` is a 2px `--focus` outline (the accent in dark, #9c2f06 in light), 3px offset; the
+  chapter link draws it around the whole chapter.
 - **404 page:** the same bar, a giant path (decorative), an h1 naming the path as text, the orange CTA to the same path
   on the portfolio, page links (Home, Portfolio, Revlens AI, Lumiback, ExecFlow, Resume) and the close mark.
 
@@ -479,6 +561,10 @@ panel). Stepped timing, `steps(45, end)`, is used once: the grid fill, one grid 
 - **Don't** add a loop beyond the hero's three, or run them with reduced motion, off screen, in a hidden tab or once
   paused.
 - **Don't** use overshooting (bounce or spring) curves, linear timing outside the loop's sampled paths (and the one
-  phone fade above), stepped timing outside the grid fill, or let motion hide or delay a link.
+  Revlens AI fade above), stepped timing outside the grid fill, or let motion hide or delay a link.
+- **Don't** put a blend mode, filter or mask on the hero's 3D set (`.cam`, `.drift`, `.rig`, any `.scr`): it
+  flattened the space in a probe. Opacity, colour and box-shadow only.
+- **Don't** lay a light veil across a dark screen in the light theme; it reads as haze. Feather scrims at the frame's
+  edges only.
 - **Don't** let the tour take focus, announce itself, or run again in the same session.
 - **Don't** show the owner's name inside the hero plate (it doubles behind the giant name).

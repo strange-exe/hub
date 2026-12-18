@@ -114,6 +114,33 @@
   --bloom: rgba(46, 204, 143, 0.075);
   --bloom-0: rgba(46, 204, 143, 0);
 
+  /* Theme channels: one value each moves every scrim and hairline with the theme. Dark values here; the light theme
+     overrides them under html[data-theme="light"] (assets/theme-light.css, loaded after this file).
+     --ground-rgb: the page ground, for scrims and falloffs to the ground. --figure-rgb: the text colour, for hairlines.
+     --edge-rgb: the lit edge of a screen's frame. --glass-rgb: the falloff inside a screen's glass.
+     --on-accent-rgb: ink on the orange CTA; it never follows the theme. */
+  --ground-rgb: 10 10 10;
+  --figure-rgb: 242 240 235;
+  --edge-rgb: 242 240 235;
+  --glass-rgb: 10 10 10;
+  --on-accent-rgb: 10 10 10;
+  /* The orange as text (hover of links and controls, the intro's ticks) and as the focus ring: on a light ground the
+     CTA's orange is under 3:1, so a light direction sets both to a deeper orange. */
+  --accent-text: var(--accent-hi);
+  --focus: var(--accent);
+  /* Opacity of an unlit statement word (3:1 or more against the ground in each theme). */
+  --unlit: 0.4;
+  /* Alpha of the quiet outline of the bar's two controls (decorative: the label or the icon carries the control). */
+  --outline-a: 0.2;
+  /* The set's fixed colours: the pool of light on the ground, the frames, the glass. */
+  --set-pool: #1a1816;
+  --bezel-hi: #262421;
+  --bezel-lo: #121110;
+  --glass: #0b0b0b;
+  --back-plate: #050505;
+  --back-edge: #2c2a27;
+  --scrollbar-thumb: #3b3a37;
+
   /* The hero's unit (ship review): the Portfolio screen and its turn are sized in --u, which is 1vw wherever the view
      is tall enough, and shrinks on shorter views (a laptop or a phone with its browser bars showing), so the screen
      always ends above the name. The formulas are per layout, below ("Short views"). */
@@ -121,7 +148,7 @@
   --u: 1vw;
 
   color-scheme: dark;
-  scrollbar-color: #3b3a37 var(--ink);
+  scrollbar-color: var(--scrollbar-thumb) var(--ink);
 }
 @supports (height: 1svh) { :root { --vh: 1svh; } }
 
@@ -146,7 +173,7 @@ a { color: inherit; text-decoration: none; }
 img { display: block; max-width: 100%; height: auto; }
 svg { display: block; }
 ::selection { background: var(--accent); color: var(--on-accent); }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
 
 .micro {
   font-size: 13px;
@@ -174,7 +201,7 @@ svg { display: block; }
   z-index: -1;
   perspective: 1500px;
   perspective-origin: 50% 42%;
-  background: radial-gradient(80% 70% at 68% 62%, #1a1816 0%, var(--ink) 72%);
+  background: radial-gradient(80% 70% at 68% 62%, var(--set-pool) 0%, var(--ink) 72%);
 }
 /* The camera, in three nested parts so their transforms never fight: .cam carries the scroll parallax (chapters.js
    writes --py on [data-screen]), .drift the slow idle drift at rest, .rig the intro's one camera move. The rig turns
@@ -197,15 +224,15 @@ svg { display: block; }
 }
 .bezel {
   padding: 10px;
-  background: linear-gradient(160deg, #262421 0%, var(--bezel) 40%, #121110 100%);
+  background: linear-gradient(160deg, var(--bezel-hi) 0%, var(--bezel) 40%, var(--bezel-lo) 100%);
   border-radius: 18px;
-  box-shadow: inset 0 1px 0 rgba(242, 240, 235, 0.1), inset 1px 0 0 rgba(242, 240, 235, 0.05);
+  box-shadow: inset 0 1px 0 rgb(var(--edge-rgb) / 0.1), inset 1px 0 0 rgb(var(--edge-rgb) / 0.05);
 }
 .glass {
   position: relative;
   overflow: clip;
   border-radius: 9px;
-  background: #0b0b0b;
+  background: var(--glass);
 }
 .glass img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
 /* The out-of-focus screen: the same capture inside its bezel, pre-blurred in the file with a transparent margin for
@@ -244,7 +271,7 @@ svg { display: block; }
   border-radius: 22px;
   transform: rotateX(6deg) rotateY(-14deg);
   /* b3: a readable edge, lit from above (it overrides .bezel's fainter one). */
-  box-shadow: inset 0 1px 0 rgba(242, 240, 235, 0.18), inset 1px 0 0 rgba(242, 240, 235, 0.08), inset 0 -1px 0 rgba(0, 0, 0, 0.6);
+  box-shadow: inset 0 1px 0 rgb(var(--edge-rgb) / 0.18), inset 1px 0 0 rgb(var(--edge-rgb) / 0.08), inset 0 -1px 0 rgba(0, 0, 0, 0.6);
 }
 .scr-p .glass { border-radius: 11px; }
 .scr-p .glass img { aspect-ratio: 28 / 9; }
@@ -260,7 +287,7 @@ svg { display: block; }
   top: 45%;
   width: 96.4286%;
   height: 55%;
-  background: #0b0b0b;
+  background: var(--glass);
   transform: translateX(101%);
 }
 /* The body behind the glass: a back plate set 26px deeper, which shows as the screen's thickness at its near edges. */
@@ -269,8 +296,8 @@ svg { display: block; }
   position: absolute;
   inset: 2px -2px -2px 2px;
   border-radius: 22px;
-  background: #050505;
-  border: 1px solid #2c2a27;
+  background: var(--back-plate);
+  border: 1px solid var(--back-edge);
   transform: translateZ(-26px);
 }
 /* The key light on the panel's heading, then falloff toward the far edge. */
@@ -281,7 +308,7 @@ svg { display: block; }
   z-index: 1;
   background:
     radial-gradient(40% 50% at 26% 30%, rgba(255, 244, 226, 0.07) 0%, rgba(255, 244, 226, 0) 100%),
-    linear-gradient(118deg, rgba(10, 10, 10, 0) 62%, rgba(10, 10, 10, 0.45) 100%);
+    linear-gradient(118deg, rgb(var(--glass-rgb) / 0) 62%, rgb(var(--glass-rgb) / 0.45) 100%);
 }
 /* b3, 760 to 1199 px: the screen's corner sat under the CTA. The screen starts lower; the rig turns about its new
    centre. */
@@ -359,10 +386,10 @@ svg { display: block; }
   inset: 0;
   opacity: 0;
   background:
-    radial-gradient(52% 44% at 0% 4%, rgba(10, 10, 10, 0.97) 0%, rgba(10, 10, 10, 0.92) 55%, rgba(10, 10, 10, 0) 100%),
-    linear-gradient(180deg, rgba(10, 10, 10, 0.9) 0%, rgba(10, 10, 10, 0) 8%),
-    linear-gradient(0deg, var(--ink) 4%, rgba(10, 10, 10, 0.88) 9%, rgba(10, 10, 10, 0) 16%),
-    radial-gradient(85% 85% at 55% 52%, rgba(10, 10, 10, 0) 55%, rgba(10, 10, 10, 0.5) 100%);
+    radial-gradient(52% 44% at 0% 4%, rgb(var(--ground-rgb) / 0.97) 0%, rgb(var(--ground-rgb) / 0.92) 55%, rgb(var(--ground-rgb) / 0) 100%),
+    linear-gradient(180deg, rgb(var(--ground-rgb) / 0.9) 0%, rgb(var(--ground-rgb) / 0) 8%),
+    linear-gradient(0deg, var(--ink) 4%, rgb(var(--ground-rgb) / 0.88) 9%, rgb(var(--ground-rgb) / 0) 16%),
+    radial-gradient(85% 85% at 55% 52%, rgb(var(--ground-rgb) / 0) 55%, rgb(var(--ground-rgb) / 0.5) 100%);
 }
 
 /* (Round 2: the film grain layer is gone. At 0.05 it was a flat grey lift of 4.5/255 on 86% of the pixels, not a
@@ -373,9 +400,9 @@ svg { display: block; }
   inset: 0;
   background:
     radial-gradient(36% 32% at 62% 42%, var(--bloom) 0%, var(--bloom-0) 72%),
-    linear-gradient(180deg, rgba(10, 10, 10, 0.97) 0%, rgba(10, 10, 10, 0.9) 20%, rgba(10, 10, 10, 0) 33%, rgba(10, 10, 10, 0) 58%, rgba(10, 10, 10, 0.62) 70%, rgba(10, 10, 10, 0.9) 82%, var(--ink) 94%),
-    radial-gradient(70% 70% at 52% 48%, rgba(10, 10, 10, 0) 30%, rgba(10, 10, 10, 0.55) 78%, rgba(10, 10, 10, 0.82) 100%),
-    rgba(10, 10, 10, calc(var(--dim, 0) * 0.55));
+    linear-gradient(180deg, rgb(var(--ground-rgb) / 0.97) 0%, rgb(var(--ground-rgb) / 0.9) 20%, rgb(var(--ground-rgb) / 0) 33%, rgb(var(--ground-rgb) / 0) 58%, rgb(var(--ground-rgb) / 0.62) 70%, rgb(var(--ground-rgb) / 0.9) 82%, var(--ink) 94%),
+    radial-gradient(70% 70% at 52% 48%, rgb(var(--ground-rgb) / 0) 30%, rgb(var(--ground-rgb) / 0.55) 78%, rgb(var(--ground-rgb) / 0.82) 100%),
+    rgb(var(--ground-rgb) / calc(var(--dim, 0) * 0.55));
 }
 .set-power { position: absolute; inset: 0; background: var(--ink); opacity: 0; }
 
@@ -408,7 +435,7 @@ svg { display: block; }
   padding: 0 10px;
   background: transparent;
   color: var(--paper);
-  border: 1px solid rgba(242, 240, 235, 0.2);
+  border: 1px solid rgb(var(--figure-rgb) / var(--outline-a));
   border-radius: 2px;
   font: 500 13px/1.2 var(--sans);
   letter-spacing: 0.005em;
@@ -420,8 +447,65 @@ svg { display: block; }
 .motion-toggle .i-play { display: none; }
 .motion-toggle[data-paused] .i-pause { display: none; }
 .motion-toggle[data-paused] .i-play { display: block; }
-.motion-toggle:hover { color: var(--accent-hi); border-color: currentColor; }
+.motion-toggle:hover { color: var(--accent-text); border-color: currentColor; }
 .motion-toggle:active { transform: scale(0.98); }
+
+/* The theme control (assets/theme.js). Static markup in the bar, shown only once theme.js has set
+   html[data-theme] in <head>: without JS there is one theme (dark) and no dead control. A 32 px square in the motion
+   control's outline, with a 44 px target (the ::before reaches 6 px past each edge, inside the bar's 12-16 px gap,
+   so it never overlaps the motion control or the clock). The icon shows the theme a press switches to: a sun in the dark
+   theme, a moon in the light one. Its name is the action, in two visually hidden spans; the one that does not apply
+   is display: none, so it is out of the accessible name, and the name can never disagree with the theme. No
+   aria-pressed: a control named for its action carries none (the motion control's rule). */
+.theme-toggle {
+  position: relative;
+  display: none;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  margin: -8px 0;
+  padding: 0;
+  background: transparent;
+  color: var(--paper);
+  border: 1px solid rgb(var(--figure-rgb) / var(--outline-a));
+  border-radius: 2px;
+  cursor: pointer;
+  transition: color 160ms var(--ease-out), border-color 160ms var(--ease-out), transform 160ms var(--ease-out);
+}
+html[data-theme] .theme-toggle { display: inline-flex; }
+.theme-toggle::before { content: ""; position: absolute; inset: -7px; } /* 32 + 2 x 6 = 44 px, measured from the padding box inside the 1 px border */
+.theme-toggle svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.theme-toggle .i-moon, html[data-theme="light"] .theme-toggle .i-sun { display: none; }
+html[data-theme="light"] .theme-toggle .i-moon { display: block; }
+html[data-theme="light"] .theme-toggle .to-light, html:not([data-theme="light"]) .theme-toggle .to-dark { display: none; }
+.theme-toggle:hover { color: var(--accent-text); border-color: currentColor; }
+.theme-toggle:active { transform: scale(0.98); }
+.theme-name {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The theme wipe (assets/theme.js): the new theme grows as a circle out of the control. theme.js sets
+   html[data-wipe] for the length of one view transition and animates the clip-path of ::view-transition-new(root)
+   from the control's centre to the farthest corner (Web Animations, so no inline style is needed). Here: the default
+   cross-fade is off, the two layers do not blend, the old theme lies still underneath, and the page stays clickable
+   while it plays. Outside a wipe these rules do not apply. */
+html[data-wipe]::view-transition { pointer-events: none; }
+html[data-wipe]::view-transition-image-pair(root) { isolation: auto; }
+html[data-wipe]::view-transition-old(root),
+html[data-wipe]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+  display: block;
+}
+html[data-wipe]::view-transition-old(root) { z-index: 0; }
+html[data-wipe]::view-transition-new(root) { z-index: 1; }
 
 /* The intro and the CTA hang from the left margin, over the dark side of the set, away from the lit screen. */
 .intro {
@@ -459,14 +543,14 @@ svg { display: block; }
   background: var(--accent);
   color: var(--on-accent);
   border-radius: 2px;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), inset 0 -1px 0 rgba(10, 10, 10, 0.18);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), inset 0 -1px 0 rgb(var(--on-accent-rgb) / 0.18);
   font-size: 16px;
   font-weight: 500;
   line-height: 1.2;
   letter-spacing: -0.005em;
   transition: background-color 180ms var(--ease-out), transform 160ms var(--ease-out);
 }
-.cta-host { font-size: 13px; font-weight: 400; letter-spacing: 0; padding-left: var(--s2); border-left: 1px solid rgba(10, 10, 10, 0.28); }
+.cta-host { font-size: 13px; font-weight: 400; letter-spacing: 0; padding-left: var(--s2); border-left: 1px solid rgb(var(--on-accent-rgb) / 0.28); }
 /* The light that crosses the button: once at the end of the intro, and on hover. At rest it waits off the button. */
 .cta::after {
   content: "";
@@ -526,14 +610,14 @@ svg { display: block; }
   font-size: 13px;
   font-weight: 500;
   text-decoration: underline;
-  text-decoration-color: rgba(242, 240, 235, 0.4);
+  text-decoration-color: rgb(var(--figure-rgb) / 0.4);
   text-underline-offset: 4px;
   transition: color 160ms var(--ease-out), text-decoration-color 160ms var(--ease-out);
 }
-.micro-link:hover { color: var(--accent-hi); text-decoration-color: currentColor; }
+.micro-link:hover { color: var(--accent-text); text-decoration-color: currentColor; }
 /* The intro's tick: as each product's screen is lit, its link shows a 2 px line for a moment (intro only). */
 .also .micro-link { position: relative; }
-.also .micro-link::after { content: ""; position: absolute; left: var(--s1); right: var(--s1); bottom: 4px; height: 2px; background: var(--accent-hi); opacity: 0; pointer-events: none; }
+.also .micro-link::after { content: ""; position: absolute; left: var(--s1); right: var(--s1); bottom: 4px; height: 2px; background: var(--accent-text); opacity: 0; pointer-events: none; }
 .cue { display: flex; justify-content: flex-end; align-items: center; gap: 6px; color: var(--muted); }
 .cue svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.7; }
 
@@ -580,7 +664,7 @@ svg { display: block; }
 }
 .ch-link { outline: none; }
 .ch-link::after { content: ""; position: absolute; inset: 0; z-index: 4; }
-.ch-link:focus-visible::after { outline: 2px solid var(--accent); outline-offset: 10px; }
+.ch-link:focus-visible::after { outline: 2px solid var(--focus); outline-offset: 10px; }
 /* text-wrap: pretty keeps a last word from standing alone (the detector found "flowcharts." alone at 390). */
 .ch-desc { max-width: 34em; color: var(--paper-2); font-size: 17px; line-height: 1.5; text-wrap: pretty; }
 .ch-open {
@@ -593,7 +677,7 @@ svg { display: block; }
   transition: color 180ms var(--ease-out);
 }
 .ch-open .arrow { width: 16px; height: 16px; }
-.ch:hover .ch-open, .ch:has(.ch-link:focus-visible) .ch-open { color: var(--accent-hi); }
+.ch:hover .ch-open, .ch:has(.ch-link:focus-visible) .ch-open { color: var(--accent-text); }
 .ch:hover .ch-open .arrow, .ch:has(.ch-link:focus-visible) .ch-open .arrow { transform: translate(3px, -3px); transition: transform 380ms var(--ease-out-expo); }
 
 /* Panels: one shared grade (baked into the files: warm paper whites, light falloff) on a lifted ground. (Round 2: the
@@ -611,7 +695,7 @@ svg { display: block; }
   position: absolute;
   inset: 0;
   z-index: 2;
-  box-shadow: inset 0 0 0 1px rgba(242, 240, 235, 0.1);
+  box-shadow: inset 0 0 0 1px rgb(var(--figure-rgb) / 0.1);
   pointer-events: none;
 }
 .ch-clip img {
@@ -637,7 +721,7 @@ svg { display: block; }
 .ch1 .ch-media { grid-column: 1 / -1; margin: var(--s5) calc(-1 * var(--m)) 0; }
 .ch1 .ch-clip { aspect-ratio: auto; height: clamp(280px, 50vh, 540px); }
 .ch1 .ch-clip img { object-position: 100% 50%; }
-.ch1 .ch-clip::after { background: linear-gradient(180deg, rgba(10, 10, 10, 0) 40%, rgba(10, 10, 10, 0.72) 76%, var(--ink) 100%); box-shadow: none; }
+.ch1 .ch-clip::after { background: linear-gradient(180deg, rgb(var(--ground-rgb) / 0) 40%, rgb(var(--ground-rgb) / 0.72) 76%, var(--ink) 100%); box-shadow: none; }
 .ch1 .ch-text { grid-column: 1 / -1; grid-template-columns: subgrid; margin-top: -0.62em; font-size: clamp(56px, 11vw, 190px); align-items: end; }
 .ch1 .ch-title { grid-column: 1 / span 7; font-size: 1em; }
 .ch1 .ch-body { grid-column: 8 / -1; display: grid; gap: var(--s3); padding-bottom: 0.1em; font-size: 17px; }
@@ -692,14 +776,14 @@ svg { display: block; }
   overflow: clip;
   background: var(--ink);
   color: var(--paper);
-  border: 1px solid rgba(242, 240, 235, 0.42);
+  border: 1px solid rgb(var(--figure-rgb) / 0.42);
   border-radius: 2px;
   font: 500 13px/1.2 var(--sans);
   letter-spacing: 0.005em;
   cursor: pointer;
   transition: color 160ms var(--ease-out), border-color 160ms var(--ease-out), transform 160ms var(--ease-out);
 }
-.tour-skip:hover { color: var(--accent-hi); border-color: currentColor; }
+.tour-skip:hover { color: var(--accent-text); border-color: currentColor; }
 .tour-skip:active { transform: scale(0.98); }
 /* Progress: a hairline of the accent that fills along the foot of the control as the tour plays. */
 .tour-bar {
@@ -790,15 +874,15 @@ html[data-tour="running"], html[data-tour="skipping"] { scroll-behavior: auto; }
   .set-light {
     background:
       radial-gradient(70% 22% at 56% 48%, var(--bloom) 0%, var(--bloom-0) 72%),
-      linear-gradient(180deg, rgba(10, 10, 10, 0.97) 0%, rgba(10, 10, 10, 0.92) 25%, rgba(10, 10, 10, 0) 38%, rgba(10, 10, 10, 0) 56%, rgba(10, 10, 10, 0.66) 66%, rgba(10, 10, 10, 0.92) 78%, var(--ink) 90%),
-      radial-gradient(90% 70% at 60% 55%, rgba(10, 10, 10, 0.08) 30%, rgba(10, 10, 10, 0.6) 100%),
-      rgba(10, 10, 10, calc(var(--dim, 0) * 0.55));
+      linear-gradient(180deg, rgb(var(--ground-rgb) / 0.97) 0%, rgb(var(--ground-rgb) / 0.92) 25%, rgb(var(--ground-rgb) / 0) 38%, rgb(var(--ground-rgb) / 0) 56%, rgb(var(--ground-rgb) / 0.66) 66%, rgb(var(--ground-rgb) / 0.92) 78%, var(--ink) 90%),
+      radial-gradient(90% 70% at 60% 55%, rgb(var(--ground-rgb) / 0.08) 30%, rgb(var(--ground-rgb) / 0.6) 100%),
+      rgb(var(--ground-rgb) / calc(var(--dim, 0) * 0.55));
   }
   /* Phones keep b2's intro scrim: bands at the top and the foot (the base rule is the 760 px and up shape). */
   .set-veil {
     background:
-      linear-gradient(180deg, rgba(10, 10, 10, 0.97) 0%, rgba(10, 10, 10, 0.9) 20%, rgba(10, 10, 10, 0) 29%, rgba(10, 10, 10, 0) 84%, rgba(10, 10, 10, 0.88) 91%, var(--ink) 96%),
-      radial-gradient(85% 85% at 55% 52%, rgba(10, 10, 10, 0) 55%, rgba(10, 10, 10, 0.5) 100%);
+      linear-gradient(180deg, rgb(var(--ground-rgb) / 0.97) 0%, rgb(var(--ground-rgb) / 0.9) 20%, rgb(var(--ground-rgb) / 0) 29%, rgb(var(--ground-rgb) / 0) 84%, rgb(var(--ground-rgb) / 0.88) 91%, var(--ink) 96%),
+      radial-gradient(85% 85% at 55% 52%, rgb(var(--ground-rgb) / 0) 55%, rgb(var(--ground-rgb) / 0.5) 100%);
   }
   .intro { margin-top: var(--s6); gap: var(--s4); }
   .cta { flex-wrap: wrap; justify-content: center; row-gap: 2px; padding: 10px 18px; }
@@ -875,21 +959,32 @@ html[data-tour="running"], html[data-tour="skipping"] { scroll-behavior: auto; }
      (the nearer wide shot puts ExecFlow's lit node behind the foot line, and the name lands during the handover). */
   .set-veil {
     background:
-      linear-gradient(180deg, rgba(10, 10, 10, 0.97) 0%, rgba(10, 10, 10, 0.9) 20%, rgba(10, 10, 10, 0) 29%, rgba(10, 10, 10, 0) 48%, rgba(10, 10, 10, 0.7) 58%, rgba(10, 10, 10, 0.92) 70%, var(--ink) 86%),
-      radial-gradient(85% 85% at 55% 52%, rgba(10, 10, 10, 0) 55%, rgba(10, 10, 10, 0.5) 100%);
+      linear-gradient(180deg, rgb(var(--ground-rgb) / 0.97) 0%, rgb(var(--ground-rgb) / 0.9) 20%, rgb(var(--ground-rgb) / 0) 29%, rgb(var(--ground-rgb) / 0) 48%, rgb(var(--ground-rgb) / 0.7) 58%, rgb(var(--ground-rgb) / 0.92) 70%, var(--ink) 86%),
+      radial-gradient(85% 85% at 55% 52%, rgb(var(--ground-rgb) / 0) 55%, rgb(var(--ground-rgb) / 0.5) 100%);
   }
   .rig { transform-origin: calc(10% + 90vw - 19.4 * var(--u)) calc(var(--scr-top) + 24.1 * var(--u)) 0; }
   .set-light {
     background:
       radial-gradient(70% 22% at 56% 43%, var(--bloom) 0%, var(--bloom-0) 72%),
-      linear-gradient(180deg, rgba(10, 10, 10, 0.97) 0%, rgba(10, 10, 10, 0.92) 30%, rgba(10, 10, 10, 0) 40%, rgba(10, 10, 10, 0) 48%, rgba(10, 10, 10, 0.7) 58%, rgba(10, 10, 10, 0.92) 70%, var(--ink) 86%),
-      radial-gradient(90% 70% at 60% 55%, rgba(10, 10, 10, 0.08) 30%, rgba(10, 10, 10, 0.6) 100%),
-      rgba(10, 10, 10, calc(var(--dim, 0) * 0.55));
+      linear-gradient(180deg, rgb(var(--ground-rgb) / 0.97) 0%, rgb(var(--ground-rgb) / 0.92) 30%, rgb(var(--ground-rgb) / 0) 40%, rgb(var(--ground-rgb) / 0) 48%, rgb(var(--ground-rgb) / 0.7) 58%, rgb(var(--ground-rgb) / 0.92) 70%, var(--ink) 86%),
+      radial-gradient(90% 70% at 60% 55%, rgb(var(--ground-rgb) / 0.08) 30%, rgb(var(--ground-rgb) / 0.6) 100%),
+      rgb(var(--ground-rgb) / calc(var(--dim, 0) * 0.55));
   }
 }
 @media (max-width: 359px) {
   .intro-line { font-size: 19px; }
   .cta-label { font-size: 15px; }
+  /* With both bar controls (Pause motion and the theme control) the site's name, the controls and "Dehradun 5:56 pm"
+     do not fit under 360 px (at 320 the motion control sat 12 px over the name). The clock keeps its time; the city
+     stays in its accessible text, visually hidden. With one control (no JS, reduced motion) the whole clock shows. */
+  .bar-end:has(> .motion-toggle:not([hidden])) .clock-city {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }
 
 /* ---------- Motion (only when the visitor allows it) ---------- */
@@ -1008,7 +1103,7 @@ html[data-tour="running"], html[data-tour="skipping"] { scroll-behavior: auto; }
   /* Round 3 (quality review 2): an unlit word keeps 3:1 against the ink (opacity 0.4 is 3.45:1; large text needs 3),
      with at most 1 px of blur (was 0.16 and 6 px: 1.47:1, an axe failure whenever the statement sat low in the view).
      With motion paused, every word is lit: the reveal is motion too. */
-  html[data-motion="on"] .wd { opacity: calc(0.4 + 0.6 * var(--w, 1)); filter: blur(calc((1 - var(--w, 1)) * 1px)); }
+  html[data-motion="on"] .wd { opacity: calc(var(--unlit) + (1 - var(--unlit)) * var(--w, 1)); filter: blur(calc((1 - var(--w, 1)) * 1px)); }
   html[data-motion="on"] .wd[data-lit], html[data-ambient="paused"] .wd { opacity: 1; filter: none; }
   /* backwards, not both: once in, the animation lets go, so the exit transition on [data-out] can run */
   .tour-skip { animation: tour-in 520ms var(--ease-out) backwards; }

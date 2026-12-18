@@ -105,6 +105,18 @@ It is the root of one person's own domain: every site it lists is something Abhi
   story: the products switch on in link order, HELLO fills in, the name signs it, the light ends on the CTA (B3).
 - 2026-12-15: Shown B3 beside B2. Owner: "B3 is good". Decided: ship B3, with tests first; fix the cut text inside
   the RevLens plate and the name touching the screen on short views; keep the 1199x700 name size.
+- 2026-12-18: Owner: "can we implement theme change transition like ( dark mode wipe )". Neither site had a light
+  theme. Answers: both sites (abhinesh.codes and portfolio.abhinesh.codes), wipe = a circle growing from the toggle
+  (View Transitions API; instant switch without it or with reduced motion). A light theme is designed first: three
+  rendered light directions, owner picks, before any site code. Dark stays the default for first visits unless the
+  owner decides otherwise.
+- 2026-12-18: Owner: "move forward with whatever looks best to you". The light direction and the first-visit default
+  are left to be decided after the review; ship to both sites tests first. Deploy still needs a separate yes.
+- 2026-12-18: Decided after the review of three light directions: ship "Daylight studio" (warm grey room; the screens,
+  the HELLO plate and the Portfolio console stay dark objects; no new images). First visit stays dark; the system
+  setting is not followed. The choice is stored per site, with no cookie. Before shipping: soften the far screen,
+  remove the hard intro strip edges, even out the two faint control outlines, and stop the chapter images reading grey
+  in light. Pages with their own styles (resume, pick) stay dark and have no toggle.
 
 ## Evidence on Hand
 

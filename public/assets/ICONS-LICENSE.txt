@@ -4,6 +4,9 @@ Arrows: Lucide arrow-up-right (https://lucide.dev, https://github.com/lucide-ico
 shorter, and Lucide arrow-down ("Projects below"), its head one unit narrower on each side.
 Lucide derives both from Feather; the Lucide ISC notice and the Feather MIT notice follow.
 
+Theme control: Lucide sun and moon (v1.49.0, https://lucide.dev), the sun's eight rays drawn as one path.
+The Lucide ISC notice below covers them.
+
 The AG mark (icon.svg) is drawn for this site.
 
 ---

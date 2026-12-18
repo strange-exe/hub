@@ -95,8 +95,8 @@
       range.selectNodeContents(n);
       for (const r of range.getClientRects()) if (r.width > 0) add(r.left, r.right, box ? box.top : r.top, box ? box.bottom : r.bottom);
     }
-    // Links, and the motion control (intro.js) in the top bar: Skip never sits on it.
-    for (const a of document.querySelectorAll("a, .motion-toggle")) {
+    // Links, and the motion and theme controls (intro.js, theme.js) in the top bar: Skip never sits on them.
+    for (const a of document.querySelectorAll("a, .motion-toggle, .theme-toggle")) {
       const r = a.getBoundingClientRect();
       if (r.width > 0) add(r.left, r.right, r.top, r.bottom);
     }
