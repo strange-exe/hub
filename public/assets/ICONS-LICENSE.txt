@@ -7,6 +7,8 @@ Lucide derives both from Feather; the Lucide ISC notice and the Feather MIT noti
 Theme control: Lucide sun and moon (v1.49.0, https://lucide.dev), the sun's eight rays drawn as one path.
 The Lucide ISC notice below covers them.
 
+Sponsor link: Lucide heart (v1.49.0, https://lucide.dev), unchanged. The Lucide ISC notice below covers it.
+
 The AG mark (icon.svg) is drawn for this site.
 
 ---

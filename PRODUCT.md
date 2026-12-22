@@ -121,6 +121,15 @@ It is the root of one person's own domain: every site it lists is something Abhi
   leaves the plate images and becomes live text on the plate's screen, read from portfolio.abhinesh.codes/calendar.json
   (the Portfolio's own daily-rebuilt figure; 1,742 on 2026-12-18, so 1,628 was already out of date). The HTML carries
   the latest known count as its fallback; the CSP allows connect-src to that one origin.
+- 2026-12-19: Owner, on the shipped circle wipe: "the transition i was looking for was something like it flows like
+  small waves and cover the whole screen to transition into a new theme but this works in the mean time". The circle
+  stays live for now. A later round replaces it on both sites with a wave-edged sweep of the new theme across the
+  whole screen; rendered motion options first, owner picks, before any site code. Owner chose ripples spreading from
+  the toggle and saw a sample, then: "forget it for now, will work on it with some other major change". Deferred.
+- 2026-12-22: Owner: "lets add embeded button into our site as well" (GitHub's Sponsors iframe snippet). Answers:
+  both sites; a styled link in each site's own look to https://github.com/sponsors/strange-exe instead of GitHub's
+  iframe (no CSP change, no request to GitHub until clicked, works in both themes); placement chosen in the build and
+  shown in screenshots before anything is pushed.
 
 ## Evidence on Hand
 

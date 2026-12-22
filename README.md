@@ -38,7 +38,7 @@ Plain HTML, CSS and a little JavaScript, with no build step, served as
 - Fonts: Archivo and Gloock (latin subsets), self-hosted under the SIL Open Font License; the licences sit beside
   the files in `public/fonts/`.
 - Images in `public/img/` are graded crops of the projects' own public screens (AVIF with WebP fallback).
-- Icons: Lucide arrows (ISC) drawn inline; notice in `public/assets/ICONS-LICENSE.txt`.
+- Icons: Lucide arrows, sun, moon and heart (ISC) drawn inline; notice in `public/assets/ICONS-LICENSE.txt`.
 
 ## Develop
 

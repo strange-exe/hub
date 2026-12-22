@@ -794,6 +794,23 @@ html[data-wipe]::view-transition-new(root) { z-index: 1; }
 .close-mark em { font-size: 0.9em; letter-spacing: -0.01em; padding-right: 0.04em; }
 .close-row { display: flex; justify-content: space-between; gap: var(--g); margin-top: var(--s5); }
 .close-row .micro:first-child { color: var(--muted); }
+/* The Sponsor link (home page only): a micro link to GitHub Sponsors, not GitHub's iframe button, which the CSP blocks
+   and which would load github.com on every visit. From 760px the row takes the foot's three columns, so the link sits
+   in the middle as the "Also" row does in the hero; on phones it comes last in the stack (narrow screens below). */
+@media (min-width: 760px) {
+  .close-row:has(> .sponsor) { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
+}
+.sponsor { position: relative; }
+.sponsor svg { width: 14px; height: 14px; margin-right: 6px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+/* The destination completes the link's name ("Sponsor strange-exe on GitHub"), out of sight. */
+.sponsor-to {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 
 /* ---------- The opening tour (tour.js) ---------- */
 /* The Skip control exists only while the tour runs, on a solid ground so it reads over every section. It sits at the
@@ -971,6 +988,7 @@ html[data-tour="running"], html[data-tour="skipping"] { scroll-behavior: auto; }
   .ch1 .ch-body { margin-top: var(--s4); }
   .close-row { flex-direction: column; gap: var(--s1); }
   .close-row .micro-end { text-align: left; }
+  .close-row .sponsor { order: 1; align-self: flex-start; margin-left: calc(-1 * var(--s1)); }
 }
 @media (max-width: 379px) {
   :root { --foot-h: 92px; }

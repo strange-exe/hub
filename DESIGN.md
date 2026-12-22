@@ -403,7 +403,7 @@ No drop shadows or glows on interface elements.
 
 Controls have a 2px radius (the CTA, the motion control, the Skip control). In the hero set the Portfolio screen is
 22px with an 11px glass; the passing screens' bezels are 18px with 9px glass. On phones: the Portfolio screen 16px
-(glass 8px), the other bezels 12px (glass 7px). Icons are Lucide's arrow-up-right, arrow-down, sun and moon, drawn
+(glass 8px), the other bezels 12px (glass 7px). Icons are Lucide's arrow-up-right, arrow-down, sun, moon and heart, drawn
 inline and `aria-hidden` (ISC; notice in `public/assets/ICONS-LICENSE.txt`); the motion control's pause and play marks
 are plain paths.
 
@@ -558,6 +558,11 @@ the grid fill, one grid column per step.
   text: at 320px the name, both controls and the whole clock do not fit (the motion control sat over the name).
 - **Micro links (the "Also" row, Resume, the close):** 13px, underlined at 40% paper, 32px tall; hover turns them
   accent-hi (keyboard focus shows the focus ring). In the intro, each project link shows a 2px accent-hi tick under its label while its screen is lit.
+- **Sponsor link (home page close only):** a micro link with a 14px heart, "Sponsor", to
+  https://github.com/sponsors/strange-exe, in the same tab. Its name adds "strange-exe on GitHub" in visually hidden
+  text. From 760px the close row is three columns with the link in the middle; on phones it comes last in the stack.
+  A plain link rather than GitHub's iframe button: the CSP has no frames, and nothing loads from GitHub until it is
+  followed.
 - **Chapters:** a whole-chapter link (the title link's `::after` covers the chapter), numeral, frame, title, one
   sentence and "Open <host>". Hover and focus brighten the image and nudge the arrow.
 - **Focus:** `:focus-visible` is a 2px `--focus` outline (the accent in dark, #9c2f06 in light), 3px offset; the

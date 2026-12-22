@@ -1078,6 +1078,83 @@ test("icons: every inline SVG is decorative and the arrow's licence ships", () =
   assert.doesNotMatch(notice, /Simple Icons|pause and play/, "no notice for icons the page no longer ships");
 });
 
+// The Sponsor link (owner, 2026-12-22): GitHub offers its Sponsors button as an iframe, which the CSP blocks
+// (default-src 'none', no frames) and which would load a github.com page, with its cookies, on every visit. The owner
+// chose a plain link in the site's own look instead: no frame, no CSP change, nothing asked of GitHub until it is
+// followed. It sits in the home page's close row, between the name and the degree, the way the "Also" row sits in the
+// hero's foot; the hero's rows stay about the work, and the 404 page stays about finding the way.
+const SPONSOR = "https://github.com/sponsors/strange-exe";
+const HEART = "M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5";
+const sponsorLinks = (page) => [...page.matchAll(/<a\b[^>]*href="https:\/\/github\.com\/sponsors[^"]*"[^>]*>[\s\S]*?<\/a>/g)].map((m) => m[0]);
+const textOf = (markup) => markup.replace(/<svg[\s\S]*?<\/svg>/g, "").replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
+
+test("the Sponsor link: once, in the home page's close row, a same-tab link named for where it goes", () => {
+  const links = sponsorLinks(html);
+  assert.equal(links.length, 1, "one Sponsor link on the home page");
+  const [a] = links;
+  assert.ok(a.startsWith(`<a class="micro-link sponsor" href="${SPONSOR}">`), a);
+  // the site's links open in the same tab: no target (so no opener to cut), no other attributes
+  assert.doesNotMatch(a, /\starget=|\srel=|\saria-label=/);
+  // the visible word starts the name (label in name); the destination follows in visually hidden text
+  assert.equal(textOf(a), "Sponsor strange-exe on GitHub");
+  assert.ok(a.endsWith('Sponsor<span class="sponsor-to"> strange-exe on GitHub</span></a>'), a);
+  // the heart is Lucide's heart, decorative
+  assert.ok(a.includes(`<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="${HEART}"/></svg>`), a);
+  // in the close row, between the name and the degree
+  const row = html.match(/<footer class="close">[\s\S]*?<div class="close-row">([\s\S]*?)\n  <\/div>/)[1];
+  const parts = row.trim().split("\n").map((l) => l.trim());
+  assert.deepEqual(parts, ['<p class="micro">Abhinesh Gangwar, Dehradun</p>', a, '<p class="micro micro-end">B.Tech CSE (AI &amp; ML), Graphic Era University</p>']);
+  // not in the hero (the Also row and the bar stay as they are), not on the 404 page
+  assert.ok(html.indexOf(a) > html.indexOf("<footer"), "below the chapters");
+  assert.equal(sponsorLinks(notFound).length, 0, "the 404 page has no Sponsor link");
+});
+
+test("the Sponsor link: no iframe and no CSP change for GitHub", () => {
+  for (const page of [html, notFound]) assert.doesNotMatch(page, /<iframe|github\.com\/sponsors\/[^"]*\/button/i);
+  const csp = headers.match(/Content-Security-Policy: ([^\n]+)/)[1];
+  assert.doesNotMatch(csp, /frame-src|child-src|github/);
+  assert.match(csp, /default-src 'none'/);
+  assert.match(csp, /frame-ancestors 'none'/);
+});
+
+test("the Sponsor link's styles: theme tokens only, the micro link's size, a visually hidden destination", () => {
+  // the link is a micro link: its colour, underline and hover come from tokens that the light theme redefines
+  assert.match(css, /\n\.micro-link \{[^}]*text-decoration-color: rgb\(var\(--figure-rgb\) \/ 0\.4\);/);
+  assert.match(css, /\n\.micro-link:hover \{ color: var\(--accent-text\); text-decoration-color: currentColor; \}/);
+  for (const token of ["--figure-rgb", "--accent-text", "--focus"]) assert.match(block(light, 'html[data-theme="light"] {'), new RegExp(`${token}: `), token);
+  const own = [...css.matchAll(/\n([^\n{}]*\.sponsor[^{]*)\{([^}]*)\}/g)];
+  assert.ok(own.length >= 3, "rules for the link, its heart and its hidden text");
+  for (const [, sel, body] of own) assert.doesNotMatch(body, /#[0-9a-f]{3,8}\b|rgb\(\d|rgba\(\d/i, `${sel}: a fixed colour would not follow the theme`);
+  // the heart is drawn in the text's colour, at the cue's size and weight
+  const heart = block(css, ".sponsor svg {");
+  for (const d of ["width: 14px;", "height: 14px;", "fill: none;", "stroke: currentColor;", "stroke-width: 1.7;", "stroke-linecap: round;", "stroke-linejoin: round;"]) {
+    assert.ok(heart.includes(d), d);
+  }
+  // the destination stays in the accessible name, out of sight
+  const hidden = block(css, ".sponsor-to {");
+  for (const d of ["position: absolute;", "width: 1px;", "height: 1px;", "overflow: hidden;", "clip-path: inset(50%);", "white-space: nowrap;"]) {
+    assert.ok(hidden.includes(d), d);
+  }
+  assert.doesNotMatch(hidden, /display: none|visibility: hidden/);
+  // from 760 px the close row is the foot's three columns (the link in the middle); on phones it stacks, link last,
+  // its own width (not the column's), its text in line with the lines above it (the link's 8 px padding pulled back)
+  assert.match(block(css, "@media (min-width: 760px) {\n  .close-row:has(> .sponsor)"), /\.close-row:has\(> \.sponsor\) \{ display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; \}/);
+  const phones = block(css, "/* ---------- Narrow screens ---------- */\n@media (max-width: 759px) {");
+  assert.match(phones, /\.close-row \.sponsor \{ order: 1; align-self: flex-start; margin-left: calc\(-1 \* var\(--s1\)\); \}/);
+  // the hidden text is placed inside the link
+  assert.match(css, /\n\.sponsor \{ position: relative; \}/);
+});
+
+test("the Sponsor link's heart: Lucide heart under the ISC notice, and DESIGN.md and README name it", () => {
+  const notice = read("public/assets/ICONS-LICENSE.txt");
+  assert.match(notice, /Sponsor link: Lucide heart \(v1\.49\.0, https:\/\/lucide\.dev\)/);
+  const design = read("DESIGN.md");
+  assert.match(design, /Sponsor/);
+  assert.match(design, /github\.com\/sponsors\/strange-exe/);
+  assert.match(design, /arrow-up-right, arrow-down, sun, moon and heart/);
+  assert.match(read("README.md"), /Icons: Lucide arrows, sun, moon and heart \(ISC\)/);
+});
+
 // Updated for the v8 B2 ship: the pre-b2 test pinned the terminal-card plate. The owner, 2026-12-12: "change the image
 // it looks bad"; 2026-12-13: HELLO from the contributions on the hub's plate, and a smiley on phones, which see only
 // the plate's left half. Still no name in the plate (the old first-screen plate doubled the giant name).
