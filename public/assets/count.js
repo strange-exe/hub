@@ -1,4 +1,4 @@
-// The count line on the hero's Portfolio screen ("1,742 contributions in the past year.", index.html .plate-count).
+// The count line on the hero's Portfolio screen ("2,040 contributions in the past year.", index.html .plate-count).
 // The page carries the latest known figure, so it is complete without this script. Once per load it reads the
 // Portfolio's own calendar.json (rebuilt from GitHub every day; served with Access-Control-Allow-Origin: *) and, when
 // a sane total answers within 3 s, writes it in. Anything else (offline, blocked, slow, not the file, an odd total)

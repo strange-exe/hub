@@ -190,7 +190,7 @@ out of focus. That screen's contributions grid fills in week by week and spells 
 lands giant across the bottom of the frame (Archivo upright, then Gloock) as if signing it, and a light crosses the
 orange "Open the portfolio" button last. After the intro the set keeps living: a slow ambient loop moves the camera,
 the light and the capture until the visitor pauses it. The orange button is the loudest thing on the page. Below the
-hero, one statement lights word by word as it scrolls up, then four chapters follow in the owner's order: Portfolio,
+hero, one statement lights word by word as it scrolls up, then four chapters follow in the owner's order: PrepGap,
 Revlens AI, Lumiback and ExecFlow. Each chapter is told through one real detail of that site. The close repeats the
 domain as a mark.
 
@@ -306,7 +306,7 @@ hero's foot. It is off at rest and up within the first sixteenth of the view's s
 into it before reaching the name (3:1 or more under the name at every size, was 2:1 on phones) and the set ends on the
 page's own colour, with no edge at the hero's foot. During the intro the scrim is two strips of the sweep, a floor behind the foot row and a ceiling behind
 the bar, each opaque behind its text and feathered over the next 96px, so a passing screen sinks into them and is
-never cut by a straight edge; they hold until 3000ms and leave in 200ms. Chapter 01's calendar band ends on a clean
+never cut by a straight edge; they hold until 3000ms and leave in 200ms. Chapter 01's gap-map band ends on a clean
 edge with the title below it. Chapters 03 and 04 are captures of light pages with the dark grade baked in (a falloff
 to dark at the edges): in light their 0.9 brightness is off and a `color-dodge` layer with the inverse falloff
 returns them to the captured paper. Its greys (`rgb(0 0 0)` at 55% to `rgb(148 148 148)` at 100%) are that falloff
@@ -320,8 +320,9 @@ gets it, and there is no second accent.
 No stock, no mock data, and no screen that shows the owner's name behind the giant name. One owner-approved exception
 (2026-12-13): on the hub's own Portfolio plate the contributions grid is repainted from copies of its real cells to
 spell "HELLO" (a smiley on phones). It is art, not data; the heading stays as captured, the count line is live text
-with the real total (Imagery), and chapter 01 shows the real calendar. Nothing the site serves names it as a hidden
-extra.
+with the real total (Imagery), and the portfolio itself shows the real calendar. Nothing the site serves names it as
+a hidden extra. Chapter 01's band is PrepGap's own example gap map from its public landing page (the site's example,
+as it shows it), re-angled for the band.
 
 ## Typography
 
@@ -383,7 +384,7 @@ not covered.
 On phones the hero's CTA spans the column: label and host stacked at the left, the arrow at the right edge. On the 404 page "Not
 found" sits at the end of the bar.
 
-Chapters sit on a 12-column grid with `clamp(140px, 22vh, 260px)` between them. Chapter 01 (Portfolio) is a full-bleed
+Chapters sit on a 12-column grid with `clamp(140px, 22vh, 260px)` between them. Chapter 01 (PrepGap) is a full-bleed
 band; 02 to 04 zigzag a boxed frame against their text. Under 760px everything is one column. No horizontal scroll at
 320px; targets are at least 24px (micro links and the motion control 32px, the CTA 56px, the Skip control 44px).
 
@@ -415,7 +416,7 @@ third on phones, which see only the plate's left half (`<picture>` art direction
 `reel-portfolio` from 760px, AVIF and WebP). The painted figures are tested like text: no cut and nothing under the
 name, at every width through the intro and the loop.
 
-The plate's count line ("1,742 contributions in the past year.") is not in the image: it is text on the screen
+The plate's count line ("2,040 contributions in the past year.") is not in the image: it is text on the screen
 (`.plate-count`), inside the plate's box (`.plate`) with the picture, so it takes the screen's 3D turn and the intro's
 camera move with the art. The line's layer is the plate's own size (`inset: 0`) and the loop's `pan` runs on it and on
 the img with the same keyframes, so they move as one surface; the plate's box itself never animates (image and text in
@@ -432,7 +433,7 @@ whole number from 0 to 1,000,000 (not -0). Any failure keeps the fallback; nothi
 allows that one origin. The figure is inline at the label's edge, as in the capture: with tabular figures a total
 with as many digits takes the same width and the words after it stay put, and a total that gains or loses a digit
 moves them once, when it arrives. Keep the fallback current. Like the plate, the line is decorative (inside the
-`aria-hidden` set); the real record is chapter 01 and the portfolio. Without container units the line is left out.
+`aria-hidden` set); the real record is the portfolio. Without container units the line is left out.
 
 The other screens (Revlens AI, Lumiback, ExecFlow) are real captures at 960px (16:9) with pre-blurred soft plates and
 light spill plates. No plate edge cuts a line of text: the Revlens AI plate is cropped to end in the review card's
@@ -568,7 +569,7 @@ the grid fill, one grid column per step.
 - **Focus:** `:focus-visible` is a 2px `--focus` outline (the accent in dark, #9c2f06 in light), 3px offset; the
   chapter link draws it around the whole chapter.
 - **404 page:** the same bar, a giant path (decorative), an h1 naming the path as text, the orange CTA to the same path
-  on the portfolio, page links (Home, Portfolio, Revlens AI, Lumiback, ExecFlow, Resume) and the close mark.
+  on the portfolio, page links (Home, Portfolio, PrepGap, Revlens AI, Lumiback, ExecFlow, Resume) and the close mark.
 
 ## Do's and Don'ts
 

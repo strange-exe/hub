@@ -35,8 +35,12 @@ const headers = read("public/_headers");
 const redirects = read("public/_redirects");
 
 const PORTFOLIO = "https://portfolio.abhinesh.codes";
-const SITES = ["https://portfolio.abhinesh.codes/", "https://revlens.abhinesh.codes/", "https://lumiback.abhinesh.codes/",
-  "https://execflow.abhinesh.codes/"];
+// The portfolio is the hero's primary action; the chapters below are the projects. The owner, 2026-12-26: "replace
+// this section with the new prepgap project" (chapter 01 was the Portfolio). The hero's Also row keeps the three
+// projects that have a screen in the hero set.
+const HOME = "https://portfolio.abhinesh.codes/";
+const ALSO = ["https://revlens.abhinesh.codes/", "https://lumiback.abhinesh.codes/", "https://execflow.abhinesh.codes/"];
+const CHAPTERS = ["https://prepgap.abhinesh.codes/", ...ALSO];
 const RESUME = "https://portfolio.abhinesh.codes/resume.html";
 // sha256 of the RevLens plates re-cropped at the b3 ship (2026-12-15), so the plate with a cut row of text never returns.
 const REVLENS_960 = {
@@ -202,22 +206,38 @@ test("no inline script, inline style, style attribute or handler attribute in th
   }
 });
 
-test("structure: Portfolio first and primary, then Revlens AI, Lumiback, ExecFlow, and the Resume link", () => {
+test("structure: Portfolio first and primary, then chapters PrepGap, Revlens AI, Lumiback, ExecFlow, and the Resume link", () => {
   const hrefs = [...html.matchAll(/<a [^>]*href="([^"]+)"/g)].map((m) => m[1]);
   // the first link on the page is the orange CTA to the portfolio
-  assert.equal(hrefs[0], SITES[0]);
+  assert.equal(hrefs[0], HOME);
   assert.match(html, /<a class="cta" href="https:\/\/portfolio\.abhinesh\.codes\/">/);
   assert.equal([...html.matchAll(/class="cta"/g)].length, 1, "one primary action");
   // the hero's Also row: the three projects, then the resume
   const also = html.match(/<nav class="also"[^>]*>([\s\S]*?)<\/nav>/)[1];
-  assert.deepEqual([...also.matchAll(/href="([^"]+)"/g)].map((m) => m[1]), [...SITES.slice(1), RESUME]);
-  // one chapter per site, in the owner's order, each titled by a real link with its sentence as the description
+  assert.deepEqual([...also.matchAll(/href="([^"]+)"/g)].map((m) => m[1]), [...ALSO, RESUME]);
+  // one chapter per project, in the owner's order, each titled by a real link with its sentence as the description
   const chapters = [...html.matchAll(/<a class="ch-link" href="([^"]+)" aria-describedby="(d\d)">([^<]+)<\/a>/g)];
-  assert.deepEqual(chapters.map((m) => m[1]), SITES);
-  assert.deepEqual(chapters.map((m) => m[3]), ["Portfolio", "Revlens AI", "Lumiback", "ExecFlow"]);
+  assert.deepEqual(chapters.map((m) => m[1]), CHAPTERS);
+  assert.deepEqual(chapters.map((m) => m[3]), ["PrepGap", "Revlens AI", "Lumiback", "ExecFlow"]);
   for (const m of chapters) assert.match(html, new RegExp(`<p class="ch-desc" id="${m[2]}">[^<]{40,}`), m[2]);
+  // the portfolio is the hero's action, not a chapter
+  assert.equal([...html.matchAll(/class="ch-link" href="https:\/\/portfolio\./g)].length, 0);
   // every site link appears in the no-JS HTML (the page is complete without JS)
-  for (const s of [...SITES, RESUME]) assert.ok(hrefs.includes(s), s);
+  for (const s of [HOME, ...CHAPTERS, RESUME]) assert.ok(hrefs.includes(s), s);
+});
+
+// Chapter 01 shows a real detail of PrepGap: its landing page's example gap map (covered squares raised, missing ones
+// empty), captured from the live site on 2026-12-26. The Portfolio's calendar band is gone with its chapter.
+test("chapter 01 is PrepGap: its gap-map band at 2200 and 1100, AVIF then WebP, and no calendar files left", () => {
+  const ch1 = html.match(/<article class="ch ch1" data-ch>([\s\S]*?)<\/article>/)[1];
+  assert.match(ch1, /<a class="ch-link" href="https:\/\/prepgap\.abhinesh\.codes\/" aria-describedby="d1">PrepGap<\/a>/);
+  assert.match(ch1, /<source type="image\/avif" srcset="\/img\/ch1-prepgap-gapmap-1100\.avif 1100w, \/img\/ch1-prepgap-gapmap-2200\.avif 2200w" sizes="100vw">/);
+  assert.match(ch1, /<source type="image\/webp" srcset="\/img\/ch1-prepgap-gapmap-1100\.webp 1100w, \/img\/ch1-prepgap-gapmap-2200\.webp 2200w" sizes="100vw">/);
+  assert.match(ch1, /<img src="\/img\/ch1-prepgap-gapmap-2200\.webp" width="2200" height="865" alt="" loading="lazy" decoding="async">/);
+  assert.match(ch1, /Open prepgap\.abhinesh\.codes/);
+  assert.equal(files.filter((f) => /calendar/.test(f)).length, 0, files.filter((f) => /calendar/.test(f)).join(" "));
+  for (const f of ["ch1-prepgap-gapmap-1100.avif", "ch1-prepgap-gapmap-1100.webp", "ch1-prepgap-gapmap-2200.avif", "ch1-prepgap-gapmap-2200.webp"])
+    assert.ok(files.includes(`img/${f}`), f);
 });
 
 test("one h1 per page; the home page's h1 is the owner's name", () => {
@@ -651,7 +671,7 @@ test("intro.js: once per tab with the tour, a Pause motion control that persists
 });
 
 test("without JS: the statement is plain text, the clock reads India, chapters are not hidden", () => {
-  assert.match(html, /<h2 class="statement" data-statement>Start with the portfolio, where the resume lives\. [^<]+<\/h2>/);
+  assert.match(html, /<h2 class="statement" data-statement>Start with the portfolio, where the resume lives\. PrepGap [^<]+<\/h2>/);
   assert.match(html, /<time class="clock" data-clock>India<\/time>/);
   // the reveal clip only applies once chapters.js has said motion is on
   assert.doesNotMatch(css.replace(/html\[data-motion="on"\][^{]*\{[^}]*\}/g, ""), /:not\(\[data-in\]\)/);
@@ -664,7 +684,7 @@ test("the 404 page lives in the Chapters world and shows the requested path as t
   assert.match(notFound, /data-path>\/404</);
   assert.match(notFound, /<a class="cta" href="https:\/\/portfolio\.abhinesh\.codes\/" data-try>/);
   const nav = notFound.match(/<nav class="also nf-also"[^>]*>([\s\S]*?)<\/nav>/)[1];
-  assert.deepEqual([...nav.matchAll(/href="([^"]+)"/g)].map((m) => m[1]), ["/", ...SITES, RESUME]);
+  assert.deepEqual([...nav.matchAll(/href="([^"]+)"/g)].map((m) => m[1]), ["/", HOME, ...CHAPTERS, RESUME]);
   assert.match(js404, /replace\(\/\^\\\/\+\/, ""\)/);
   assert.match(js404, /"https:\/\/portfolio\.abhinesh\.codes" \+ tail/);
   assert.doesNotMatch(js404, /innerHTML|insertAdjacentHTML|outerHTML|new URL/);
@@ -1216,7 +1236,7 @@ test("the Portfolio plates carry no baked count line (it is live text on the scr
 
 // The count line (owner, 2026-12-18): real text on the Portfolio screen, in the plate's own box, so it takes the 3D
 // transform, the intro's camera move and the loop's pan with the art. The page carries the latest known figure.
-const FALLBACK = "1,742";
+const FALLBACK = "2,040"; // calendar.json total on 2026-12-26
 test("the count line: text inside the plate's box, the fallback figure in the HTML, set like the captured line", () => {
   const glass = html.match(/<div class="scr scr-p bezel">\s*<div class="glass">([\s\S]*?)<span class="glow"><\/span>\s*<\/div>/)?.[1] ?? "";
   assert.ok(glass, "the Portfolio screen's glass");

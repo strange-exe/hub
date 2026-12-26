@@ -20,9 +20,9 @@ an old link, and want to reach the right site in a few seconds.
 
 ## Product Purpose
 
-The front door of abhinesh.codes. It sends each visitor to one of four sites on subdomains: Portfolio
-(portfolio.abhinesh.codes), Revlens AI (revlens.abhinesh.codes), Lumiback (lumiback.abhinesh.codes) and ExecFlow
-(execflow.abhinesh.codes). It also 301-redirects every URL the portfolio used to serve at the apex, so old links keep
+The front door of abhinesh.codes. It sends each visitor to one of five sites on subdomains: Portfolio
+(portfolio.abhinesh.codes), PrepGap (prepgap.abhinesh.codes), Revlens AI (revlens.abhinesh.codes), Lumiback
+(lumiback.abhinesh.codes) and ExecFlow (execflow.abhinesh.codes). It also 301-redirects every URL the portfolio used to serve at the apex, so old links keep
 working. Success: a visitor picks a site at once, and no old link breaks.
 
 ## Positioning
@@ -31,8 +31,9 @@ It is the root of one person's own domain: every site it lists is something Abhi
 
 ## Capabilities and Constraints
 
-- Four sites, in this order: Portfolio, Revlens AI, Lumiback, ExecFlow (owner's 2026-12-06 order, with Revlens AI in
-  the slot Links held, 2026-12-11), plus a Resume link.
+- The Portfolio is the hero's main button; the chapters below are, in order: PrepGap, Revlens AI, Lumiback, ExecFlow
+  (owner's 2026-12-06 order, with Revlens AI in the slot Links held, 2026-12-11, and PrepGap in the Portfolio's
+  chapter, 2026-12-26), plus a Resume link.
 - Every old apex path redirects (301) to the same path on portfolio.abhinesh.codes. The map is in `_redirects`.
 - Strict CSP: no inline script or style without a hash; `object-src 'none'; base-uri 'self'; frame-ancestors 'self'`.
 - No analytics or third-party requests unless the owner adds them.
@@ -130,6 +131,12 @@ It is the root of one person's own domain: every site it lists is something Abhi
   both sites; a styled link in each site's own look to https://github.com/sponsors/strange-exe instead of GitHub's
   iframe (no CSP change, no request to GitHub until clicked, works in both themes); placement chosen in the build and
   shown in screenshots before anything is pushed.
+- 2026-12-26: Owner, on chapter 01 (Portfolio, its calendar band): "for the domain hub, we can replace this section
+  with the new prepgap project". Chapter 01 is now PrepGap, keeping the full-bleed band: the band shows PrepGap's own
+  example gap map from its landing page (covered problems raised, missing ones empty), captured from the live site.
+  The Portfolio stays the hero's main button and the screen the intro lands on, so it is still first; the real
+  contribution year now shows only as the live count on that screen. The hero's Also row is unchanged (it lists the
+  projects that have a screen in the hero set); the 404 page lists PrepGap after the Portfolio.
 
 ## Evidence on Hand
 
@@ -138,6 +145,9 @@ Factual one-line descriptions come from A:\Desktop\Portfolio\projects.json and R
   systems and full-stack apps.
 - Links: a link page that puts the resume first, with a built-in resume viewer, then the featured project and profile links.
   (Dropped from the hub 2026-12-11; the site itself stays up.)
+- PrepGap: a web app for coding interview prep that compares LeetCode practice with a goal, shows which topics are
+  short of target, and picks what to solve today. (projects.json `prepgap`; the live landing page's own words, "shows
+  which topics are short of target, and what to solve today", prepgap.abhinesh.codes, 2026-12-26)
 - Revlens AI: a web app for homestay owners that labels guest reviews by sentiment and theme, such as cleanliness or
   WiFi, charts the results, and drafts host replies. (projects.json, revlens.abhinesh.codes)
 - Resume: portfolio.abhinesh.codes/resume.html (and resume.pdf).

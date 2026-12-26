@@ -752,12 +752,13 @@ html[data-wipe]::view-transition-new(root) { z-index: 1; }
    turned on mid-visit ran a 900 ms scale on every chapter image.) */
 .ch:hover .ch-clip img, .ch:has(.ch-link:focus-visible) .ch-clip img { filter: brightness(1); }
 
-/* Chapter 01, Portfolio: a full-bleed band (the portfolio's own contributions calendar), the title cut across its foot. */
+/* Chapter 01, PrepGap: a full-bleed band (PrepGap's own gap map: covered problems raised, missing ones empty), the
+   title cut across its foot. The step between the two sits in the capture's left third, so narrow views keep it. */
 .ch1 { margin-inline: calc(-1 * var(--m)); padding-inline: var(--m); }
 .ch1 .ch-num { grid-column: 1 / -1; }
 .ch1 .ch-media { grid-column: 1 / -1; margin: var(--s5) calc(-1 * var(--m)) 0; }
 .ch1 .ch-clip { aspect-ratio: auto; height: clamp(280px, 50vh, 540px); }
-.ch1 .ch-clip img { object-position: 100% 50%; }
+.ch1 .ch-clip img { object-position: 22% 50%; }
 .ch1 .ch-clip::after { background: linear-gradient(180deg, rgb(var(--ground-rgb) / 0) 40%, rgb(var(--ground-rgb) / 0.72) 76%, var(--ink) 100%); box-shadow: none; }
 .ch1 .ch-text { grid-column: 1 / -1; grid-template-columns: subgrid; margin-top: -0.62em; font-size: clamp(56px, 11vw, 190px); align-items: end; }
 .ch1 .ch-title { grid-column: 1 / span 7; font-size: 1em; }
